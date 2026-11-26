@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import type { NavigationLink } from '../types';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import Icon from '../components/Icon.svelte';
 	import { is_active } from './utils';
 
 	let {
@@ -17,7 +18,7 @@
 
 	let nav = $state() as HTMLElement;
 	const submenu_id = $props.id();
-	let expanded = $derived(contents.map(section_is_active));
+	let active_index = $derived(contents.findIndex(section_is_active));
 
 	function section_is_active(section: NonNullable<NavigationLink['sections']>[number]) {
 		return section.sections.some(({ sections }) =>
@@ -25,8 +26,14 @@
 		);
 	}
 
-	function toggle_section(index: number) {
-		expanded = expanded.map((open, i) => (i === index ? !open : open));
+	async function toggle_section(index: number) {
+		const will_open = active_index !== index;
+		active_index = will_open ? index : -1;
+
+		if (will_open) {
+			await tick();
+			scrollToActive();
+		}
 	}
 
 	onMount(() => {
@@ -34,7 +41,9 @@
 	});
 
 	export async function scrollToActive() {
-		const active = nav.querySelector('[aria-current="page"]') as HTMLElement;
+		const active = nav.querySelector(
+			':scope > ul:not([hidden]) [aria-current="page"], :scope > h2 a[aria-current="page"]'
+		) as HTMLElement | null;
 
 		if (!active) {
 			nav.scrollTop = 0;
@@ -81,11 +90,14 @@
 			{#if has_links}
 				<button
 					type="button"
-					aria-expanded={expanded[i] ?? false}
+					aria-expanded={active_index === i}
 					aria-controls={section_id}
 					onclick={() => toggle_section(i)}
 				>
-					{section.title} <span class="visually-hidden">{title}</span>
+					<span>{section.title} <span class="visually-hidden">{title}</span></span>
+					<span class="chevron" aria-hidden="true">
+						<Icon name="chevron-down" size={16} />
+					</span>
 				</button>
 			{:else if section.path}
 				<a
@@ -102,7 +114,7 @@
 		</h2>
 
 		{#if has_links}
-			<ul id={section_id} hidden={!expanded[i]} style="--index: {i}">
+			<ul id={section_id} hidden={active_index !== i} style="--index: {i}">
 				{#each section.sections as { title, sections: subsections }}
 					<li>
 						{#if title}
@@ -139,18 +151,18 @@
 
 	nav {
 		--header-padding: 1rem;
+		--block-height: calc(1lh + var(--header-padding));
+		--clearance: 3.5rem;
 
 		/* shrink to fit the contents, but scroll if they exceed the available space */
 		flex: 0 1 auto;
 		min-height: 0;
 		font-family: var(--sk-font-family-ui);
 		overflow-y: auto;
-		padding: 0 var(--sk-page-padding-side) 3rem;
+		padding: 0 var(--sk-page-padding-side) var(--clearance);
 	}
 
 	ul {
-		--block-height: calc(1lh + var(--header-padding));
-
 		/*
 		* Necessary values to match `scroll-margin-top`
 		* with `h2` heights.
@@ -189,8 +201,8 @@
 
 	h2 {
 		position: sticky;
-		top: calc(var(--index, 0) * calc(1lh + var(--header-padding)));
-		bottom: calc(var(--reverse-index, 0) * calc(1lh + var(--header-padding)));
+		top: calc(var(--index, 0) * var(--block-height));
+		bottom: calc(var(--clearance) + var(--reverse-index, 0) * var(--block-height));
 		z-index: calc(var(--index, 1) + 1);
 		padding: calc(var(--header-padding) / 2) 0;
 		margin: calc(var(--header-padding) / 2) 0;
@@ -215,7 +227,10 @@
 
 	h2 button {
 		position: relative;
-		display: block;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.8rem;
 		width: 100%;
 		padding: 0 0 0 2rem;
 		border: 0;
@@ -237,10 +252,30 @@
 		&:focus-visible::before {
 			color: var(--sk-fg-1);
 		}
+
+		.chevron {
+			display: flex;
+			align-items: center;
+			color: var(--sk-fg-3);
+			transition: transform 0.2s;
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
+		}
+
+		&[aria-expanded='false'] .chevron {
+			transform: rotate(-90deg);
+		}
+
+		&:hover .chevron,
+		&:focus-visible .chevron {
+			color: var(--sk-fg-1);
+		}
 	}
 
 	/* Hide stacked heading experience on very small screens */
-	@container (height < 450px) {
+	@container (height < 240px) {
 		ul {
 			scroll-margin-top: var(--block-height);
 		}
