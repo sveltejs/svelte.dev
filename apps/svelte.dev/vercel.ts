@@ -8,6 +8,20 @@ const project_directory = existsSync(join(process.cwd(), 'content', 'docs'))
 	: join(process.cwd(), 'apps', 'svelte.dev');
 const docs_directory = join(project_directory, 'content', 'docs');
 
+// Vercel compiles route `src`s as regular expressions
+/** Vercel compiles route `src`s as regexes */
+function escape_src(pathname: string): string {
+	return pathname.replace(
+		/[.*+?^${}()|[\]\\]/g,
+		(char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, '0')}`
+	);
+}
+
+/** Vercel interpolates `$`-variables like `$host` in route values */
+function escape_value(pathname: string): string {
+	return pathname.replace(/\$/g, '%24');
+}
+
 export function create_llms_canonical(directory = docs_directory): HeaderRule[] {
 	return readdirSync(directory, { recursive: true, withFileTypes: true })
 		.filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'index.md')
@@ -20,8 +34,8 @@ export function create_llms_canonical(directory = docs_directory): HeaderRule[] 
 			const page = file.replace(/^\d+-/, '').replace(/\.md$/, '');
 			const canonical = `${domain}/docs/${topic}/${page}`;
 
-			return routes.header(`/docs/${topic}/${page}/llms.txt`, [
-				{ key: 'Link', value: `<${canonical}>; rel="canonical"` }
+			return routes.header(`/docs/${escape_src(`${topic}/${page}`)}/llms.txt`, [
+				{ key: 'Link', value: `<${escape_value(canonical)}>; rel="canonical"` }
 			]);
 		})
 		.filter((header) => header !== null)

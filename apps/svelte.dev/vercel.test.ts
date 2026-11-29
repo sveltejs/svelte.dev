@@ -15,16 +15,28 @@ test('generates canonical headers for per-document llms routes', () => {
 	mkdirSync(join(directory, 'svelte', '01-introduction'), { recursive: true });
 	mkdirSync(join(directory, 'kit', '20-core-concepts'), { recursive: true });
 	mkdirSync(join(directory, 'kit', '20-core-concepts', '.generated'), { recursive: true });
+	mkdirSync(join(directory, 'svelte', '02-runes'), { recursive: true });
+	mkdirSync(join(directory, 'svelte', '99-legacy'), { recursive: true });
 	writeFileSync(join(directory, 'svelte', '01-introduction', '02-getting-started.md'), '');
 	writeFileSync(join(directory, 'kit', '20-core-concepts', '60-remote-functions.md'), '');
 	writeFileSync(join(directory, 'svelte', '01-introduction', 'index.md'), '');
 	writeFileSync(join(directory, 'kit', '20-core-concepts', '.generated', 'reference.md'), '');
+	writeFileSync(join(directory, 'svelte', '02-runes', '08-$host.md'), '');
+	writeFileSync(join(directory, 'svelte', '99-legacy', '21-legacy-$$slots.md'), '');
 
-	expect(create_llms_canonical(directory)).toEqual([
+	const canonical = create_llms_canonical(directory);
+
+	expect(canonical).toEqual([
 		routes.header('/docs/kit/remote-functions/llms.txt', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/kit/remote-functions>; rel="canonical"'
+			}
+		]),
+		routes.header('/docs/svelte/\\x24host/llms.txt', [
+			{
+				key: 'Link',
+				value: '<https://svelte.dev/docs/svelte/%24host>; rel="canonical"'
 			}
 		]),
 		routes.header('/docs/svelte/getting-started/llms.txt', [
@@ -32,8 +44,18 @@ test('generates canonical headers for per-document llms routes', () => {
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/getting-started>; rel="canonical"'
 			}
+		]),
+		routes.header('/docs/svelte/legacy-\\x24\\x24slots/llms.txt', [
+			{
+				key: 'Link',
+				value: '<https://svelte.dev/docs/svelte/legacy-%24%24slots>; rel="canonical"'
+			}
 		])
 	]);
+
+	for (const rule of canonical) {
+		expect(rule.headers.every(({ value }) => !value.includes('$'))).toBe(true);
+	}
 });
 
 test('preserves existing Vercel configuration and generates unique rules within the limit', async () => {
