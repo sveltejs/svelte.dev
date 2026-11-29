@@ -92,6 +92,7 @@ _Everything Else_
 
 - [OpenGuessr](https://openguessr.com) is a geography guessing game with (reportedly) 1-2M monthly users that is now [source-available](https://github.com/therealPaulPlay/OpenGuessr)
 - [Chronos](https://chronos.gander.computer/) is an interactive timeline of humanity you can drag or zoom through
+- [stockchart](https://stockchart.dev/) tracks stocks, world markets and crypto alongside congressional and executive branch trade disclosures
 - [status](https://status.me) lets you post an emoji and a few words for your people to react to, with iPhone and Android apps wrapping the SvelteKit site via Capacitor (you can read how and why it was built [here](https://feedmypixel.com/status#why))
 - [LYWSD02 Clock Sync](https://github.com/khromov/mi-LYWSD02-clock-sync-ui) syncs the time on Xiaomi Bluetooth e-ink clocks straight from your browser using Web Bluetooth
 
