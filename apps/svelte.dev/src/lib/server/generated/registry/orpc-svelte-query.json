@@ -1,15 +1,17 @@
 {
-	"name": "@orpc/svelte-query",
-	"npm_description": "<div align=\"center\">   <image align=\"center\" src=\"https://orpc.dev/logo.webp\" width=280 alt=\"oRPC logo\" /> </div>",
-	"repo_url": "https://github.com/middleapi/orpc",
-	"authors": ["dinwwwh"],
-	"homepage": "https://orpc.dev",
-	"version": "1.16.1",
-	"downloads": 654,
-	"github_stars": 5741,
-	"updated": "2026-10-22T09:11:39.325Z",
-	"svelte_range": ">=4.2.0",
-	"typescript": true,
-	"runes": false,
-	"last_rune_check_version": "0.54.0"
+  "name": "@orpc/svelte-query",
+  "npm_description": "<div align=\"center\">   <image align=\"center\" src=\"https://orpc.dev/logo.webp\" width=280 alt=\"oRPC logo\" /> </div>",
+  "repo_url": "https://github.com/middleapi/orpc",
+  "authors": [
+    "dinwwwh"
+  ],
+  "homepage": "https://orpc.dev",
+  "version": "1.16.7",
+  "downloads": 1446,
+  "github_stars": 5741,
+  "updated": "2026-11-28T01:27:08.387Z",
+  "svelte_range": ">=4.2.0",
+  "typescript": true,
+  "runes": false,
+  "last_rune_check_version": "0.54.0"
 }
