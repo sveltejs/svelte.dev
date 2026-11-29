@@ -3,11 +3,9 @@ title: Effects
 tags: rune-effect
 ---
 
-So far we've talked about reactivity in terms of state. But that's only half of the equation — state is only reactive if something is _reacting_ to it, otherwise it's just a sparkling variable.
+Svelte already reacts to state changes by updating the parts of your markup that depend on that state. It creates _effects_ for those updates automatically. You can create your own effect with the `$effect` rune.
 
-The thing that reacts is called an _effect_. You've already encountered effects — the ones that Svelte creates on your behalf to update the DOM in response to state changes — but you can also create your own with the `$effect` rune.
-
-> [!NOTE] Most of the time, you shouldn't. `$effect` is best thought of as an escape hatch, rather than something to use frequently. If you can put your side effects in an [event handler](dom-events), for example, that's almost always preferable.
+> [!NOTE] Use a custom effect when you need to keep something outside Svelte in sync with reactive state. If a side effect only needs to run in response to a user action, put it in an [event handler](dom-events).
 
 Let's say we want to use `setInterval` to keep track of how long the component has been mounted. Create the effect:
 
