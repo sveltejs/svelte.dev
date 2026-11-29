@@ -5,9 +5,17 @@
 	"private": true,
 	"type": "module",
 	"license": "MIT",
-	"packageManager": "pnpm@11.5.3",
-	"engines": {
-		"pnpm": ">=9.0.0"
+	"devEngines": {
+		"packageManager": {
+			"name": "pnpm",
+			"version": "^11.5.3",
+			"onFail": "download"
+		},
+		"runtime": {
+			"name": "node",
+			"version": "^24",
+			"onFail": "download"
+		}
 	},
 	"repository": {
 		"type": "git",
