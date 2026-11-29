@@ -141,8 +141,9 @@ _UI Components_
 - [Motion Components](https://motion-components.dev/) is a framework-agnostic web component library for physics-based UI animations
 - [Hasta](https://hasta.madebyhex.com) predicts cursor movement so you can prefetch data before a hover
 
-_Data, Charts and Editors_
+_Markdown, Charts and Editors_
 
+- [mdsvex](https://mdsvex.pngwn.at/) - markdown with Svelte in it - has finally hit 1.0 🎉 Congrats to pngwn! The release brings a brand new parser, custom components for any markdown element, directives, runnable code fences, a Prettier plugin and editor tooling ([Release notes](https://github.com/pngwn/MDsveX/releases/tag/mdsvex%401.0.0), last featured in August 2023 for its Svelte 4 support)
 - [@layerchart/webgl](https://layerchart.com/docs/guides/webgl) adds fast 2D and true 3D rendering with lighting, shadows and 3D surfaces to LayerChart
 - [bo-grid](https://bonguynvan.github.io/bo-grid) is a fast, lightweight data grid for fintech screens
 - [Nabu](https://nabu.aion.builders/) (last featured in May 2026) is now in public beta with markdown shortcuts, import/export and an extension API for your own blocks
