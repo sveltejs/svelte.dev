@@ -35,6 +35,13 @@ export default function (options) {
 				// Return `false if it can't, or throw a descriptive error.
 			}
 		},
+		dev: {
+			respond(request, { getClientAddress, resolve }) {
+				// during `vite dev`, render the request in your platform's runtime,
+				// or call `resolve` to render it in Node as usual
+				return resolve(request);
+			}
+		},
 		vite: {
 			// set this to `true` to disable the default Node server during `vite preview`
 			customPreview: false,
@@ -59,7 +66,7 @@ export default function (options) {
 }
 ```
 
-Of these, `name` and `adapt` are required. `vite` and `supports` are optional.
+Of these, `name` and `adapt` are required. `dev`, `vite`, and `supports` are optional.
 
 Within the `adapt` method, there are a number of things that an adapter should do:
 
@@ -74,3 +81,14 @@ Within the `adapt` method, there are a number of things that an adapter should d
 - Put the user's static files and the generated JS/CSS in the correct location for the target platform
 
 Where possible, we recommend putting the adapter output under the `build/` directory with any intermediate output placed under `.svelte-kit/[adapter-name]`.
+
+## Running your entry during development
+
+By default, `vite dev` renders requests in Node, without the code that your adapter puts around SvelteKit in production. To run the same entry in both:
+
+- In the entry, import `server` from `@sveltejs/kit/adapter/server` and call `await server.init({ env })` and `server.respond(request, { getClientAddress })`. During `vite dev`, SvelteKit resolves the import for you. In `adapt`, point it at the file that `builder.generateServerInstance` writes, for example with the `replace` option of `builder.copy`
+- If the entry runs in an environment other than `ssr`, make sure that environment doesn't externalize `@sveltejs/kit`, such as by adding it to the environment's `resolve.noExternal`. `server` imports modules that only Vite can resolve
+- Add a `dev.respond` function to your adapter that sends each request to the entry and returns its response. SvelteKit calls it after serving static files, imported assets and the service worker, and logs the response as usual
+- Send every request that your platform should render to the entry, including the ones under `/_app/remote`. SvelteKit sends its own requests there to find out what a remote module exports, and loads the module in Node instead if they don't arrive
+
+Where the entry runs is up to the adapter. If your platform's runtime can run in a [Vite environment](https://vite.dev/guide/api-environment), for example through a Vite plugin that your platform provides, run the entry there and requests are rendered in that runtime, so that development behaves like production. If you run it in the `ssr` environment, requests are rendered in Node as they are without `dev.respond`. Requests rendered in another environment are not checked against `adapter.supports`, so your adapter is responsible for reporting features its platform doesn't support.
