@@ -111,6 +111,8 @@ _Svelte Summit 2026_
 - [Svelte without the DOM](https://www.youtube.com/watch?v=oV6orVOGL68) by Stanislav Khromov
 - [One Document, Many Projections](https://www.youtube.com/watch?v=VpjR-a7kdeE) by David Peng
 
+All talks from the summit (and other Svelte events) are being edited and uploaded for everyone, so [subscribe to Svelte Society on YouTube](https://www.youtube.com/@SvelteSociety) to catch them as they land!
+
 _This Week in Svelte_
 
 - [Ep. 154](https://www.youtube.com/watch?v=B8A4FoW2xB4) - Migrate a SvelteKit app to v3
