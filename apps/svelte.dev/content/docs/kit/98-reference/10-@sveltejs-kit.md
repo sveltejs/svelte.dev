@@ -519,14 +519,27 @@ emulate?: () => MaybePromise<Emulator>;
 
 <div class="ts-block-property-details">
 
+Creates an `Emulator`, which allows the adapter to influence the environment
+during dev, build and prerendering.
+
+</div>
+</div>
+
+<div class="ts-block-property">
+
+```dts
+dev?: AdapterDevConfig | ((ctx: { config: ValidatedConfig }) => AdapterDevConfig);
+```
+
+<div class="ts-block-property-details">
+
 <div class="ts-block-property-bullets">
 
-- <span class="tag deprecated">deprecated</span> This will be removed in the next major version
+- <span class="tag since">available since</span> v3.3.0
 
 </div>
 
-Creates an `Emulator`, which allows the adapter to influence the environment
-during dev, build and prerendering.
+Options that only apply during `vite dev`
 
 </div>
 </div>
@@ -550,6 +563,48 @@ Options for configuring and interacting with Vite
 </div>
 </div></div>
 
+## AdapterDevConfig
+
+<div class="ts-block">
+
+```dts
+interface AdapterDevConfig {/*…*/}
+```
+
+<div class="ts-block-property">
+
+```dts
+respond?: (
+	request: Request,
+	options: {
+		/** Returns the IP address of the client that sent the request */
+		getClientAddress: () => string;
+		/** Renders the request in Node */
+		resolve: (request: Request) => Promise<Response>;
+	}
+) => Promise<Response>;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- <span class="tag since">available since</span> v3.3.0
+
+</div>
+
+This function overrides the default behaviour of the SvelteKit server responding to a request during `vite dev`.
+To call the original `respond`, return the result of `options.resolve(request)`.
+
+When the request matches a route, the response from `resolve` has an `x-sveltekit-routeid`
+header with the route's URI-encoded ID, and an `x-sveltekit-prerender` header with its
+`prerender` option (`true`, `false` or `auto`), taken from the page if the route has one. An
+endpoint that doesn't export `prerender` gets neither header, because it inherits the option
+from the page that fetches it. SvelteKit removes both headers before sending the response.
+
+</div>
+</div></div>
+
 ## AdapterViteConfig
 
 <div class="ts-block">
@@ -557,29 +612,6 @@ Options for configuring and interacting with Vite
 ```dts
 interface AdapterViteConfig {/*…*/}
 ```
-
-<div class="ts-block-property">
-
-```dts
-customPreview?: boolean;
-```
-
-<div class="ts-block-property-details">
-
-<div class="ts-block-property-bullets">
-
-- <span class="tag">default</span> `false`
-- <span class="tag since">available since</span> v3.4.0
-
-</div>
-
-By default, SvelteKit creates a Node preview server to serve the build
-output during `vite preview`. Set this option to `true` when the adapter
-provides a Vite plugin with a `configurePreviewServer` hook that handles
-previewing the build output on its own.
-
-</div>
-</div>
 
 <div class="ts-block-property">
 
@@ -1372,12 +1404,6 @@ The `path` option is `'/'` by default. You can use relative paths, or set `path:
 </div></div>
 
 ## Emulator
-
-<blockquote class="tag deprecated note">
-
-This will be removed in the next major version
-
-</blockquote>
 
 A collection of functions that influence the environment during dev, build and prerendering
 
@@ -3032,9 +3058,7 @@ type HasNonOptionalBoolean<T> =
 				? HasNonOptionalBoolean<U>
 				: T extends Record<string, any>
 					? {
-							[K in keyof T]: [T[K]] extends [true]
-								? never
-								: HasNonOptionalBoolean<T[K]>;
+							[K in keyof T]: HasNonOptionalBoolean<T[K]>;
 						}[keyof T]
 					: never;
 ```
