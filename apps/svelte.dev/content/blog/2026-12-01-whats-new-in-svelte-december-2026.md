@@ -14,7 +14,7 @@ There's two months worth of community showcase too... so let's get to it!
 ## What's new in Svelte
 
 - Dev-time component metadata now includes snippet names and the component instance an element was rendered in, so Svelte devtools can track them (**5.58.0**, [#19283](https://github.com/sveltejs/svelte/pull/19283), [#19286](https://github.com/sveltejs/svelte/pull/19286))
-- breaking: in experimental async mode, `getAbortSignal()` must now be called before any `await` (**5.58.1**, [Docs](https://svelte.dev/docs/svelte/svelte#getAbortSignal), [#19030](https://github.com/sveltejs/svelte/pull/19030))
+- Async mode got a big reliability upgrade: each pending batch now keeps its own view of reactive values, fixing a long list of bugs with stale values, infinite loops and lost updates when multiple async updates are in flight. As part of this, `getAbortSignal()` must now be called before any `await` (**breaking** in experimental async mode) (**5.58.1**, [Docs](https://svelte.dev/docs/svelte/svelte#getAbortSignal), [#19030](https://github.com/sveltejs/svelte/pull/19030))
 - The custom renderer API is now available behind an `experimental` flag. You can use it to render Svelte components to native apps, terminal UIs, PDFs and more (**5.59.0**, [Docs](https://svelte.dev/docs/svelte/custom-renderers), [#18042](https://github.com/sveltejs/svelte/pull/18042))
 
 For all the bug fixes and performance improvements that went into these releases, check out the Svelte [CHANGELOG](https://github.com/sveltejs/svelte/blob/main/packages/svelte/CHANGELOG.md).
