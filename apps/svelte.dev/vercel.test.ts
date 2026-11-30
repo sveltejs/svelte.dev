@@ -33,7 +33,7 @@ test('generates canonical headers for per-document llms routes', () => {
 				value: '<https://svelte.dev/docs/kit/remote-functions>; rel="canonical"'
 			}
 		]),
-		routes.header('/docs/svelte/\\x24host/llms.txt', [
+		routes.header('/docs/svelte/$host/llms.txt', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/%24host>; rel="canonical"'
@@ -45,7 +45,7 @@ test('generates canonical headers for per-document llms routes', () => {
 				value: '<https://svelte.dev/docs/svelte/getting-started>; rel="canonical"'
 			}
 		]),
-		routes.header('/docs/svelte/legacy-\\x24\\x24slots/llms.txt', [
+		routes.header('/docs/svelte/legacy-$$slots/llms.txt', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/legacy-%24%24slots>; rel="canonical"'
