@@ -9,7 +9,6 @@ const project_directory = existsSync(join(process.cwd(), 'content', 'docs'))
 const docs_directory = join(project_directory, 'content', 'docs');
 
 // Vercel compiles route `src`s as regular expressions
-/** Vercel compiles route `src`s as regexes */
 function escape_src(pathname: string): string {
 	return pathname.replace(
 		/[.*+?^${}()|[\]\\]/g,
