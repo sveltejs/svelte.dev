@@ -1,5 +1,5 @@
 ---
-title: "What's new in Svelte: December (and November!) 2026"
+title: "What's new in Svelte: December and November 2026"
 description: 'Custom renderers, Svelte DevTools, adapter-bun and a Svelte Summit recap'
 author: Dani Sandoval
 authorURL: https://dreamindani.com
@@ -17,7 +17,7 @@ There's two months worth of community showcase too... so let's get to it!
 - breaking: in experimental async mode, `getAbortSignal()` must now be called before any `await` (**5.58.1**, [Docs](https://svelte.dev/docs/svelte/svelte#getAbortSignal), [#19030](https://github.com/sveltejs/svelte/pull/19030))
 - The custom renderer API is now available behind an `experimental` flag. You can use it to render Svelte components to native apps, terminal UIs, PDFs and more (**5.59.0**, [Docs](https://svelte.dev/docs/svelte/custom-renderers), [#18042](https://github.com/sveltejs/svelte/pull/18042))
 
-For all the bug fixes and performance improvements that went into these releases, check out the Svelte compiler's [CHANGELOG](https://github.com/sveltejs/svelte/blob/main/packages/svelte/CHANGELOG.md).
+For all the bug fixes and performance improvements that went into these releases, check out the Svelte [CHANGELOG](https://github.com/sveltejs/svelte/blob/main/packages/svelte/CHANGELOG.md).
 
 ## What's new in SvelteKit
 
@@ -65,7 +65,7 @@ All the CLI, DevTools and AI tools updates can be found in the [Svelte CLI](http
 _Music & Media_
 
 - [mewsik](https://github.com/RemingtonWilcox/mewsik) is a music player for Windows, Mac and iPhone that plays your local library, 50,000+ live radio stations and has a WebGPU visualizer
-- [Libras](https://libras-music.app/) is a music player for Navidrome ([GitHub](https://github.com/TrySound/libras))
+- [Libras](https://libras-music.app/) is a music player for Navidrome
 - [Drift](https://wblix.github.io/drift-releases/) is a desktop and Android media app built with Svelte and Tauri
 
 _Productivity_
@@ -79,13 +79,13 @@ _Productivity_
 
 _Tools & Utilities_
 
-- [Davish](https://github.com/2hjaito/davish) is a desktop app for managing Linux servers over plain SSH, with a macOS-style window manager
+- [Davish](https://davish.app) is a desktop app for managing Linux servers over plain SSH, with a macOS-style window manager
 - [NiceDB](https://nicedb.app) is an open-source database client with a virtualized grid that scrolls over a million rows and four visual styles
 - [NiceVault](https://maxib0n.github.io/NiceVault/) is an encrypted-volume app with a file manager, file viewers and a password manager
-- [NeoHtop 1.3](https://github.com/Abdenasser/neohtop) is a system monitor that was recently rebuilt with shadcn-svelte without losing all 24 of its themes
-- [pipescan](https://pipescan.shipit.dev/demo) analyzes GitHub Actions pipelines for performance, reliability and usage, with live run views powered by `query.live`
+- [NeoHtop 1.3](https://abdenasser.github.io/neohtop/) is a system monitor that was recently rebuilt with shadcn-svelte without losing all 24 of its themes
+- [pipescan](https://pipescan.shipit.dev) analyzes GitHub Actions pipelines for performance, reliability and usage, with live run views powered by `query.live`
 - [Star History](https://starhistory.link) generates animated star history charts you can paste into a README, server-rendered with `svelte/server`
-- [my-pi](https://my-pi.dev) is Scott Spence's Pi coding agent setup, with secret redaction, LSP, searchable context and team mode ([GitHub](https://github.com/spences10/my-pi))
+- [my-pi](https://my-pi.dev) is Scott Spence's Pi coding agent setup, with secret redaction, LSP, searchable context and team mode
 - [Mailer](https://gitlab.com/lz-workshop/web/mailer/) is a tiny single-user app for sending email from your own domain via Cloudflare Email Sending
 
 _Everything Else_
@@ -93,8 +93,8 @@ _Everything Else_
 - [OpenGuessr](https://openguessr.com) is a geography guessing game with (reportedly) 1-2M monthly users that is now [source-available](https://github.com/therealPaulPlay/OpenGuessr)
 - [Chronos](https://chronos.gander.computer/) is an interactive timeline of humanity you can drag or zoom through
 - [stockchart](https://stockchart.dev/) tracks stocks, world markets and crypto alongside congressional and executive branch trade disclosures
-- [status](https://status.me) lets you post an emoji and a few words for your people to react to, with iPhone and Android apps wrapping the SvelteKit site via Capacitor (you can read how and why it was built [here](https://feedmypixel.com/status#why))
-- [LYWSD02 Clock Sync](https://github.com/khromov/mi-LYWSD02-clock-sync-ui) syncs the time on Xiaomi Bluetooth e-ink clocks straight from your browser using Web Bluetooth
+- [status](https://status.me) lets you post an emoji and a few words for your people to react to, with iPhone and Android apps wrapping the SvelteKit site via Capacitor (you can read how and why it was built [here](https://feedmypixel.com/status#how-and-why-i-built-status-with-claude-on-sveltekit))
+- [LYWSD02 Clock Sync](https://khromov.github.io/mi-LYWSD02-clock-sync-ui/) syncs the time on Xiaomi Bluetooth e-ink clocks straight from your browser using Web Bluetooth
 
 ### Learning Resources
 
@@ -128,7 +128,7 @@ _Design Systems_
 - [Sina UI](https://ebnsina.github.io/sinaui) provides 95+ accessible components, blocks and widgets with RTL support and dark mode
 - [bref-ui v3](https://feuersteiner.github.io/bref-ui/) is a scoped-CSS component library you can import or copy into your project, now with demo apps and new themes
 - [astryx-svelte](https://astryx.crqch.dev) is a port of Meta's Astryx design system
-- [Material Svelte](https://github.com/olegpolin/material-svelte) is a Material Design 3 Expressive UI library based on shadcn-svelte
+- [Material Svelte](https://material-svelte.flenze.com) is a Material Design 3 Expressive UI library based on shadcn-svelte
 
 _UI Components_
 
@@ -137,7 +137,7 @@ _UI Components_
 - [Opaline](https://inlaylab.github.io/Opaline/playground/) turns any string into a consistent avatar face, SSR-safe via `$props.id()`
 - [svelte-detent](https://orefalo.github.io/svelte-detent/examples/) is a wheel picker with real physics, ported from Detent
 - [Frimousse for Svelte](https://frimousse.gyen.dev) is an unstyled, composable emoji picker ported from Liveblocks' Frimousse
-- [Ding](https://github.com/YusufCeng1z/ding) is a toast library where a single toast morphs in place instead of stacking
+- [Ding](https://ding.yusufcengiz.dev) is a toast library where a single toast morphs in place instead of stacking
 - [Motion Components](https://motion-components.dev/) is a framework-agnostic web component library for physics-based UI animations
 - [Hasta](https://hasta.madebyhex.com) predicts cursor movement so you can prefetch data before a hover
 
@@ -152,13 +152,13 @@ _Markdown, Charts and Editors_
 _i18n and Privacy_
 
 - [Paraglide JS v3](https://inlang.com/m/gerre34r/library-inlang-paraglideJs) is now up to 21x faster in dev and prod builds and now supports locale splitting (previously mentioned in April 2025)
-- [diglossia](https://www.npmjs.com/package/diglossia) unifies interface and dynamic locale-selected content
+- [diglossia](https://github.com/cailenfisher/diglossia) unifies interface and dynamic locale-selected content
 - [c15t](https://c15t.com) is an open source cookie consent manager that now supports Svelte and SvelteKit
 
 _Desktop, Mobile and Runtimes_
 
 - [gpuix-svelte](https://gpuix-svelte.stanislav.garden/) is now on npm, letting you build native desktop apps for macOS, Windows and Linux with Svelte
-- [Valence](https://github.com/valence-dev/valence) ships a SvelteKit app as the UI of an Android app with signed over-the-air updates
+- [Valence](https://getvalence.dev) ships a SvelteKit app as the UI of an Android app with signed over-the-air updates
 - [OpenWorkers Embed](https://github.com/openworkers/openworkers-embed) runs SvelteKit SSR inside your Rust app's process, with load functions that call Rust directly
 - [hitSlop](https://hitslop.com/) lets you write local-first mini-apps in Svelte that live on your desktop as a single file
 
