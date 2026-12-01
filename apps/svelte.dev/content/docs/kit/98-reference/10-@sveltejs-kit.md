@@ -519,6 +519,12 @@ emulate?: () => MaybePromise<Emulator>;
 
 <div class="ts-block-property-details">
 
+<div class="ts-block-property-bullets">
+
+- <span class="tag deprecated">deprecated</span> This will be removed in the next major version
+
+</div>
+
 Creates an `Emulator`, which allows the adapter to influence the environment
 during dev, build and prerendering.
 
@@ -551,6 +557,29 @@ Options for configuring and interacting with Vite
 ```dts
 interface AdapterViteConfig {/*…*/}
 ```
+
+<div class="ts-block-property">
+
+```dts
+customPreview?: boolean;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- <span class="tag">default</span> `false`
+- <span class="tag since">available since</span> v3.4.0
+
+</div>
+
+By default, SvelteKit creates a Node preview server to serve the build
+output during `vite preview`. Set this option to `true` when the adapter
+provides a Vite plugin with a `configurePreviewServer` hook that handles
+previewing the build output on its own.
+
+</div>
+</div>
 
 <div class="ts-block-property">
 
@@ -1343,6 +1372,12 @@ The `path` option is `'/'` by default. You can use relative paths, or set `path:
 </div></div>
 
 ## Emulator
+
+<blockquote class="tag deprecated note">
+
+This will be removed in the next major version
+
+</blockquote>
 
 A collection of functions that influence the environment during dev, build and prerendering
 
@@ -2597,10 +2632,7 @@ namespace Csp {
 	type CryptoSource =
 		`${'nonce' | 'sha256' | 'sha384' | 'sha512'}-${string}`;
 	type FrameSource =
-		| HostSource
-		| SchemeSource
-		| 'self'
-		| 'none';
+		HostSource | SchemeSource | 'self' | 'none';
 	type HostNameScheme = `${string}.${string}` | 'localhost';
 	type HostSource =
 		`${HostProtocolSchemes}${HostNameScheme}${PortScheme}`;
@@ -2618,10 +2650,7 @@ namespace Csp {
 		| 'filesystem:'
 		| (`${string}:` & {});
 	type Source =
-		| HostSource
-		| SchemeSource
-		| CryptoSource
-		| BaseSource;
+		HostSource | SchemeSource | CryptoSource | BaseSource;
 	type Sources = Source[];
 }
 ```
@@ -2977,12 +3006,10 @@ referrer?: Array<
 
 ```dts
 type DeepPartial<T> = T extends
-	| Record<PropertyKey, unknown>
-	| unknown[]
+	Record<PropertyKey, unknown> | unknown[]
 	? {
 			[K in keyof T]?: T[K] extends
-				| Record<PropertyKey, unknown>
-				| unknown[]
+				Record<PropertyKey, unknown> | unknown[]
 				? DeepPartial<T[K]>
 				: T[K];
 		}
@@ -3005,7 +3032,9 @@ type HasNonOptionalBoolean<T> =
 				? HasNonOptionalBoolean<U>
 				: T extends Record<string, any>
 					? {
-							[K in keyof T]: HasNonOptionalBoolean<T[K]>;
+							[K in keyof T]: [T[K]] extends [true]
+								? never
+								: HasNonOptionalBoolean<T[K]>;
 						}[keyof T]
 					: never;
 ```
@@ -3214,10 +3243,7 @@ message: string;
 
 ```dts
 type PrerenderHttpErrorHandlerValue =
-	| 'fail'
-	| 'warn'
-	| 'ignore'
-	| PrerenderHttpErrorHandler;
+	'fail' | 'warn' | 'ignore' | PrerenderHttpErrorHandler;
 ```
 
 </div>
@@ -3245,10 +3271,7 @@ interface PrerenderInvalidUrlHandler {/*…*/}
 
 ```dts
 type PrerenderInvalidUrlHandlerValue =
-	| 'fail'
-	| 'warn'
-	| 'ignore'
-	| PrerenderInvalidUrlHandler;
+	'fail' | 'warn' | 'ignore' | PrerenderInvalidUrlHandler;
 ```
 
 </div>
@@ -3286,10 +3309,7 @@ interface PrerenderMissingIdHandler {/*…*/}
 
 ```dts
 type PrerenderMissingIdHandlerValue =
-	| 'fail'
-	| 'warn'
-	| 'ignore'
-	| PrerenderMissingIdHandler;
+	'fail' | 'warn' | 'ignore' | PrerenderMissingIdHandler;
 ```
 
 </div>
@@ -3327,10 +3347,7 @@ interface PrerenderUnseenRoutesHandler {/*…*/}
 
 ```dts
 type PrerenderUnseenRoutesHandlerValue =
-	| 'fail'
-	| 'warn'
-	| 'ignore'
-	| PrerenderUnseenRoutesHandler;
+	'fail' | 'warn' | 'ignore' | PrerenderUnseenRoutesHandler;
 ```
 
 </div>

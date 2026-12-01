@@ -42,7 +42,7 @@
 	.name {
 		display: none;
 
-		@media (min-width: 600px) {
+		@media (min-width: 37.5em) {
 			display: inline-block;
 			margin-right: 0.3rem;
 			max-width: 16rem;
