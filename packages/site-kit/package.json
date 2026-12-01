@@ -102,14 +102,19 @@
 			"default": "./src/lib/codemirror/index.js"
 		},
 		"./branding/svelte-logo.svg": "./src/lib/branding/svelte-logo.svg",
-		"./components/*.svelte": {
-			"default": "./src/lib/components/*.svelte",
-			"svelte": "./src/lib/components/*.svelte"
-		},
-		"./docs/*.svelte": {
-			"default": "./src/lib/docs/*.svelte",
-			"svelte": "./src/lib/docs/*.svelte"
-		},
+		"./components/Banner.svelte": "./src/lib/components/Banner.svelte",
+		"./components/Checkbox.svelte": "./src/lib/components/Checkbox.svelte",
+		"./components/Dropdown.svelte": "./src/lib/components/Dropdown.svelte",
+		"./components/HoverMenu.svelte": "./src/lib/components/HoverMenu.svelte",
+		"./components/Icon.svelte": "./src/lib/components/Icon.svelte",
+		"./components/Icons.svelte": "./src/lib/components/Icons.svelte",
+		"./components/ScreenToggle.svelte": "./src/lib/components/ScreenToggle.svelte",
+		"./components/Section.svelte": "./src/lib/components/Section.svelte",
+		"./components/Shell.svelte": "./src/lib/components/Shell.svelte",
+		"./components/Text.svelte": "./src/lib/components/Text.svelte",
+		"./components/ThemeToggle.svelte": "./src/lib/components/ThemeToggle.svelte",
+		"./components/Toolbox.svelte": "./src/lib/components/Toolbox.svelte",
+		"./docs/DocsContents.svelte": "./src/lib/docs/DocsContents.svelte",
 		"./docs/hover": {
 			"default": "./src/lib/docs/hover.ts"
 		},
@@ -119,17 +124,15 @@
 		"./markdown/preprocess": {
 			"default": "./src/lib/markdown/preprocess.ts"
 		},
-		"./nav/*.svelte": {
-			"default": "./src/lib/nav/*.svelte",
-			"svelte": "./src/lib/nav/*.svelte"
-		},
+		"./nav/Nav.svelte": "./src/lib/nav/Nav.svelte",
+		"./nav/PreloadingIndicator.svelte": "./src/lib/nav/PreloadingIndicator.svelte",
+		"./nav/SkipLink.svelte": "./src/lib/nav/SkipLink.svelte",
 		"./polyfills": {
 			"default": "./src/lib/polyfills/index.ts"
 		},
-		"./search/*.svelte": {
-			"default": "./src/lib/search/*.svelte",
-			"svelte": "./src/lib/search/*.svelte"
-		},
+		"./search/Search.svelte": "./src/lib/search/Search.svelte",
+		"./search/SearchBox.svelte": "./src/lib/search/SearchBox.svelte",
+		"./search/SearchResults.svelte": "./src/lib/search/SearchResults.svelte",
 		"./search/search": {
 			"default": "./src/lib/search/search.ts"
 		},
