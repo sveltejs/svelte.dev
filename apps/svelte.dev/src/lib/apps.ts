@@ -1,5 +1,5 @@
 import type { Gist } from '#lib/db/types.d.ts';
-import type { Destination } from '#lib/destination.js';
+import { is_atproto, type Destination } from '#lib/destination.js';
 
 // Browser-side. atproto ids are `<handle-or-did>/<rkey>`
 
@@ -42,10 +42,6 @@ async function send(url: string, method: string, body?: unknown) {
 		throw new HttpError(r.status, detail);
 	}
 	return r;
-}
-
-function is_atproto(id: string) {
-	return id.includes('/');
 }
 
 function at_path(id: string) {
@@ -91,7 +87,6 @@ async function read(id: string): Promise<Input & Pick<Gist, 'id' | 'owner' | 'pr
 	};
 }
 
-// a read app carries more (id, owner, private)
 function body({ name, tailwind, svelte_version, async, forked_from, files }: Input) {
 	return {
 		name,
@@ -104,25 +99,16 @@ function body({ name, tailwind, svelte_version, async, forked_from, files }: Inp
 }
 
 export async function create(input: Input, destination: Destination): Promise<Gist> {
-	if (destination === 'github') {
-		return (await send('/playground/create.json', 'POST', body(input))).json();
-	}
-	return (
-		await send('/playground/at/create.json', 'POST', {
-			...body(input),
-			private: destination === 'atproto-private'
-		})
-	).json();
+	const url = destination === 'github' ? '/playground/create.json' : '/playground/at/create.json';
+	const r = await send(url, 'POST', { ...body(input), private: destination === 'atproto-private' });
+	return r.json();
 }
 
 export async function update(id: string, input: Input) {
-	let url = `/playground/save/${encodeURIComponent(id)}`;
-	if (is_atproto(id)) {
-		const path = at_path(id);
-		if (!path) throw new HttpError(404);
-		url = `/playground/at/save/${path}`;
-	}
-	await send(url, 'PUT', body(input));
+	const at = is_atproto(id);
+	const path = at ? at_path(id) : encodeURIComponent(id);
+	if (!path) throw new HttpError(404);
+	await send(`/playground/${at ? 'at/' : ''}save/${path}`, 'PUT', body(input));
 }
 
 // reauth per app, so a retry after an expired session never copies one twice

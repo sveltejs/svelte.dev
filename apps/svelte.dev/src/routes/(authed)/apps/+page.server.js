@@ -25,7 +25,7 @@ async function attempt(promise) {
 function count(page, error) {
 	if (error) return '?';
 	if (!page) return '0';
-	return `${page.total ?? page.apps.length}${page.capped || page.next !== null ? '+' : ''}`;
+	return `${page.total ?? page.apps.length}${page.capped || (page.total === undefined && page.next !== null) ? '+' : ''}`;
 }
 
 export async function load({ url, parent }) {
@@ -65,33 +65,18 @@ export async function load({ url, parent }) {
 		)
 	]);
 
-	const empty = { apps: [], next: null };
-	const pages = {
-		github: github.page ?? empty,
-		'atproto-public': atproto_public.page ?? empty,
-		'atproto-private': atproto_private.page ?? empty
-	};
-
-	/** @type {Record<string, string>} */
-	const counts = {
-		github: count(github.page, github.error),
-		'atproto-public': count(atproto_public.page, atproto_public.error),
-		'atproto-private': count(atproto_private.page, atproto_private.error)
-	};
-
-	/** @type {Record<string, ListError>} */
-	const errors = {
-		github: github.error,
-		'atproto-public': atproto_public.error,
-		'atproto-private': atproto_private.error
-	};
+	const results = { github, 'atproto-public': atproto_public, 'atproto-private': atproto_private };
+	const { page, error } = results[tab];
 
 	return {
-		apps: pages[tab].apps,
-		next: pages[tab].next,
-		error: errors[tab],
+		apps: page?.apps ?? [],
+		next: page?.next ?? null,
+		error,
 		search,
 		tab,
-		counts
+		/** @type {Record<string, string>} */
+		counts: Object.fromEntries(
+			Object.entries(results).map(([id, r]) => [id, count(r.page, r.error)])
+		)
 	};
 }

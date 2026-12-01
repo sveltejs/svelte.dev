@@ -41,7 +41,7 @@ export async function GET({ url, cookies }) {
 	const airspace = await own(url.origin, identity);
 	const [bsky, spaces_supported] = await Promise.all([
 		profile(identity),
-		airspace.private_apps.supported()
+		airspace.private_apps.supported().catch(() => false)
 	]);
 
 	const old_sid = cookies.get(session.COOKIE);

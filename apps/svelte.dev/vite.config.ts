@@ -46,10 +46,11 @@ const plugins: PluginOption[] = [
 			// TODO: remove this when we stop deploying previews for Kit 2
 			!is_kit_2
 				? {
-						// use deployment URL for prerender origin, so that preview environments also have the correct links
-						origin: process.env.VERCEL_URL
-							? `https://${process.env.VERCEL_URL}`
-							: 'https://svelte.dev'
+						// deployment URL on previews, so their links are right; also the CSRF origin, so prod must be the public one
+						origin:
+							process.env.VERCEL_URL && process.env.VERCEL_ENV !== 'production'
+								? `https://${process.env.VERCEL_URL}`
+								: 'https://svelte.dev'
 					}
 				: undefined,
 

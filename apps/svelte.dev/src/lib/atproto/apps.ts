@@ -24,14 +24,14 @@ export interface Input {
 	files: Array<{ name: string; source: string }>;
 }
 
-export interface AppSummary {
+interface AppSummary {
 	id: string;
 	name: string;
 	private: boolean;
 	updated_at: string;
 }
 
-export interface Page {
+interface Page {
 	apps: AppSummary[];
 	next: number | null;
 	total: number;
@@ -78,7 +78,7 @@ function paginate(all: AppSummary[], offset: number, capped: boolean): Page {
 	};
 }
 
-export function split(id: string) {
+function split(id: string) {
 	const slash = id.indexOf('/');
 	if (slash === -1) error(400, 'invalid id');
 	return { repo: id.slice(0, slash), rkey: id.slice(slash + 1) };

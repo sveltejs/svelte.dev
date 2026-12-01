@@ -60,11 +60,7 @@ export function enable_private_apps() {
 	return popup('/auth/atproto/authorize?escalate=1').catch(() => {});
 }
 
-export function disable_private_apps() {
-	return delete_space(true);
-}
-
-async function delete_space(retry: boolean): Promise<void> {
+export async function disable_private_apps(retry = true): Promise<void> {
 	const r = await fetch('/accounts/at/private', { method: 'DELETE' });
 	if (r.ok) return refreshAll();
 	// grant predates the delete permission: re-run consent, then retry once
@@ -74,7 +70,7 @@ async function delete_space(retry: boolean): Promise<void> {
 		} catch {
 			return;
 		}
-		return delete_space(false);
+		return disable_private_apps(false);
 	}
 	alert('Could not delete the space');
 }

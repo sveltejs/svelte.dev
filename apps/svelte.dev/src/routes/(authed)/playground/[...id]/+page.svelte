@@ -4,7 +4,7 @@
 	import { browser } from '$app/env';
 	import { afterNavigate, goto, replaceState } from '$app/navigation';
 	import type { Gist } from '#lib/db/types.d.ts';
-	import { is_owner } from '#lib/destination.js';
+	import { is_atproto, is_owner } from '#lib/destination.js';
 	import { Repl } from '@sveltejs/repl';
 	import { theme } from '@sveltejs/site-kit/state';
 	import { mapbox_setup } from '../../../../config.js';
@@ -34,7 +34,7 @@
 	// Hashed URLs are less safe (we can't delete malicious REPLs), therefore
 	// don't allow links to escape the sandbox restrictions. The same goes for
 	// apps on someone's PDS: they are not ours to delete either.
-	const can_escape = $derived(browser && !page.url.hash && !data.gist.id.includes('/'));
+	const can_escape = $derived(browser && !page.url.hash && !is_atproto(data.gist.id));
 
 	afterNavigate(() => {
 		name = data.gist.name;

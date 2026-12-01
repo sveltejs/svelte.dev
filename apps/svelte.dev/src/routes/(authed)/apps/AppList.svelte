@@ -53,10 +53,11 @@
 	// a single destination needs no tab UI, unless a link opened an unavailable one
 	const show_tabs = $derived(tabs.length > 1 || !tab_available);
 
-	let destroying = $state(false);
-	let copying = $state(false);
+	// one at a time: deleting mid-copy would pull sources from under it
+	let busy = $state(false);
 	let selected: string[] = $state([]);
 	const selecting = $derived(selected.length > 0);
+	const selection = $derived(`${selected.length} ${selected.length === 1 ? 'app' : 'apps'}`);
 
 	// tab switches and searches keep this component, not what was ticked
 	afterNavigate(() => {
@@ -75,7 +76,7 @@
 	async function copy_selected() {
 		const target = destination;
 		if (!target) return;
-		copying = true;
+		busy = true;
 
 		try {
 			await api.copy(
@@ -89,7 +90,7 @@
 			alert(`Copy failed: ${(e as Error).message}`);
 		}
 
-		copying = false;
+		busy = false;
 	}
 
 	function url(params: Record<string, string | null | undefined>) {
@@ -105,14 +106,8 @@
 	}
 
 	async function destroy_selected() {
-		const confirmed = confirm(
-			`Are you sure you want to delete ${selected.length} ${
-				selected.length === 1 ? 'app' : 'apps'
-			}?`
-		);
-		if (!confirmed) return;
-
-		destroying = true;
+		if (!confirm(`Are you sure you want to delete ${selection}?`)) return;
+		busy = true;
 
 		try {
 			// everything selected lives on the current tab
@@ -126,7 +121,7 @@
 			alert(`Deletion failed: ${(e as Error).message}`);
 		}
 
-		destroying = false;
+		busy = false;
 	}
 </script>
 
@@ -156,18 +151,16 @@
 
 {#snippet controls()}
 	<div class="controls">
-		{#if selected.length > 0}
-			<button class="delete" onclick={destroy_selected} disabled={destroying}>
+		{#if selecting}
+			<button class="delete" onclick={destroy_selected} disabled={busy}>
 				<Icon name="delete" />
-				Delete {selected.length}
-				{selected.length === 1 ? 'app' : 'apps'}
+				Delete {selection}
 			</button>
 
 			{#if copy_target}
-				<button class="copy" onclick={copy_selected} disabled={copying}>
+				<button class="copy" onclick={copy_selected} disabled={busy}>
 					<Icon name="copy-to-clipboard-empty" />
-					Copy {selected.length}
-					{selected.length === 1 ? 'app' : 'apps'} to {copy_target.label}
+					Copy {selection} to {copy_target.label}
 				</button>
 			{/if}
 
@@ -177,7 +170,7 @@
 				onsubmit={(e) => {
 					e.preventDefault();
 					const search = new FormData(e.target as HTMLFormElement).get('search');
-					goto(list_url({ search: search?.toString() }));
+					goto(list_url({ search: search?.toString() }), { reset: false });
 				}}
 			>
 				<input
@@ -188,7 +181,7 @@
 					value={search}
 					oninput={(e) => {
 						// the native clear (x) button only fires input, not submit
-						if (search && !e.currentTarget.value) goto(list_url());
+						if (search && !e.currentTarget.value) goto(list_url(), { reset: false });
 					}}
 				/>
 			</form>
@@ -224,12 +217,7 @@
 
 					{#if !owner}
 						<label>
-							<input
-								aria-label="Select for deletion"
-								type="checkbox"
-								bind:group={selected}
-								value={app.id}
-							/>
+							<input aria-label="Select app" type="checkbox" bind:group={selected} value={app.id} />
 						</label>
 					{/if}
 				</li>
@@ -321,11 +309,13 @@
 	{:else}
 		<p>
 			Please log in with
-			<a onclick={(e) => (e.preventDefault(), login('atproto'))} href="/auth/login/atproto">
+			<a onclick={(e) => (e.preventDefault(), login('atproto'))} href={login_path('atproto')}>
 				the Atmosphere
 			</a>
 			or
-			<a onclick={(e) => (e.preventDefault(), login('github'))} href="/auth/login">GitHub</a>
+			<a onclick={(e) => (e.preventDefault(), login('github'))} href={login_path('github')}>
+				GitHub
+			</a>
 			to see your saved apps.
 		</p>
 	{/if}

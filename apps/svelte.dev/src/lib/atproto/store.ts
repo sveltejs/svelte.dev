@@ -35,12 +35,16 @@ const SWEEP_AFTER_MS = 60 * 24 * 60 * 60 * 1000;
 const SWEEP_EVERY_MS = 60 * 60 * 1000;
 let last_sweep = 0;
 
-/** Logins expire at 30 days and other rows are rewritten on login: older ones are unreachable. */
+/** Logins expire at 30 days and other rows are rewritten on login: older ones are unreachable. Profiles are kept: they remember private apps across logins. */
 export async function sweep() {
 	if (local.enabled || !client || Date.now() - last_sweep < SWEEP_EVERY_MS) return;
 	last_sweep = Date.now();
 	const cutoff = new Date(Date.now() - SWEEP_AFTER_MS).toISOString();
-	const { error } = await client.from('atproto_kv').delete().lt('updated_at', cutoff);
+	const { error } = await client
+		.from('atproto_kv')
+		.delete()
+		.lt('updated_at', cutoff)
+		.not('key', 'like', 'profile:%');
 	if (error) console.warn(`atproto_kv sweep: ${error.message}`);
 }
 

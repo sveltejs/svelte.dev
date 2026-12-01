@@ -35,7 +35,7 @@
 		>
 			Delete space
 		</button>
-	{:else if !!atproto?.spaces_supported}
+	{:else if atproto?.spaces_supported}
 		<button class="raised" onclick={enable_private_apps}>Enable (beta)</button>
 	{/if}
 {/snippet}
@@ -64,10 +64,10 @@
 			</div>
 
 			<ul class="checks">
-				{@render check(!!atproto, 'public apps')}
+				{@render check(true, 'public apps')}
 				{@render check(
 					private_ready,
-					!!atproto?.spaces_supported ? 'private apps' : 'private apps (not supported by your PDS)',
+					atproto.spaces_supported ? 'private apps' : 'private apps (not supported by your PDS)',
 					private_action
 				)}
 			</ul>
@@ -178,7 +178,7 @@
 		flex-shrink: 0;
 		background: currentColor;
 		color: var(--sk-fg-3);
-		mask: url(icons/at-sign) no-repeat 50% 50% / contain;
+		mask: no-repeat 50% 50% / contain;
 
 		&.atproto {
 			mask-image: url(icons/at-sign);
@@ -249,7 +249,6 @@
 	}
 
 	button {
-		position: relative;
 		height: 3.6rem;
 		padding: 0 1.2rem;
 		display: flex;

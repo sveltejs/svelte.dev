@@ -27,9 +27,16 @@ export async function resolve(actor: string): Promise<Resolved> {
 	if (hit) return hit.value;
 
 	const identity = await lookup(actor);
+	const from_doc = actor === identity.did ? identity : await lookup(identity.did);
+	const handle = from_doc.handle?.toLowerCase();
+	// a handle is shown only when it and the DID document point at each other, else anyone can pose as anyone
+	const verified =
+		handle &&
+		(handle === actor.toLowerCase() ||
+			(await lookup(handle).catch(() => null))?.did === identity.did);
 	const value = {
 		did: identity.did,
-		handle: identity.handle ?? identity.did,
+		handle: verified ? handle : identity.did,
 		pds: identity.service
 	};
 	identities.set(actor, { at: Date.now(), value });

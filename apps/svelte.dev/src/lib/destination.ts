@@ -34,10 +34,15 @@ export function account_for(destination: Destination, accounts: Accounts) {
 	return accounts[provider_of(destination)];
 }
 
+/** atproto ids are `<handle-or-did>/<rkey>`, gist ids have no slash. */
+export function is_atproto(id: string) {
+	return id.includes('/');
+}
+
 type App = { id: string; owner: UserID | null; private?: boolean };
 
 export function home_of(gist: Pick<App, 'id' | 'private'>): Destination {
-	if (!gist.id.includes('/')) return 'github';
+	if (!is_atproto(gist.id)) return 'github';
 	return gist.private ? 'atproto-private' : 'atproto-public';
 }
 
