@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Text } from '@sveltejs/site-kit/components';
-	import { setupDocsHovers } from '@sveltejs/site-kit/docs';
+	import Text from '@sveltejs/site-kit/components/Text.svelte';
+	import { setupDocsHovers } from '@sveltejs/site-kit/docs/hover';
 	import Byline from '../Byline.svelte';
 
 	let { data } = $props();

@@ -1,5 +1,5 @@
 <script>
-	import { Section } from '@sveltejs/site-kit/components';
+	import Section from '@sveltejs/site-kit/components/Section.svelte';
 </script>
 
 <Section --max-width="200rem">

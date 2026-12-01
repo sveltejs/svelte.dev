@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Checkbox } from '@sveltejs/site-kit/components';
+	import Checkbox from '@sveltejs/site-kit/components/Checkbox.svelte';
 	import Message from '../Message.svelte';
 	import AstNode from './AstNode.svelte';
 	import type { CompileResult } from 'svelte/compiler';

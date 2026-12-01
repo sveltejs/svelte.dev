@@ -1,4 +1,4 @@
-import { init, inited, search } from '@sveltejs/site-kit/search';
+import { init, inited, search } from '@sveltejs/site-kit/search/search';
 
 export async function load({ url, fetch }) {
 	if (!inited) {

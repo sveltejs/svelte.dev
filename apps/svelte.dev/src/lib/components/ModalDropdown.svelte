@@ -2,7 +2,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { focusable_children, trap } from '@sveltejs/site-kit/actions';
-	import { Icon } from '@sveltejs/site-kit/components';
+	import Icon from '@sveltejs/site-kit/components/Icon.svelte';
 	import type { Snippet } from 'svelte';
 
 	let { children, label }: { children: Snippet; label: string } = $props();

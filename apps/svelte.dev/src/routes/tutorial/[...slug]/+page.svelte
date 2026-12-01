@@ -7,7 +7,7 @@
 	import Filetree from './filetree/Filetree.svelte';
 	import ImageViewer from './ImageViewer.svelte';
 	import Output from './Output.svelte';
-	import { ScreenToggle } from '@sveltejs/site-kit/components';
+	import ScreenToggle from '@sveltejs/site-kit/components/ScreenToggle.svelte';
 	import Sidebar from './Sidebar.svelte';
 	import { solution } from './state.svelte';
 	import { needs_webcontainers, text_files } from './shared';

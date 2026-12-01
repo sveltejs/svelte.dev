@@ -102,13 +102,16 @@
 			"default": "./src/lib/codemirror/index.js"
 		},
 		"./branding/svelte-logo.svg": "./src/lib/branding/svelte-logo.svg",
-		"./components": {
-			"default": "./src/lib/components/index.ts",
-			"svelte": "./src/lib/components/index.ts"
+		"./components/*.svelte": {
+			"default": "./src/lib/components/*.svelte",
+			"svelte": "./src/lib/components/*.svelte"
 		},
-		"./docs": {
-			"default": "./src/lib/docs/index.ts",
-			"svelte": "./src/lib/docs/index.ts"
+		"./docs/*.svelte": {
+			"default": "./src/lib/docs/*.svelte",
+			"svelte": "./src/lib/docs/*.svelte"
+		},
+		"./docs/hover": {
+			"default": "./src/lib/docs/hover.ts"
 		},
 		"./markdown": {
 			"default": "./src/lib/markdown/index.ts"
@@ -116,16 +119,22 @@
 		"./markdown/preprocess": {
 			"default": "./src/lib/markdown/preprocess.ts"
 		},
-		"./nav": {
-			"default": "./src/lib/nav/index.ts",
-			"svelte": "./src/lib/nav/index.ts"
+		"./nav/*.svelte": {
+			"default": "./src/lib/nav/*.svelte",
+			"svelte": "./src/lib/nav/*.svelte"
 		},
 		"./polyfills": {
 			"default": "./src/lib/polyfills/index.ts"
 		},
+		"./search/*.svelte": {
+			"default": "./src/lib/search/*.svelte",
+			"svelte": "./src/lib/search/*.svelte"
+		},
+		"./search/search": {
+			"default": "./src/lib/search/search.ts"
+		},
 		"./search": {
-			"default": "./src/lib/search/index.ts",
-			"svelte": "./src/lib/search/index.ts"
+			"default": "./src/lib/search/index.ts"
 		},
 		"./server/content": {
 			"default": "./src/lib/server/content/index.ts",

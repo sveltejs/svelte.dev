@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { Dropdown, HoverMenu, Icon } from '@sveltejs/site-kit/components';
+	import Dropdown from '@sveltejs/site-kit/components/Dropdown.svelte';
+	import HoverMenu from '@sveltejs/site-kit/components/HoverMenu.svelte';
+	import Icon from '@sveltejs/site-kit/components/Icon.svelte';
 	import { get_app_context } from '../../app-context';
 	import type { User } from '#lib/db/session.js';
 

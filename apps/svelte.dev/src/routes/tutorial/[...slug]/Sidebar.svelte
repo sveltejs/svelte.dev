@@ -1,7 +1,7 @@
 <script>
 	import { createEventDispatcher } from 'svelte';
 	import Modal from '#lib/components/Modal.svelte';
-	import { Text } from '@sveltejs/site-kit/components';
+	import Text from '@sveltejs/site-kit/components/Text.svelte';
 	import PageControls from '#lib/components/PageControls.svelte';
 	import RelatedLinks from '#lib/components/RelatedLinks.svelte';
 	import { session_storage } from '#lib/storage.js';

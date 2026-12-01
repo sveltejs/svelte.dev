@@ -1,5 +1,5 @@
 <script>
-	import { Section } from '@sveltejs/site-kit/components';
+	import Section from '@sveltejs/site-kit/components/Section.svelte';
 	import Hero from './_home/Hero.svelte';
 	import Supporters from './_home/Supporters/index.svelte';
 	import Testimonials from './_home/Testimonials.svelte';

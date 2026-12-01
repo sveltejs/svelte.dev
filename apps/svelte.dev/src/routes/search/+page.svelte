@@ -1,5 +1,5 @@
 <script>
-	import { SearchResults } from '@sveltejs/site-kit/search';
+	import SearchResults from '@sveltejs/site-kit/search/SearchResults.svelte';
 
 	export let data;
 </script>
