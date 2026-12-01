@@ -556,6 +556,37 @@ export const sites: Site[] = [
 		description: 'Control all your music IPs in one place',
 		category: 'entertainment'
 	},
+	// the three below are not made with svelte themselves: their tickets are booked through
+	// beyonk's embed, which is made with sveltekit
+	{
+		id: 'cave-of-the-mounds',
+		name: 'Cave Of The Mounds',
+		// the embed is behind each button to book
+		url: 'https://www.caveofthemounds.com/',
+		// the start of its own
+		description: 'Visit the Jewel Box of America’s caves!',
+		category: 'entertainment'
+	},
+	{
+		id: 'amarillo-zoo',
+		name: 'Amarillo Zoo',
+		// the page with the embed on it
+		url: 'https://www.amarillo-zoo.com/tickets',
+		// the start of its own
+		description: 'View Amarillo Zoo ticket prices and admission rates.',
+		category: 'entertainment'
+	},
+	{
+		id: 'winter-wonderland',
+		name: 'Winter Wonderland',
+		// the page with the embed on it
+		url: 'https://winterwonderland.indianacrestreefarm.com/pricing',
+		// the start of its own
+		description:
+			'See ticket prices for Winter Wonderland Trail at Indian Acres Tree Farm in Medford, NJ.',
+		category: 'entertainment',
+		screenshot: { hide: ['#usercentrics-root', '#usercentrics-cmp-ui'] }
+	},
 
 	{
 		id: 'obama-foundation',
