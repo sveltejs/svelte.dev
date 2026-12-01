@@ -215,8 +215,10 @@
 				color: var(--sk-fg-2);
 			}
 
+			/* a dimmed "to do" row must not make its button look disabled */
 			.action {
 				margin-left: 0.6rem;
+				color: var(--sk-fg-1);
 			}
 
 			&.done .mark {
