@@ -2,6 +2,7 @@
 	import { login, logout, enable_private_apps, disable_private_apps } from '../auth.js';
 	import { avatar_url, display_name } from '#lib/user.js';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import type { Snippet } from 'svelte';
 
 	let { data } = $props();
 
@@ -13,12 +14,40 @@
 	<title>Accounts • Svelte</title>
 </svelte:head>
 
-{#snippet check(done: boolean, label: string)}
+{#snippet check(done: boolean, label: string, action?: Snippet)}
 	<li class:done>
 		<span class="mark" aria-hidden="true"></span>
 		<span class="visually-hidden">{done ? 'done:' : 'to do:'}</span>
 		{label}
+		{#if action}
+			<span class="action">{@render action()}</span>
+		{/if}
 	</li>
+{/snippet}
+
+{#snippet private_action()}
+	{#if private_ready}
+		{#await data.private_count}
+			{@render delete_space(null)}
+		{:then count}
+			{@render delete_space(count)}
+		{/await}
+	{:else if !!atproto?.spaces_supported}
+		<button class="raised" onclick={enable_private_apps}>Enable (beta)</button>
+	{/if}
+{/snippet}
+
+{#snippet delete_space(count: string | null)}
+	{@const apps =
+		count === null ? 'every private app' : `${count} ${count === '1' ? 'app' : 'apps'}`}
+	<button
+		class="raised"
+		onclick={() => {
+			if (confirm(`Delete your space and ${apps} in it?`)) disable_private_apps();
+		}}
+	>
+		Delete space{count === null ? '' : ` (${apps})`}
+	</button>
 {/snippet}
 
 <div class="accounts">
@@ -48,24 +77,10 @@
 				{@render check(!!atproto, 'public apps')}
 				{@render check(
 					private_ready,
-					!!atproto?.spaces_supported ? 'private apps' : 'private apps (not supported by your PDS)'
+					!!atproto?.spaces_supported ? 'private apps' : 'private apps (not supported by your PDS)',
+					private_action
 				)}
 			</ul>
-
-			{#if private_ready}
-				<button
-					class="raised"
-					onclick={() => {
-						if (confirm('Delete your space and every private app in it?')) disable_private_apps();
-					}}
-				>
-					Delete private app space
-				</button>
-			{:else if !!atproto?.spaces_supported}
-				<button class="raised" onclick={enable_private_apps}>
-					Enable private apps (beta)
-				</button>
-			{/if}
 		{:else}
 			<p>
 				Logging in with an <a href="https://atmosphereaccount.com/">atmosphere account</a> allows you
@@ -198,6 +213,10 @@
 
 			&.done {
 				color: var(--sk-fg-2);
+			}
+
+			.action {
+				margin-left: auto;
 			}
 
 			&.done .mark {
