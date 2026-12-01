@@ -216,7 +216,7 @@
 			}
 
 			.action {
-				margin-left: auto;
+				margin-left: 0.6rem;
 			}
 
 			&.done .mark {
