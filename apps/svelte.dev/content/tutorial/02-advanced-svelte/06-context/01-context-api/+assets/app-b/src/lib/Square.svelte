@@ -1,9 +1,9 @@
 <script>
-	import { getContext } from 'svelte';
+	import { getCanvas } from './context';
 
 	let { x, y, size, rotate } = $props();
 
-	getContext('canvas').addItem(draw);
+	getCanvas().addItem(draw);
 
 	function draw(ctx) {
 		ctx.save();
