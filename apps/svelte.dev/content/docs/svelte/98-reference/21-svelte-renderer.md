@@ -24,6 +24,19 @@ const renderer = createRenderer<{ fragment: MyFragment; element: MyElement; text
 });
 ```
 
+The record can also include the typings of the renderer's tags (elements), which tooling uses to
+type check the components that use the renderer. They only affect the types:
+
+```ts
+interface MyTags {
+	box: { attributes: { size?: number }; node: MyBox };
+}
+
+const renderer = createRenderer<{ fragment: MyFragment; element: MyElement; text: MyText; comment: MyComment; tags: MyTags }>({
+	// ...
+});
+```
+
 Only the first type parameter is meant to be passed; the others exist so that the node types can be
 inferred from the methods (TypeScript can't infer the record itself from them).
 
@@ -35,20 +48,29 @@ function createRenderer<
 	TFragment extends object = N['fragment'],
 	TElement extends object = N['element'],
 	TText extends object = N['text'],
-	TComment extends object = N['comment']
+	TComment extends object = N['comment'],
+	TTags = N extends {
+		tags?: infer T extends object;
+	}
+		? T
+		: undefined
 >(
 	renderer: Renderer<{
 		fragment: TFragment;
 		element: TElement;
 		text: TText;
 		comment: TComment;
+		tags?: TTags;
 	}>
-): Renderer<{
-	fragment: TFragment;
-	element: TElement;
-	text: TText;
-	comment: TComment;
-}>;
+): Renderer<
+	CreatedRendererNodes<
+		TFragment,
+		TElement,
+		TText,
+		TComment,
+		TTags
+	>
+>;
 ```
 
 </div>
@@ -60,7 +82,7 @@ function createRenderer<
 <div class="ts-block">
 
 ```dts
-type NodeType = keyof RendererNodes;
+type NodeType = 'fragment' | 'element' | 'text' | 'comment';
 ```
 
 </div>
@@ -77,6 +99,16 @@ const renderer: Renderer<{ fragment: MyFragment; element: MyElement; text: MyTex
 
 ```dts
 type Renderer<N extends RendererNodes = RendererNodes> = {
+	/**
+	 * The record of node types, including the tag typings passed as `tags`.
+	 * This property only exists in the types: it is never set at runtime, so don't read or set it.
+	 * Use `RendererTagsOf` to get the tag typings.
+	 *
+	 * The key is a string (rather than a symbol) so that tooling can read it structurally,
+	 * without importing anything from `svelte/renderer`.
+	 */
+	readonly '~nodes'?: N;
+
 	/** Creates a fragment, a container for multiple nodes. Inserting a fragment should insert all of its children. */
 	createFragment(): N['fragment'];
 
@@ -93,7 +125,7 @@ type Renderer<N extends RendererNodes = RendererNodes> = {
 	createComment(data: string): N['comment'];
 
 	/** Return the type of the node: `'fragment'`, `'element'`, `'text'` or `'comment'`. */
-	getNodeType(node: N[NodeType]): NodeType;
+	getNodeType(node: AnyNode<N>): NodeType;
 
 	/** Return the text of a text node, or the data of a comment. */
 	getText(node: N['text'] | N['comment']): string | null;
@@ -129,17 +161,17 @@ type Renderer<N extends RendererNodes = RendererNodes> = {
 	/** Return the first child of the element or fragment, or null if it has no children. */
 	getFirstChild(
 		element: N['element'] | N['fragment']
-	): N[NodeType] | null;
+	): AnyNode<N> | null;
 
 	/** Return the last child of the element or fragment, or null if it has no children. */
 	getLastChild(
 		element: N['element'] | N['fragment']
-	): N[NodeType] | null;
+	): AnyNode<N> | null;
 
 	/** Return the next sibling of the node, or null if it has no next sibling. */
 	getNextSibling(
 		node: N['element'] | N['text'] | N['comment']
-	): N[NodeType] | null;
+	): AnyNode<N> | null;
 
 	/**
 	 * Insert the node into the parent before the anchor, or at the end if the anchor is `null`.
@@ -147,7 +179,7 @@ type Renderer<N extends RendererNodes = RendererNodes> = {
 	 */
 	insert(
 		parent: N['element'] | N['fragment'],
-		node: N[NodeType],
+		node: AnyNode<N>,
 		anchor: N['element'] | N['text'] | N['comment'] | null
 	): void;
 
@@ -159,7 +191,7 @@ type Renderer<N extends RendererNodes = RendererNodes> = {
 	/** Return the parent of the node, or null if it has no parent. */
 	getParent(
 		node: N['element'] | N['text'] | N['comment']
-	): N[NodeType] | null;
+	): AnyNode<N> | null;
 
 	/** Add an event listener of the given type and handler to the target node. */
 	addEventListener(
@@ -249,7 +281,74 @@ type RendererNodes = {
 	element: object;
 	text: object;
 	comment: object;
+	/**
+	 * Optional typings for the tags (elements) of the renderer, used to type check the components that use it.
+	 * Each key is a tag name, and each value describes the tag (see `RendererTag`).
+	 *
+	 * This only affects the types, and can be read back with `RendererTagsOf`.
+	 */
+	// `unknown` rather than `object`, so that a record with `tags?: undefined` (as in the parameter of
+	// `createRenderer` without tag typings) satisfies it with `exactOptionalPropertyTypes`
+	tags?: unknown;
 };
+```
+
+</div>
+
+## RendererTag
+
+Describes a tag of a custom renderer, as an entry of the `tags` record passed to `createRenderer`:
+
+```ts
+export interface ThreeTags {
+	mesh: { attributes: { position?: [number, number, number] }; node: Mesh };
+	// `node` defaults to the renderer's `element` type
+	group: { attributes: {} };
+}
+```
+
+<div class="ts-block">
+
+```dts
+type RendererTag = {
+	/** The attributes the tag accepts. Attachments are always accepted, and don't need to be listed */
+	attributes?: object;
+	/** The node that `bind:this` and attachments receive. Defaults to the renderer's `element` type */
+	node?: object;
+};
+```
+
+</div>
+
+## RendererTagsOf
+
+The tag typings of a renderer, as passed in the `tags` key of its node types,
+or `undefined` if it doesn't have any:
+
+```ts
+import renderer from 'three-renderer';
+
+type Tags = RendererTagsOf<typeof renderer>; // ThreeTags
+```
+
+<div class="ts-block">
+
+```dts
+type RendererTagsOf<R> = R extends {
+	readonly '~nodes'?: infer N;
+}
+	? // `Renderer<any>`
+		0 extends 1 & N
+		? undefined
+		: N extends { tags?: infer T }
+			? // `unknown` when the record has no `tags` key, `undefined` (or `never`) when it's `tags?: undefined`
+				unknown extends T
+				? undefined
+				: [Exclude<T, undefined>] extends [never]
+					? undefined
+					: Exclude<T, undefined>
+			: undefined
+	: undefined;
 ```
 
 </div>
