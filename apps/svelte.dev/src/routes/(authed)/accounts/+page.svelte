@@ -63,7 +63,7 @@
 				</button>
 			{:else if !!atproto?.spaces_supported}
 				<button class="raised" onclick={enable_private_apps}>
-					Enable private apps (experimental)
+					Enable private apps (beta)
 				</button>
 			{/if}
 		{:else}
