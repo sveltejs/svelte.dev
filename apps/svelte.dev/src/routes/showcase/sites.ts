@@ -1,7 +1,8 @@
 // check a new site uses svelte, then run pnpm sync-showcase <id> in apps/svelte.dev
+// a new site goes in MORE at the end of this file, to show in the rows after the categories. it
+// is only left out of MORE, to show in its category, when a maintainer picks it for that by hand
 // the first in each category is shown larger, so make it well known with a good screenshot
 // the rest go from best known down by their rank on https://tranco-list.eu, unranked last
-// a smaller site goes in MORE at the end of this file too, to show after the categories instead
 // the rest of how to add one is in scripts/sync-showcase/README.md
 
 export type Category =
@@ -958,7 +959,7 @@ const HERO = [
 ];
 
 /**
- * the smaller sites picked for their design, shown after the categories rather than in their own,
+ * every site not picked by hand for its category, shown after the categories rather than in them,
  * in rows that drift off either side of the window. the rows are cut from this in turn, as many to
  * each as the others, and each runs on into itself, so in this order no two beside each other in a
  * row, nor its last and its first, are alike in colour: a light one sits between dark or coloured
@@ -973,18 +974,19 @@ const MORE = [
 	'apple-podcasts',
 	'winter-wonderland',
 	'gestisoft',
-
 	'beyonk',
+
 	'kumamap',
 	'apple-music-100-best',
 	'tangled',
 	'logitech',
+	'pocketbase',
 	'trading-strategy',
-	'evidence',
 	'alaska-airlines',
 
-	'kimbia',
+	'evidence',
 	'vert',
+	'kimbia',
 	'syntax',
 	'app-store',
 	'poolside',
