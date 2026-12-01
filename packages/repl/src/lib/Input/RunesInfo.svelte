@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Dropdown from '@sveltejs/site-kit/components/Dropdown.svelte';
+	import { Dropdown } from '@sveltejs/site-kit/components';
 	import { get_repl_context } from '../context';
 
 	let { runes }: { runes: boolean } = $props();

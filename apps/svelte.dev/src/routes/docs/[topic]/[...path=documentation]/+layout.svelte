@@ -1,5 +1,5 @@
 <script>
-	import DocsContents from '@sveltejs/site-kit/docs/DocsContents.svelte';
+	import { DocsContents } from '@sveltejs/site-kit/docs';
 
 	let { data, children } = $props();
 </script>

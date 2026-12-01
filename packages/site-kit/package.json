@@ -102,21 +102,13 @@
 			"default": "./src/lib/codemirror/index.js"
 		},
 		"./branding/svelte-logo.svg": "./src/lib/branding/svelte-logo.svg",
-		"./components/Banner.svelte": "./src/lib/components/Banner.svelte",
-		"./components/Checkbox.svelte": "./src/lib/components/Checkbox.svelte",
-		"./components/Dropdown.svelte": "./src/lib/components/Dropdown.svelte",
-		"./components/HoverMenu.svelte": "./src/lib/components/HoverMenu.svelte",
-		"./components/Icon.svelte": "./src/lib/components/Icon.svelte",
-		"./components/Icons.svelte": "./src/lib/components/Icons.svelte",
-		"./components/ScreenToggle.svelte": "./src/lib/components/ScreenToggle.svelte",
-		"./components/Section.svelte": "./src/lib/components/Section.svelte",
-		"./components/Shell.svelte": "./src/lib/components/Shell.svelte",
-		"./components/Text.svelte": "./src/lib/components/Text.svelte",
-		"./components/ThemeToggle.svelte": "./src/lib/components/ThemeToggle.svelte",
-		"./components/Toolbox.svelte": "./src/lib/components/Toolbox.svelte",
-		"./docs/DocsContents.svelte": "./src/lib/docs/DocsContents.svelte",
-		"./docs/hover": {
-			"default": "./src/lib/docs/hover.ts"
+		"./components": {
+			"default": "./src/lib/components/index.ts",
+			"svelte": "./src/lib/components/index.ts"
+		},
+		"./docs": {
+			"default": "./src/lib/docs/index.ts",
+			"svelte": "./src/lib/docs/index.ts"
 		},
 		"./markdown": {
 			"default": "./src/lib/markdown/index.ts"
@@ -124,20 +116,19 @@
 		"./markdown/preprocess": {
 			"default": "./src/lib/markdown/preprocess.ts"
 		},
-		"./nav/Nav.svelte": "./src/lib/nav/Nav.svelte",
-		"./nav/PreloadingIndicator.svelte": "./src/lib/nav/PreloadingIndicator.svelte",
-		"./nav/SkipLink.svelte": "./src/lib/nav/SkipLink.svelte",
+		"./nav": {
+			"default": "./src/lib/nav/index.ts",
+			"svelte": "./src/lib/nav/index.ts"
+		},
 		"./polyfills": {
 			"default": "./src/lib/polyfills/index.ts"
 		},
-		"./search/Search.svelte": "./src/lib/search/Search.svelte",
-		"./search/SearchBox.svelte": "./src/lib/search/SearchBox.svelte",
-		"./search/SearchResults.svelte": "./src/lib/search/SearchResults.svelte",
+		"./search": {
+			"default": "./src/lib/search/index.ts",
+			"svelte": "./src/lib/search/index.ts"
+		},
 		"./search/search": {
 			"default": "./src/lib/search/search.ts"
-		},
-		"./search": {
-			"default": "./src/lib/search/index.ts"
 		},
 		"./server/content": {
 			"default": "./src/lib/server/content/index.ts",

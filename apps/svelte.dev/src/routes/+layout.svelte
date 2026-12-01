@@ -2,10 +2,9 @@
 	import '@sveltejs/site-kit/styles/index.css';
 	import { browser, dev } from '$app/env';
 	import { page } from '$app/state';
-	import Shell from '@sveltejs/site-kit/components/Shell.svelte';
-	import Banner from '@sveltejs/site-kit/components/Banner.svelte';
-	import Nav from '@sveltejs/site-kit/nav/Nav.svelte';
-	import SearchBox from '@sveltejs/site-kit/search/SearchBox.svelte';
+	import { Shell, Banner } from '@sveltejs/site-kit/components';
+	import { Nav } from '@sveltejs/site-kit/nav';
+	import { SearchBox } from '@sveltejs/site-kit/search';
 	import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit-next';
 	import { inject } from '@vercel/analytics';
 	import { beforeNavigate } from '$app/navigation';

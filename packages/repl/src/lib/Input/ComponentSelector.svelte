@@ -2,8 +2,7 @@
 	import RunesInfo from './RunesInfo.svelte';
 	import type { Workspace, File } from '../Workspace.svelte';
 	import { tick } from 'svelte';
-	import Checkbox from '@sveltejs/site-kit/components/Checkbox.svelte';
-	import Toolbox from '@sveltejs/site-kit/components/Toolbox.svelte';
+	import { Checkbox, Toolbox } from '@sveltejs/site-kit/components';
 
 	interface Props {
 		runes: boolean;

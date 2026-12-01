@@ -3,9 +3,7 @@
 	import SecondaryNav from '#lib/components/SecondaryNav.svelte';
 	import ModalDropdown from '#lib/components/ModalDropdown.svelte';
 	import type { Exercise, PartStub } from '#lib/tutorial/index.d.ts';
-	import Checkbox from '@sveltejs/site-kit/components/Checkbox.svelte';
-	import Icon from '@sveltejs/site-kit/components/Icon.svelte';
-	import Toolbox from '@sveltejs/site-kit/components/Toolbox.svelte';
+	import { Checkbox, Icon, Toolbox } from '@sveltejs/site-kit/components';
 	import type { Workspace } from '@sveltejs/repl/workspace';
 
 	interface Props {

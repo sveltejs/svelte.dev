@@ -11,7 +11,7 @@ Top navigation bar for the application. It provides a slot for the left side, th
 	import MobileMenu from './MobileMenu.svelte';
 	import type { NavigationLink } from '../types';
 	import Dropdown from '../components/Dropdown.svelte';
-	import HoverMenu from '../components/HoverMenu.svelte';
+	import { HoverMenu } from '../components';
 	import Search from '../search/Search.svelte';
 	import { tick } from 'svelte';
 	import FontToggle from '../components/FontToggle.svelte';

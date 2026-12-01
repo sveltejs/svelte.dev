@@ -1,5 +1,5 @@
 <script>
-	import Text from '@sveltejs/site-kit/components/Text.svelte';
+	import { Text } from '@sveltejs/site-kit/components';
 </script>
 
 <div class="page">

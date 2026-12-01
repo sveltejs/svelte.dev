@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { SplitPane } from '@rich_harris/svelte-split-pane';
-	import ScreenToggle from '@sveltejs/site-kit/components/ScreenToggle.svelte';
+	import { ScreenToggle } from '@sveltejs/site-kit/components';
 	import { BROWSER } from 'esm-env';
 	import { writable } from 'svelte/store';
 	import Bundler from './Bundler.svelte.js';

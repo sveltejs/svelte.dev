@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Text from '@sveltejs/site-kit/components/Text.svelte';
+	import { Text } from '@sveltejs/site-kit/components';
 	import { legacy_details } from '@sveltejs/site-kit/actions';
-	import { setupDocsHovers } from '@sveltejs/site-kit/docs/hover';
+	import { setupDocsHovers } from '@sveltejs/site-kit/docs';
 	import { onMount } from 'svelte';
 	import OnThisPage from './OnThisPage.svelte';
 	import Breadcrumbs from './Breadcrumbs.svelte';

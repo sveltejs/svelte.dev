@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import UserMenu from './UserMenu.svelte';
-	import Dropdown from '@sveltejs/site-kit/components/Dropdown.svelte';
-	import HoverMenu from '@sveltejs/site-kit/components/HoverMenu.svelte';
-	import Icon from '@sveltejs/site-kit/components/Icon.svelte';
+	import { Dropdown, HoverMenu, Icon } from '@sveltejs/site-kit/components';
 	import { isMac } from '#lib/utils/compat.js';
 	import { get_app_context } from '../../app-context';
 	import type { Gist, User } from '#lib/db/types.d.ts';

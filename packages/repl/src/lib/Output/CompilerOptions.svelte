@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Checkbox from '@sveltejs/site-kit/components/Checkbox.svelte';
+	import { Checkbox } from '@sveltejs/site-kit/components';
 	import type { Workspace } from '../Workspace.svelte';
 	import { get_repl_context } from '../../lib/context.js';
 

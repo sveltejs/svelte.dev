@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import Text from '@sveltejs/site-kit/components/Text.svelte';
+	import { Text } from '@sveltejs/site-kit/components';
 
 	interface Props {
 		docs: Map<string, string[]>;
