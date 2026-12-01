@@ -100,6 +100,8 @@ const config: UserConfig = {
 		cssMinify: 'lightningcss'
 	},
 	server: {
+		// dev redirects `localhost` here for atproto OAuth; Node may bind only `::1` otherwise
+		host: '127.0.0.1',
 		fs: { allow: ['../../packages', '../../node_modules', '../../../KIT/kit/packages/kit'] },
 		// sync-docs copies these source files to content/docs, which is the only version Vite should watch
 		watch: { ignored: ['**/repos/**'] },
