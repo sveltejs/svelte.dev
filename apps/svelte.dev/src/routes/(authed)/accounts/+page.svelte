@@ -27,27 +27,17 @@
 
 {#snippet private_action()}
 	{#if private_ready}
-		{#await data.private_count}
-			{@render delete_space(null)}
-		{:then count}
-			{@render delete_space(count)}
-		{/await}
+		<button
+			class="raised"
+			onclick={() => {
+				if (confirm('Delete your space? All private apps will be removed.')) disable_private_apps();
+			}}
+		>
+			Delete space
+		</button>
 	{:else if !!atproto?.spaces_supported}
 		<button class="raised" onclick={enable_private_apps}>Enable (beta)</button>
 	{/if}
-{/snippet}
-
-{#snippet delete_space(count: string | null)}
-	{@const apps =
-		count === null ? 'every private app' : `${count} ${count === '1' ? 'app' : 'apps'}`}
-	<button
-		class="raised"
-		onclick={() => {
-			if (confirm(`Delete your space and ${apps} in it?`)) disable_private_apps();
-		}}
-	>
-		Delete space{count === null ? '' : ` (${apps})`}
-	</button>
 {/snippet}
 
 <div class="accounts">
