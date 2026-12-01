@@ -2,6 +2,7 @@ minimumReleaseAge: 2880
 minimumReleaseAgeExclude:
   - '@sveltejs/*'
   - '@twinkleplop/*'
+  - airspace
   - svelte
   - sv
   - esrap

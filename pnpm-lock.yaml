@@ -249,8 +249,8 @@ importers:
         specifier: ^0.6.1
         version: 0.6.1
       airspace:
-        specifier: ^0.1.5
-        version: 0.1.8(@atproto/oauth-client-node@0.5.21)
+        specifier: ^0.2.0
+        version: 0.2.0(@atproto/oauth-client-node@0.5.21)
       ansi-to-html:
         specifier: ^0.7.2
         version: 0.7.2
@@ -815,8 +815,8 @@ packages:
     resolution: {integrity: sha512-gcsGIMLJNh9Wxc3h8NxeBvVsFUWpXiGAmwZ6otOqgakdmH8XyUkpVhvdaFRFFIktOeHn95RTYvK29B4FuFg62g==}
     engines: {node: '>=22'}
 
-  '@atproto/lex-client@0.4.2':
-    resolution: {integrity: sha512-+UHGixuX3avG2lXHnh40cVtwpV0/iJVl9TLoN5ZNvhJ5w1Z6hhRQy2oaKaFNQnFuogpCldIMdctGZ1Qo5DHS6g==}
+  '@atproto/lex-client@0.7.1':
+    resolution: {integrity: sha512-lMnIUUb8ZQo+0DJhcwg9UP1Jljouqq4KjcnswZSL6Ku5KOYbzhUeZV09ImP+gvJFrL2ixF6VyWSjrZUpzD8+WQ==}
     engines: {node: '>=22'}
 
   '@atproto/lex-data@0.1.11':
@@ -831,16 +831,8 @@ packages:
     resolution: {integrity: sha512-K6JCrVldyj4Oz0DOvMh7lmM4otd0B79WiQkARPmhIAnFRF8EiP0cT8++aYOND7EZJsVh8eXWDSFz2mINZXdbYQ==}
     engines: {node: '>=22'}
 
-  '@atproto/lex-rpc@0.0.3':
-    resolution: {integrity: sha512-bR4Q4al9yrfFpZTr4+ta5/NnM6hTTQ6s7EZJDbFJXbmE3nmIr/0qxhYdUHhNEAT4W5Eck8D7klfDoDvRpgQExw==}
-    engines: {node: '>=22'}
-
   '@atproto/lex-rpc@0.3.1':
     resolution: {integrity: sha512-4gCglks5P8lvzJNbaBohb5LoEFml/nYV/f7SHSubfXQadj/Lu94lof12rEaneeqkH+uNOKRvx6Del2k8VBsA3Q==}
-    engines: {node: '>=22'}
-
-  '@atproto/lex-schema@0.2.11':
-    resolution: {integrity: sha512-HuNBJxSqRl6GfXdOnti5ql5uHlLoz5FCVBrvoD/9+EfikQ5RotDWdc3KUYMl+V6Lon6rGjt7iYc6VDPop/TooA==}
     engines: {node: '>=22'}
 
   '@atproto/lex-schema@0.3.2':
@@ -2505,14 +2497,14 @@ packages:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
     engines: {node: '>= 14'}
 
-  airspace@0.1.8:
-    resolution: {integrity: sha512-5qJ9kj6qlv/pkE/Xk0LD0MHT7ryxrvOy+obbEzQKqaFgYqauD4DJDf7qrzXvJG0a89DmyliXDt7P3FuDa5oBGA==}
+  airspace@0.2.0:
+    resolution: {integrity: sha512-ci8cjThfjRNohN0TPmzOe1MkCHCI3qMFsRfN1PGR3yhJvj38WqBN8Y9+R6yeS1CMsUp5wNr/j1Frvppo0U84qg==}
     engines: {node: '>=22.0.0'}
     hasBin: true
     peerDependencies:
       '@atproto/oauth-client-browser': ^0.5.0
       '@atproto/oauth-client-node': ^0.5.0
-      comark: ^0.6.0 || ^0.7.0
+      comark: ^0.6.0 || ^0.7.0 || ^0.8.0 || ^0.9.0
     peerDependenciesMeta:
       '@atproto/oauth-client-browser':
         optional: true
@@ -3861,12 +3853,15 @@ snapshots:
       cborg: 4.5.8
       tslib: 2.9.1
 
-  '@atproto/lex-client@0.4.2':
+  '@atproto/lex-client@0.7.1':
     dependencies:
       '@atproto/lex-data': 0.1.11
-      '@atproto/lex-rpc': 0.0.3
-      '@atproto/lex-schema': 0.2.11
+      '@atproto/lex-rpc': 0.3.1
+      '@atproto/lex-schema': 0.3.2
       tslib: 2.9.1
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
 
   '@atproto/lex-data@0.1.11':
     dependencies:
@@ -3888,13 +3883,6 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@atproto/lex-rpc@0.0.3':
-    dependencies:
-      '@atproto/lex-data': 0.1.11
-      '@atproto/lex-json': 0.1.11
-      '@atproto/lex-schema': 0.2.11
-      tslib: 2.9.1
-
   '@atproto/lex-rpc@0.3.1':
     dependencies:
       '@atproto/lex-cbor': 0.1.11
@@ -3906,13 +3894,6 @@ snapshots:
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
-
-  '@atproto/lex-schema@0.2.11':
-    dependencies:
-      '@atproto/lex-data': 0.1.11
-      '@atproto/syntax': 0.7.9
-      '@standard-schema/spec': 1.1.0
-      tslib: 2.9.1
 
   '@atproto/lex-schema@0.3.2':
     dependencies:
@@ -5484,13 +5465,13 @@ snapshots:
 
   agent-base@7.1.4: {}
 
-  airspace@0.1.8(@atproto/oauth-client-node@0.5.21):
+  airspace@0.2.0(@atproto/oauth-client-node@0.5.21):
     dependencies:
-      '@atproto/lex-client': 0.4.2
+      '@atproto/lex-client': 0.7.1
       '@atproto/lex-data': 0.1.11
       '@atproto/lex-json': 0.1.11
       '@atproto/lex-password-session': 0.3.8
-      '@atproto/lex-schema': 0.2.11
+      '@atproto/lex-schema': 0.3.2
       image-meta: 0.3.1
     optionalDependencies:
       '@atproto/oauth-client-node': 0.5.21

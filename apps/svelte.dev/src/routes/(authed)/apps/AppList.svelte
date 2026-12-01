@@ -303,6 +303,10 @@
 
 		{#if tab_available}
 			{@render list()}
+		{:else if tab === 'atproto-private'}
+			<p class="notice">
+				Not set up yet. <a href="/accounts">Check the setup in Accounts</a>.
+			</p>
 		{:else}
 			<p class="notice">
 				<a
@@ -317,9 +321,9 @@
 	{:else}
 		<p>
 			Please log in with
-			<a onclick={(e) => (e.preventDefault(), login('atproto'))} href="/auth/login/atproto"
-				>the Atmosphere</a
-			>
+			<a onclick={(e) => (e.preventDefault(), login('atproto'))} href="/auth/login/atproto">
+				the Atmosphere
+			</a>
 			or
 			<a onclick={(e) => (e.preventDefault(), login('github'))} href="/auth/login">GitHub</a>
 			to see your saved apps.
