@@ -913,6 +913,14 @@ export const sites: Site[] = [
 		clip: true
 	},
 	{
+		id: 'pocketbase',
+		name: 'PocketBase',
+		url: 'https://pocketbase.io/',
+		description:
+			'Open Source backend in 1 file with realtime database, authentication, file storage and admin dashboard',
+		category: 'developers'
+	},
+	{
 		id: 'firebase-studio',
 		// renamed at a maintainer's request; the site calls itself Firebase Studio
 		name: 'Google’s Firebase Studio',
