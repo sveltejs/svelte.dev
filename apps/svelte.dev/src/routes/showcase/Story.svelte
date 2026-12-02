@@ -217,6 +217,72 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
+	/* the one the pointer or the keyboard is on is the one shown, whatever the story has got to:
+	   its screenshot, with those after it out of the way, its site's name, and the others dimmed.
+	   which one that is can only be told the stage a category at a time, so there are more of
+	   these than there are categories, and one must be added if there are ever more than twelve */
+	.stage:has(li:nth-child(1) a:is(:hover, :focus-visible)) {
+		--at: 0;
+	}
+
+	.stage:has(li:nth-child(2) a:is(:hover, :focus-visible)) {
+		--at: 1;
+	}
+
+	.stage:has(li:nth-child(3) a:is(:hover, :focus-visible)) {
+		--at: 2;
+	}
+
+	.stage:has(li:nth-child(4) a:is(:hover, :focus-visible)) {
+		--at: 3;
+	}
+
+	.stage:has(li:nth-child(5) a:is(:hover, :focus-visible)) {
+		--at: 4;
+	}
+
+	.stage:has(li:nth-child(6) a:is(:hover, :focus-visible)) {
+		--at: 5;
+	}
+
+	.stage:has(li:nth-child(7) a:is(:hover, :focus-visible)) {
+		--at: 6;
+	}
+
+	.stage:has(li:nth-child(8) a:is(:hover, :focus-visible)) {
+		--at: 7;
+	}
+
+	.stage:has(li:nth-child(9) a:is(:hover, :focus-visible)) {
+		--at: 8;
+	}
+
+	.stage:has(li:nth-child(10) a:is(:hover, :focus-visible)) {
+		--at: 9;
+	}
+
+	.stage:has(li:nth-child(11) a:is(:hover, :focus-visible)) {
+		--at: 10;
+	}
+
+	.stage:has(li:nth-child(12) a:is(:hover, :focus-visible)) {
+		--at: 11;
+	}
+
+	.stage:has(a:is(:hover, :focus-visible)) {
+		a:not(:hover, :focus-visible) {
+			opacity: 0.3 !important;
+		}
+
+		.sheet {
+			opacity: clamp(0, var(--at) - var(--i) + 1, 1) !important;
+		}
+
+		.reel {
+			translate: 0 calc(var(--at) * -1 * var(--line)) !important;
+		}
+	}
+
 	@keyframes lit {
 		0%,
 		100% {
