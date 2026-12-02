@@ -500,6 +500,7 @@ from row to row, the row coming round to whatever they reach
 		<div
 			class="row"
 			style:grid-row={index + 1}
+			style:--depth={1 / PACES[index % PACES.length]}
 			onpointerenter={(event) => {
 				if (event.pointerType !== 'mouse') return;
 				pointed = index;
@@ -594,6 +595,41 @@ from row to row, the row coming round to whatever they reach
 		initial-value: -1;
 	}
 
+	/* how far the page's own scrolling has moved a row along, on top of its drift */
+	@property --scrolled {
+		syntax: '<length>';
+		inherits: false;
+		initial-value: 0px;
+	}
+
+	/* moved along a little by scrolling the page past them too, the quicker rows further, so the
+	   depth they drift with is there under the hand as well. a row goes about half of one site
+	   along for the slowest and more than one for the quickest, a small part of how far the page
+	   scrolls meanwhile. not where motion is paused or unwanted, nor where the browser cannot tie
+	   an animation to scrolling, where they drift as they did */
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.crowd {
+				view-timeline: --crowd block;
+			}
+
+			:global(html:not(.showcase-paused)) .row:global(.drifting) .track {
+				animation: scrolled linear both;
+				animation-timeline: --crowd;
+			}
+		}
+	}
+
+	@keyframes scrolled {
+		from {
+			--scrolled: calc(var(--depth) * var(--width) * 0.4);
+		}
+
+		to {
+			--scrolled: calc(var(--depth) * var(--width) * -0.4);
+		}
+	}
+
 	/* scrolled by hand until it can be moved round, with no bar to show for it, like the edges of
 	   the window it runs off */
 	.row {
@@ -618,7 +654,7 @@ from row to row, the row coming round to whatever they reach
 
 		/* set a lap along, or none, on top of how far round it has gone */
 		&:global(.drifting) .track {
-			transform: translateX(calc(var(--laps, -1) * (100% + var(--gap)) / 3));
+			transform: translateX(calc(var(--laps, -1) * (100% + var(--gap)) / 3 + var(--scrolled)));
 		}
 
 		/* every other one half of one along, so they do not line up in columns */
