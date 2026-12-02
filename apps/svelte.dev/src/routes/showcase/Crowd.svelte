@@ -162,7 +162,6 @@ from row to row, the row coming round to whatever they reach
 		return (row: HTMLElement) => {
 			const track = row.firstElementChild as HTMLElement;
 			const [before, list] = track.children as unknown as HTMLElement[];
-			const reverse = false;
 			const duration = rows[index].length * PACE * PACES[index % PACES.length];
 
 			/** how far it goes before a copy is where the list was, and it starts again unseen */
@@ -170,7 +169,7 @@ from row to row, the row coming round to whatever they reach
 
 			const animation = track.animate(
 				[{ translate: '0' }, { translate: 'calc((-100% - var(--gap)) / 3)' }],
-				{ duration, iterations: Infinity, direction: reverse ? 'reverse' : 'normal' }
+				{ duration, iterations: Infinity }
 			);
 
 			// many laps in, so a hand can take it back as far as it likes without it running out
@@ -222,7 +221,7 @@ from row to row, the row coming round to whatever they reach
 
 				// short of either end of the lap, where one end is not to be told from the other
 				const part = (laps * length - to) / length;
-				const along = Math.max(1e-7, Math.min(reverse ? 1 - part : part, 1 - 1e-7));
+				const along = Math.max(1e-7, Math.min(part, 1 - 1e-7));
 				animation.currentTime = (1000 + along) * duration;
 			}
 
@@ -303,8 +302,8 @@ from row to row, the row coming round to whatever they reach
 				}
 			});
 
-			/** how long it takes to drift a pixel to the left, less than none where it drifts right */
-			const pace = () => ((reverse ? -1 : 1) * duration) / lap();
+			/** how long it takes to drift a pixel to the left */
+			const pace = () => duration / lap();
 
 			let drag:
 				| { id: number; x: number; from: number; samples: Array<{ t: number; x: number }> }
