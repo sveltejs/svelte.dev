@@ -49,8 +49,25 @@ the heading of the page and the carousel of sites under it. sets `seen` while it
 		position: relative;
 		/* a stacking context of its own, or safari drops frames as the ring turns */
 		isolation: isolate;
-		padding: var(--sk-page-padding-top) 0 0;
 		overflow: clip;
+
+		/* as tall as the window under the nav, with the heading and the carousel in the middle of
+		   it, so a tall window does not leave them at the top with nothing under them. the room
+		   over and under them is shared out evenly, but never less over them than the page
+		   leaves at the top of any other, which is all there is in a window too short to share */
+		display: flex;
+		flex-direction: column;
+		min-height: calc(100svh - var(--sk-nav-height) - var(--sk-banner-height));
+
+		&::before,
+		&::after {
+			content: '';
+			flex: 1 1 0;
+		}
+
+		&::before {
+			min-height: var(--sk-page-padding-top);
+		}
 	}
 
 	.intro {
