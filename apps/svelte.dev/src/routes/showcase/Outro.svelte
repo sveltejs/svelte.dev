@@ -148,4 +148,48 @@ the closing lines of the page, with the command to start a project of your own
 			transition: none;
 		}
 	}
+
+	/* the closing lines come up into place one after the other as the page reaches them, by how far
+	   it has scrolled rather than over any time, and are all there by the time the last of them is
+	   in the window. only where the window is tall enough to hold them all at once, so the page
+	   never ends before they have arrived, and not where motion is unwanted or the browser cannot
+	   tie an animation to scrolling, where they are simply there */
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) and (min-height: 40em) {
+			.next {
+				view-timeline: --next block;
+			}
+
+			h2,
+			p,
+			.command {
+				animation: arrive linear both;
+				animation-timeline: --next;
+			}
+
+			h2 {
+				animation-range: entry 0% entry 60%;
+			}
+
+			p {
+				animation-range: entry 30% entry 80%;
+			}
+
+			.command {
+				animation-range: entry 50% entry 100%;
+			}
+		}
+	}
+
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			translate: 0 0.4em;
+		}
+
+		to {
+			opacity: 1;
+			translate: 0;
+		}
+	}
 </style>
