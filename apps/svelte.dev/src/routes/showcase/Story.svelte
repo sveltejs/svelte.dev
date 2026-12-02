@@ -42,9 +42,11 @@ there as they were. all in css, so there is nothing to wait for
 			</div>
 
 			<p class="names">
-				{#each sections as section, i (section.id)}
-					<span style:--i={i}>{section.lead.name}</span>
-				{/each}
+				<span class="reel">
+					{#each sections as section (section.id)}
+						<span>{section.lead.name}</span>
+					{/each}
+				</span>
 			</p>
 		</div>
 	</div>
@@ -113,8 +115,7 @@ there as they were. all in css, so there is nothing to wait for
 	/* each has its own part of the story, one after the other. by how far the page has scrolled
 	   rather than over any time, so it goes back as the page does */
 	a,
-	.sheet,
-	.names span {
+	.sheet {
 		animation-timing-function: linear;
 		animation-fill-mode: both;
 		animation-timeline: --story;
@@ -174,23 +175,32 @@ there as they were. all in css, so there is nothing to wait for
 	}
 
 	/* the name of the site shown, all in the one place */
+	/* the name of the site shown: all of them one under the other, in a slot one line tall, moved
+	   up a line as each part of the story starts. one thing moving rather than each name fading
+	   in its turn, so there is never more than the one to be seen */
 	.names {
-		display: grid;
+		--line: 1.5em;
+
+		height: var(--line);
 		margin: 1.6rem 0 0;
+		overflow: clip;
 		font: var(--sk-font-ui-medium);
+		line-height: var(--line);
 		color: var(--sk-fg-3);
+	}
+
+	.reel {
+		display: block;
+		animation: reel steps(var(--n), jump-none) both;
+		animation-timeline: --story;
+		animation-range: contain 0% contain 100%;
 
 		span {
-			grid-area: 1 / 1;
-			animation-name: named;
-		}
-
-		span:first-child {
-			animation-name: named-first;
-		}
-
-		span:last-child {
-			animation-name: named-last;
+			display: block;
+			height: var(--line);
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
 		}
 	}
 
@@ -239,37 +249,9 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
-	@keyframes named {
-		0%,
-		100% {
-			opacity: 0;
-		}
-
-		15%,
-		85% {
-			opacity: 1;
-		}
-	}
-
-	@keyframes named-first {
-		0%,
-		85% {
-			opacity: 1;
-		}
-
-		100% {
-			opacity: 0;
-		}
-	}
-
-	@keyframes named-last {
-		0% {
-			opacity: 0;
-		}
-
-		15%,
-		100% {
-			opacity: 1;
+	@keyframes reel {
+		to {
+			translate: 0 calc((var(--n) - 1) * -1 * var(--line));
 		}
 	}
 </style>
