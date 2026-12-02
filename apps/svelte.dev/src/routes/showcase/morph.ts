@@ -219,6 +219,19 @@ async function jump(source: HTMLElement, destination: HTMLElement, change: () =>
 		}
 	);
 
+	// the page it lands in comes up over the one it left as it travels, rather than taking its
+	// place at once under it. over and not in turn with the one it left, so what is the same in
+	// both, like the nav, never dims, and eased as the screenshot is so the two go as one
+	root.animate(
+		{ opacity: [0, 1] },
+		{
+			duration: duration * 0.7,
+			easing: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
+			fill: 'both',
+			pseudoElement: '::view-transition-new(root)'
+		}
+	);
+
 	root.animate(
 		// out early, before the card grows past it, so its edge and shadow never show through
 		{ opacity: [1, 0] },

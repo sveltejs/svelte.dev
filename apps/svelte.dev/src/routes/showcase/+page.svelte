@@ -119,7 +119,7 @@
 	}
 
 	/* the screenshot clicked in the hero or the contents travels to its place in the list, while
-	   the page jumps there at once under it, as morph.ts sets off. the copy of the screenshot in
+	   the page it is in comes up under it over the one it left, as morph.ts sets off. the copy of the screenshot in
 	   the list is taller where it is a large one, so it shows only as much as the travelling
 	   screenshot has grown to */
 	:global(html.picking::view-transition-group(picked)) {
