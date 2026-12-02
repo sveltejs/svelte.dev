@@ -185,6 +185,15 @@ there as they were. all in css, so there is nothing to wait for
 		initial-value: 0;
 	}
 
+	/* how long a screenshot waits before leaving the window: none as it comes, and as long as it
+	   takes to fade as it goes. a time of its own for what it holds to take up, which chrome
+	   does not fade at all with the sum written into the transition itself */
+	@property --hold {
+		syntax: '<time>';
+		inherits: true;
+		initial-value: 0s;
+	}
+
 	li a,
 	.sheet {
 		animation: part linear both;
@@ -249,25 +258,37 @@ there as they were. all in css, so there is nothing to wait for
 		border-radius: var(--sk-border-radius);
 	}
 
-	/* one over the other, each fading in over the one before as its part starts */
+	/* one over the other, each fading in over the one before as its part starts. all at once as
+	   the page gets there and over a moment of its own, not by how far the page has scrolled,
+	   which would leave the two showing through each other wherever the page came to rest */
 	.sheet {
+		--on: clamp(0, (var(--part) - var(--i)) * 1000, 1);
+		--hold: calc((1 - var(--on)) * 0.25s);
 		position: absolute;
 		inset: 0;
 		display: block;
-		opacity: clamp(0, (var(--part) - var(--i)) * 4, 1);
-		/* out of the window until its part comes, so a click lands on the one that shows and not
-		   on one yet to, which is over it and only not seen */
-		translate: calc(clamp(0, (var(--i) - var(--part)) * 1000, 1) * 200%);
+		/* a click is for what it holds, which is only there to click while it shows */
+		pointer-events: none;
 	}
 
+	/* the fade is on what the link holds and not on the link, since nothing fades over a time of
+	   its own on the element that the page's scrolling is itself moving along */
 	.frame {
 		position: absolute;
 		inset: 0;
+		pointer-events: auto;
+		opacity: var(--on);
+		/* out of the window until its part comes, so a click lands on the one that shows and not
+		   on one yet to, which is over it and only not seen. at once as it comes, and only after
+		   it has faded away as it goes */
+		translate: calc((1 - var(--on)) * 200%);
+		transition:
+			opacity 0.25s ease,
+			translate 0s var(--hold);
 	}
 
 	.sheet:first-child {
-		opacity: 1;
-		translate: none;
+		--on: 1;
 		animation: none;
 	}
 
