@@ -29,7 +29,10 @@ the closing lines of the page, with the command to start a project of your own
 	const type: Attachment<HTMLElement> = (node) => {
 		if (
 			matchMedia('(prefers-reduced-motion: reduce)').matches ||
-			document.documentElement.classList.contains(paused_class)
+			document.documentElement.classList.contains(paused_class) ||
+			// already in the window as the page loads, back where it was left, where it has been
+			// there to read from the first, and taking it away to type it would be a flicker
+			node.getBoundingClientRect().top < innerHeight
 		) {
 			return;
 		}
