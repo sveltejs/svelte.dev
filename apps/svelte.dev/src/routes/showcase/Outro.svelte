@@ -9,10 +9,22 @@ the closing lines of the page, with the command to start a project of your own
 
 	/**
 	 * the command is typed out once, the first time the whole of it is in the window: waiting to
-	 * be, or being. neither where it is simply there, which is how it starts, so it is there
-	 * without a script, and how it stays where motion is paused or unwanted
+	 * be, being, or done. none of them where it is simply there, which is how it starts, so it is
+	 * there without a script, and how it stays where motion is paused or unwanted
 	 */
-	let typed = $state<'waiting' | 'typing'>();
+	let stage = $state<'waiting' | 'typing' | 'done'>();
+
+	/** how many of its letters are typed so far */
+	let typed = $state(0);
+
+	/**
+	 * how long each letter waits after the one before, the way a hand types: a word in a quick run,
+	 * no two letters of it quite alike, and a beat before starting the next. the same every time
+	 */
+	const rhythm = [0, 35, -10, 50, 15, -20, 30];
+	const waits = [...command].map((_, i) =>
+		i === 0 ? 400 : command[i - 1] === ' ' ? 190 : 60 + rhythm[i % rhythm.length]
+	);
 
 	const type: Attachment<HTMLElement> = (node) => {
 		if (
@@ -22,19 +34,33 @@ the closing lines of the page, with the command to start a project of your own
 			return;
 		}
 
-		typed = 'waiting';
+		stage = 'waiting';
+
+		let next: ReturnType<typeof setTimeout> | undefined;
+
+		function press() {
+			typed += 1;
+
+			if (typed < command.length) next = setTimeout(press, waits[typed]);
+			else stage = 'done';
+		}
 
 		const observer = new IntersectionObserver(
 			([entry]) => {
 				if (!entry.isIntersecting) return;
-				typed = 'typing';
+				stage = 'typing';
+				next = setTimeout(press, waits[0]);
 				observer.disconnect();
 			},
 			{ threshold: 1 }
 		);
 
 		observer.observe(node);
-		return () => observer.disconnect();
+
+		return () => {
+			observer.disconnect();
+			clearTimeout(next);
+		};
 	};
 
 	/** shows a tick on the copy button for a moment after copying */
@@ -73,7 +99,9 @@ the closing lines of the page, with the command to start a project of your own
 
 	<div class="command" {@attach type}>
 		<!-- all of it there for a screen reader throughout, however much of it shows -->
-		<span class={['line', typed]} style:--chars={command.length}><code>{command}</code></span>
+		<span class={['line', stage]} style:--chars={command.length} style:--typed={typed}>
+			<code>{command}</code>
+		</span>
 
 		<!-- the copy icon turning to a tick as it is pressed, and back a moment later, like the copy
 		     buttons on the code in the docs -->
@@ -232,62 +260,50 @@ the closing lines of the page, with the command to start a project of your own
 	}
 
 	/* typed out a letter at a time, like a command at a prompt, by showing more of it rather than
-	   by writing it, so it takes up the room it will from the start and nothing moves to fit it.
-	   a cursor goes along with it, then blinks a few times and is gone */
-	.line.waiting code {
-		clip-path: inset(0 100% 0 0);
+	   by writing it, so it takes up the room it will from the start and nothing moves to fit it */
+	.line:is(.waiting, .typing) code {
+		clip-path: inset(0 calc((var(--chars) - var(--typed)) * 1ch) 0 0);
 	}
 
-	.line.typing code {
-		animation: type 1.1s steps(var(--chars)) 0.3s both;
-	}
-
+	/* a cursor goes along with it, as wide as a letter. steady while there is typing, as a cursor
+	   is, blinking only once the typing stops, a few times, and then fading away */
 	.line::after {
 		content: '';
 		position: absolute;
 		inset: 0.15em auto 0.15em 0;
 		width: 1ch;
 		background: currentColor;
+		translate: calc(var(--typed) * 1ch);
 		opacity: 0;
 	}
 
-	.line.waiting::after {
-		opacity: 0.6;
+	.line:is(.waiting, .typing)::after {
+		opacity: 0.7;
 	}
 
-	.line.typing::after {
+	/* the blink over the fade while it lasts, and the fade from where the blink leaves off */
+	.line.done::after {
 		animation:
-			cursor 1.1s steps(var(--chars)) 0.3s both,
-			blink 0.9s steps(1) 1.4s 3 both;
-	}
-
-	@keyframes type {
-		from {
-			clip-path: inset(0 100% 0 0);
-		}
-
-		to {
-			clip-path: inset(0);
-		}
-	}
-
-	@keyframes cursor {
-		from {
-			translate: 0;
-		}
-
-		to {
-			translate: calc(var(--chars) * 1ch);
-		}
+			leave 0.4s ease-out 3.18s both,
+			blink 1.06s steps(1) 3;
 	}
 
 	@keyframes blink {
 		0% {
-			opacity: 0.6;
+			opacity: 0.7;
 		}
 
-		50%,
-		100% {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes leave {
+		from {
+			opacity: 0.7;
+		}
+
+		to {
 			opacity: 0;
 		}
 	}
