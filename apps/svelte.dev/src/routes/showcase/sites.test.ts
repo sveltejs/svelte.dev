@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { categories, hero, members, more, sites } from './sites.ts';
+import { categories, hero, leads, members, more, sites } from './sites.ts';
 
 const screenshots = new Set(
 	fs
@@ -35,5 +35,14 @@ describe('sites', () => {
 	it('are each in the hero or the many more once at most', () => {
 		expect(hero).toEqual([...new Set(hero)]);
 		expect(more).toEqual([...new Set(more)]);
+	});
+
+	it('have one to lead each category, which is shown in it and not in the hero', () => {
+		expect(leads.map((site) => site.category)).toEqual(categories.map((category) => category.id));
+
+		for (const site of leads) {
+			expect(members(site.category), site.id).toContain(site);
+			expect(hero, site.id).not.toContain(site);
+		}
 	});
 });

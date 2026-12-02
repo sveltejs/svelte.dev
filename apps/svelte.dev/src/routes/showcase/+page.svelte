@@ -10,17 +10,16 @@
 	import Outro from './Outro.svelte';
 	import PauseButton from './PauseButton.svelte';
 	import { Player, paused_class, paused_key, set_player } from './player.svelte.ts';
-	import { categories, hero, members, more } from './sites.ts';
+	import { categories, hero, leads, members, more } from './sites.ts';
 	import Story from './Story.svelte';
 
 	const sections = categories.flatMap((category, n) => {
 		// the large ones go to those that move, on the left in one category and the right in the next
 		const tiles = arrange(members(category.id), (site) => site.clip !== undefined, n % 2 === 1);
 
-		// the one whose screenshot is on the link to the category and moves to it: the first shown
-		// in it that is not already round the ring in the hero, so the page does not show the same
-		// few twice over before it gets to the rest, or the first of all where every one is
-		const lead = (tiles.find((tile) => !hero.includes(tile.site)) ?? tiles[0])?.site;
+		// the one whose screenshot is on the link to the category and moves to it, picked by hand,
+		// or the first shown in it where none is
+		const lead = leads.find((site) => site.category === category.id) ?? tiles[0]?.site;
 
 		// one with nothing in it is left out, which the tests catch first
 		return lead ? [{ ...category, tiles, lead }] : [];
