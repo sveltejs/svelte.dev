@@ -284,6 +284,23 @@ the closing lines of the page, with the command to start a project of your own
 		opacity: 1;
 	}
 
+	/* the button to copy it comes in as the typing stops, and not before there is anything to
+	   copy. its room is kept for it, so nothing moves, and it is out of reach until it shows */
+	.line:is(.waiting, .typing) ~ .copy {
+		opacity: 0;
+		visibility: hidden;
+	}
+
+	.line.done ~ .copy {
+		animation: appear 0.25s cubic-bezier(0.23, 1, 0.32, 1) both;
+	}
+
+	@keyframes appear {
+		from {
+			opacity: 0;
+		}
+	}
+
 	/* the blink over the fade while it lasts, and the fade from where the blink leaves off */
 	.line.done::after {
 		animation:
