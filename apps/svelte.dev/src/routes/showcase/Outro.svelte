@@ -65,8 +65,12 @@ the closing lines of the page, with the command to start a project of your own
 				else if (entry.isIntersecting) tired ??= setTimeout(start, 2500);
 			},
 			// all of it, and clear of the nav across the bottom of a narrow window, which is over
-			// the page and would otherwise have it typed out behind it
-			{ threshold: [0, 1], rootMargin: '0px 0px -64px 0px' }
+			// the page and would otherwise have it typed out behind it. as tall as the nav is,
+			// which its style has for it worked out in pixels
+			{
+				threshold: [0, 1],
+				rootMargin: `0px 0px -${parseFloat(getComputedStyle(node).scrollMarginBottom) || 0}px 0px`
+			}
 		);
 
 		observer.observe(node);
@@ -175,6 +179,9 @@ the closing lines of the page, with the command to start a project of your own
 		border: 1px solid var(--sk-border);
 		border-radius: var(--sk-border-radius);
 		background: var(--sk-bg-2);
+		/* the height of the nav, which is over the bottom of a narrow window: for anything that
+		   scrolls to it, and read by the script that waits for it to be clear of the nav */
+		scroll-margin-bottom: var(--sk-nav-height);
 
 		/* the font is on what holds the command, so the cursor beside it is as wide as a letter */
 		.line {
