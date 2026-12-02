@@ -16,9 +16,27 @@ there as they were. all in css, so there is nothing to wait for
 	}
 
 	let { sections }: Props = $props();
+
+	/**
+	 * takes the page to the part of the story the keyboard has got to, so that scrolling goes on
+	 * from there and not from wherever the page was left. at once, as the keyboard moves. the one
+	 * thing here css cannot do, and without it the category is still shown, only the page stays put
+	 */
+	function follow(event: FocusEvent & { currentTarget: HTMLElement }) {
+		const story = event.currentTarget;
+		const link = event.target as HTMLElement;
+		const index = [...story.querySelectorAll('a')].indexOf(link as HTMLAnchorElement);
+		const length = story.offsetHeight - innerHeight;
+
+		// not where the story is not told, nor for a click, which goes to the category itself
+		if (index === -1 || length <= 0 || !link.matches(':focus-visible')) return;
+
+		const top = story.getBoundingClientRect().top + scrollY;
+		scrollTo({ top: top + ((index + 0.5) / sections.length) * length, behavior: 'instant' });
+	}
 </script>
 
-<nav class="story" aria-label="Categories" style:--n={sections.length}>
+<nav class="story" aria-label="Categories" style:--n={sections.length} onfocusin={follow}>
 	<div class="stage">
 		<ol>
 			{#each sections as section, i (section.id)}
