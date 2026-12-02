@@ -45,14 +45,25 @@ the closing lines of the page, with the command to start a project of your own
 			else stage = 'done';
 		}
 
+		function start() {
+			clearTimeout(tired);
+			observer.disconnect();
+			stage = 'typing';
+			next = setTimeout(press, waits[0]);
+		}
+
+		/** started regardless once any of it has been in the window a while without all of it */
+		let tired: ReturnType<typeof setTimeout> | undefined;
+
 		const observer = new IntersectionObserver(
 			([entry]) => {
-				if (!entry.isIntersecting) return;
-				stage = 'typing';
-				next = setTimeout(press, waits[0]);
-				observer.disconnect();
+				if (entry.intersectionRatio >= 1) start();
+				// in a window too short to ever hold all of it, so it is not left unseen for good
+				else if (entry.isIntersecting) tired ??= setTimeout(start, 2500);
 			},
-			{ threshold: 1 }
+			// all of it, and clear of the nav across the bottom of a narrow window, which is over
+			// the page and would otherwise have it typed out behind it
+			{ threshold: [0, 1], rootMargin: '0px 0px -64px 0px' }
 		);
 
 		observer.observe(node);
@@ -60,6 +71,7 @@ the closing lines of the page, with the command to start a project of your own
 		return () => {
 			observer.disconnect();
 			clearTimeout(next);
+			clearTimeout(tired);
 		};
 	};
 
@@ -295,16 +307,18 @@ the closing lines of the page, with the command to start a project of your own
 		animation: appear 0.25s cubic-bezier(0.23, 1, 0.32, 1) both;
 	}
 
+	/* from a little smaller, so it comes from somewhere */
 	@keyframes appear {
 		from {
 			opacity: 0;
+			scale: 0.95;
 		}
 	}
 
 	/* the blink over the fade while it lasts, and the fade from where the blink leaves off */
 	.line.done::after {
 		animation:
-			leave 0.4s ease-out 3.18s both,
+			leave 0.2s cubic-bezier(0.23, 1, 0.32, 1) 3.18s both,
 			blink 1.06s steps(1) 3;
 	}
 
