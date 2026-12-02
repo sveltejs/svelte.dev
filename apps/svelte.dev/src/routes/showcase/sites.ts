@@ -588,6 +588,25 @@ export const sites: Site[] = [
 		category: 'entertainment',
 		screenshot: { hide: ['#usercentrics-root', '#usercentrics-cmp-ui'] }
 	},
+	{
+		id: 'santas-reindeer-ranch',
+		name: 'Santa’s Reindeer Ranch',
+		// the page with the embed on it
+		url: 'https://www.santaclausreindeer.com/pricing',
+		// the start of its own
+		description: 'Buy tickets and book your hands-on reindeer encounter in Santa Claus, Indiana.',
+		category: 'entertainment'
+	},
+	{
+		id: 'mad-arts',
+		name: 'Mad Arts',
+		// the page with the embed on it
+		url: 'https://www.yeswearemadarts.com/get-tickets',
+		// the start of the one at https://www.yeswearemadarts.com/, since this page has none
+		description:
+			'Visit a family-friendly, dynamic playground and immersive art museum in Dania Beach.',
+		category: 'entertainment'
+	},
 
 	{
 		id: 'obama-foundation',
@@ -983,11 +1002,12 @@ const MORE = [
 	'pocketbase',
 	'trading-strategy',
 	'alaska-airlines',
+	'syntax',
 
+	'santas-reindeer-ranch',
 	'evidence',
 	'vert',
 	'kimbia',
-	'syntax',
 	'app-store',
 	'poolside',
 	'loql',
@@ -1001,6 +1021,7 @@ const MORE = [
 	'ons-local-statistics',
 	'mill',
 
+	'mad-arts',
 	'nrk',
 	'dbrand',
 	'cobalt',
@@ -1008,10 +1029,10 @@ const MORE = [
 	'de-correspondent',
 	'chapitre',
 	'houses-of-the-world',
-	'akis',
 
-	'cave-of-the-mounds',
+	'akis',
 	'ashley',
+	'cave-of-the-mounds',
 	'llama',
 	'halfspace',
 	'porters-paints',
