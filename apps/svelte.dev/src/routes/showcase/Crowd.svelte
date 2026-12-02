@@ -24,8 +24,11 @@ from row to row, the row coming round to whatever they reach
 	/** how long each one takes to pass, in milliseconds, slow enough to read their names */
 	const PACE = 16_000;
 
-	/** a little quicker or slower from one row to the next, so the rows never keep in step */
-	const PACES = [1, 1.1, 0.92, 1.06, 0.96];
+	/**
+	 * each row a little quicker than the one above, all the same way, so they read as one surface
+	 * with depth and slide past each other slowly rather than as bands going by
+	 */
+	const PACES = [1.3, 1.15, 1, 0.87, 0.76, 0.66];
 
 	/** at least seven to a row, more than a window holds, so a row never runs out as it drifts */
 	const rows = $derived.by(() => {
@@ -159,7 +162,7 @@ from row to row, the row coming round to whatever they reach
 		return (row: HTMLElement) => {
 			const track = row.firstElementChild as HTMLElement;
 			const [before, list] = track.children as unknown as HTMLElement[];
-			const reverse = index % 2 === 1;
+			const reverse = false;
 			const duration = rows[index].length * PACE * PACES[index % PACES.length];
 
 			/** how far it goes before a copy is where the list was, and it starts again unseen */
@@ -171,7 +174,8 @@ from row to row, the row coming round to whatever they reach
 			);
 
 			// many laps in, so a hand can take it back as far as it likes without it running out
-			animation.currentTime = 1000 * duration;
+			// every other row one along, so the light ones start out in a chequerboard and not in columns
+			animation.currentTime = (1000 + (index % 2) / rows[index].length) * duration;
 			animation.pause();
 
 			/**
