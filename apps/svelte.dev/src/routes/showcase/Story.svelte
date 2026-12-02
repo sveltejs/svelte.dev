@@ -1,7 +1,7 @@
 <!--@component
 the categories told one at a time as the page scrolls: their names stay where they are, held in the
 window, with the one the page has got to picked out, beside the screenshot of its first site, which
-gives way to the next as the page goes on. in place of the contents where the window is large
+gives way to the next as the page goes on. in place of the contents where the window is tall
 enough and the browser can tie an animation to scrolling, and nowhere else, where the contents are
 there as they were. all in css, so there is nothing to wait for
 -->
@@ -36,7 +36,7 @@ there as they were. all in css, so there is nothing to wait for
 						style:--position={section.lead.screenshot?.position}
 						style:--placeholder={placeholders[section.lead.id]}
 					>
-						<Screenshot id={section.lead.id} sizes="(min-width: 64em) 55vw, 1px" />
+						<Screenshot id={section.lead.id} sizes="(min-width: 64em) 55vw, 100vw" />
 					</span>
 				{/each}
 			</div>
@@ -56,7 +56,7 @@ there as they were. all in css, so there is nothing to wait for
 	}
 
 	@supports (animation-timeline: view()) {
-		@media (prefers-reduced-motion: no-preference) and (min-width: 64em) and (min-height: 44em) {
+		@media (prefers-reduced-motion: no-preference) and (min-height: 36em) {
 			/* a window's height for the stage, and a part of one more to scroll through for each
 			   category, which comes to under three windows in all so it is soon got past */
 			.story {
@@ -76,19 +76,38 @@ there as they were. all in css, so there is nothing to wait for
 				position: sticky;
 				top: 0;
 				display: grid;
-				grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-				align-items: center;
-				column-gap: 6.4rem;
-				height: 100vh;
-				padding-top: var(--sk-nav-height);
+				/* the screenshot over the names in a narrow window, which has the banner at the top
+				   of it and the nav at the bottom */
+				grid-template-columns: minmax(0, 1fr);
+				align-content: center;
+				row-gap: 3.2rem;
+				height: 100svh;
+				padding: var(--sk-banner-height) 0 var(--sk-nav-height);
+
+				@media (min-width: 64em) {
+					grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+					align-items: center;
+					column-gap: 6.4rem;
+					padding: var(--sk-nav-height) 0 0;
+				}
 			}
 		}
 	}
 
+	/* in two columns under the screenshot in a narrow window, down the first and then the second,
+	   and in one beside it in a wide one */
 	ol {
+		order: 1;
+		columns: 2;
+		column-gap: 1.6rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+
+		@media (min-width: 64em) {
+			order: 0;
+			columns: auto;
+		}
 	}
 
 	/* each has its own part of the story, one after the other. by how far the page has scrolled
@@ -106,7 +125,7 @@ there as they were. all in css, so there is nothing to wait for
 	a {
 		display: block;
 		padding: 0.6rem 0;
-		font: 400 clamp(2.8rem, 1.6rem + 2vw, 4.8rem) / 1.1 var(--sk-font-family-heading);
+		font: 400 clamp(2rem, 1.2rem + 2vw, 4.8rem) / 1.1 var(--sk-font-family-heading);
 		color: var(--sk-fg-1);
 		text-decoration: none;
 		animation-name: lit;
@@ -122,6 +141,10 @@ there as they were. all in css, so there is nothing to wait for
 	}
 
 	/* the first is picked out before the story starts and the last once it is over */
+	li {
+		break-inside: avoid;
+	}
+
 	li:first-child a {
 		animation-name: lit-first;
 	}

@@ -99,7 +99,7 @@
 	/* the contents give way to the story wherever the story shows, which Story.svelte decides in
 	   the same words */
 	@supports (animation-timeline: view()) {
-		@media (prefers-reduced-motion: no-preference) and (min-width: 64em) and (min-height: 44em) {
+		@media (prefers-reduced-motion: no-preference) and (min-height: 36em) {
 			.showcase :global(nav.categories) {
 				display: none;
 			}
