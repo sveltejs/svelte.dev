@@ -2,7 +2,40 @@
 the closing lines of the page, with the command to start a project of your own
 -->
 <script lang="ts">
+	import type { Attachment } from 'svelte/attachments';
+	import { paused_class } from './player.svelte.ts';
+
 	const command = 'npx sv create';
+
+	/**
+	 * the command is typed out once, the first time the whole of it is in the window: waiting to
+	 * be, or being. neither where it is simply there, which is how it starts, so it is there
+	 * without a script, and how it stays where motion is paused or unwanted
+	 */
+	let typed = $state<'waiting' | 'typing'>();
+
+	const type: Attachment<HTMLElement> = (node) => {
+		if (
+			matchMedia('(prefers-reduced-motion: reduce)').matches ||
+			document.documentElement.classList.contains(paused_class)
+		) {
+			return;
+		}
+
+		typed = 'waiting';
+
+		const observer = new IntersectionObserver(
+			([entry]) => {
+				if (!entry.isIntersecting) return;
+				typed = 'typing';
+				observer.disconnect();
+			},
+			{ threshold: 1 }
+		);
+
+		observer.observe(node);
+		return () => observer.disconnect();
+	};
 
 	/** shows a tick on the copy button for a moment after copying */
 	let copied = $state(false);
@@ -38,8 +71,9 @@ the closing lines of the page, with the command to start a project of your own
 		<a href="/tutorial">interactive tutorial</a>.
 	</p>
 
-	<div class="command">
-		<code>{command}</code>
+	<div class="command" {@attach type}>
+		<!-- all of it there for a screen reader throughout, however much of it shows -->
+		<span class={['line', typed]} style:--chars={command.length}><code>{command}</code></span>
 
 		<!-- the copy icon turning to a tick as it is pressed, and back a moment later, like the copy
 		     buttons on the code in the docs -->
@@ -99,12 +133,20 @@ the closing lines of the page, with the command to start a project of your own
 		border-radius: var(--sk-border-radius);
 		background: var(--sk-bg-2);
 
-		code {
-			padding: 0;
-			background: none;
+		/* the font is on what holds the command, so the cursor beside it is as wide as a letter */
+		.line {
+			position: relative;
 			font: var(--sk-font-mono);
 			font-size: clamp(1.8rem, 1.4rem + 0.6vw, 2.4rem);
 			color: var(--sk-fg-1);
+		}
+
+		code {
+			display: block;
+			padding: 0;
+			background: none;
+			font: inherit;
+			color: inherit;
 		}
 
 		@media (pointer: coarse) {
@@ -190,6 +232,67 @@ the closing lines of the page, with the command to start a project of your own
 		to {
 			opacity: 1;
 			translate: 0;
+		}
+	}
+
+	/* typed out a letter at a time, like a command at a prompt, by showing more of it rather than
+	   by writing it, so it takes up the room it will from the start and nothing moves to fit it.
+	   a cursor goes along with it, then blinks a few times and is gone */
+	.line.waiting code {
+		clip-path: inset(0 100% 0 0);
+	}
+
+	.line.typing code {
+		animation: type 1.1s steps(var(--chars)) 0.3s both;
+	}
+
+	.line::after {
+		content: '';
+		position: absolute;
+		inset: 0.15em auto 0.15em 0;
+		width: 1ch;
+		background: currentColor;
+		opacity: 0;
+	}
+
+	.line.waiting::after {
+		opacity: 0.6;
+	}
+
+	.line.typing::after {
+		animation:
+			cursor 1.1s steps(var(--chars)) 0.3s both,
+			blink 0.9s steps(1) 1.4s 3 both;
+	}
+
+	@keyframes type {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+
+		to {
+			clip-path: inset(0);
+		}
+	}
+
+	@keyframes cursor {
+		from {
+			translate: 0;
+		}
+
+		to {
+			translate: calc(var(--chars) * 1ch);
+		}
+	}
+
+	@keyframes blink {
+		0% {
+			opacity: 0.6;
+		}
+
+		50%,
+		100% {
+			opacity: 0;
 		}
 	}
 </style>
