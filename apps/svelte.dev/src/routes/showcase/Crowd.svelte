@@ -715,15 +715,26 @@ from row to row, the row coming round to whatever they reach
 		scroll-margin-top: var(--anchor-offset);
 	}
 
-	/* scrolled by hand from end to end where the browser runs no scripts to move a row round:
-	   its list the once, without the copies that only make it endless, and from its very start */
-	@media (scripting: none) {
-		ul[aria-hidden='true'] {
-			display: none;
+	/* where the browser runs no scripts nothing drifts a row, so the page carries them along as it
+	   scrolls past instead, the quicker rows further, a few sites' worth in all, and each can
+	   still be scrolled by hand. always on from where it starts, never back, so its copies keep
+	   the window full. only where motion is wanted and the browser can tie it to scrolling */
+	@media (scripting: none) and (prefers-reduced-motion: no-preference) {
+		@supports (animation-timeline: view()) {
+			.row ul {
+				animation: carried linear both;
+				animation-timeline: --crowd;
+			}
+		}
+	}
+
+	@keyframes carried {
+		from {
+			translate: calc(var(--depth) * var(--width) * -0.5);
 		}
 
-		.row:nth-child(even) .track {
-			margin-left: 0;
+		to {
+			translate: calc(var(--depth) * var(--width) * -3);
 		}
 	}
 </style>

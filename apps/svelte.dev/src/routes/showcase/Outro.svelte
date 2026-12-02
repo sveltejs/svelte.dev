@@ -301,5 +301,10 @@ the closing lines of the page, with the command to start a project of your own
 		.copy {
 			display: none;
 		}
+
+		/* as much room after the command as before it, with no button there to make it up */
+		.command {
+			padding-inline: 2.4rem;
+		}
 	}
 </style>

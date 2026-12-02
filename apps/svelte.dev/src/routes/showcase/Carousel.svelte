@@ -681,7 +681,8 @@
 			transform: none !important;
 			opacity: 1 !important;
 			visibility: visible !important;
-			filter: none;
+			/* each in its own colours, with none in front for the rest to stand back from */
+			filter: none !important;
 			scroll-snap-align: start;
 			color: var(--sk-fg-1);
 			text-decoration: none;
