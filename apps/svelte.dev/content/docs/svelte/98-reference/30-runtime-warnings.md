@@ -372,6 +372,14 @@ This `reset` function should only be called once. After that, it has no effect â
 </svelte:boundary>
 ```
 
+### svelte_element_invalid_namespace
+
+```
+`<svelte:element this={'%tag%'}>` will be created without the SVG namespace. Add an `xmlns="http://www.w3.org/2000/svg"` attribute to this element or an ancestor `<svelte:element>`
+```
+
+See [`<svelte:element>`](/docs/svelte/svelte-element) for more information about namespaces.
+
 ### transition_slide_display
 
 ```
@@ -409,10 +417,10 @@ The following properties cannot be cloned with `$state.snapshot` â€” the return 
 %properties%
 ```
 
-`$state.snapshot` tries to clone the given value in order to return a reference that no longer changes. Certain objects may not be cloneable, in which case the original value is returned. In the following example, `property` is cloned, but `window` is not, because DOM elements are uncloneable:
+`$state.snapshot` tries to clone the given value in order to return a reference that no longer changes. Certain objects may not be cloneable, in which case the original value is returned. In the following example, `property` is cloned, but `callback` is not, because functions are uncloneable:
 
 ```js
-const object = $state({ property: 'this is cloneable', window })
+const object = $state({ property: 'this is cloneable', callback: () => {} })
 const snapshot = $state.snapshot(object);
 ```
 

@@ -8,10 +8,10 @@
     "conduitry"
   ],
   "homepage": "https://svelte.dev/docs/kit/images#sveltejs-enhanced-img",
-  "version": "1.0.0",
-  "downloads": 76060,
+  "version": "1.0.1",
+  "downloads": 98749,
   "github_stars": 20836,
-  "updated": "2026-10-01T17:22:27.324Z",
+  "updated": "2026-11-10T09:10:46.878Z",
   "svelte_range": "^5.0.0",
   "typescript": true,
   "runes": false,

@@ -6,10 +6,10 @@
     "huntabyte"
   ],
   "homepage": "https://github.com/huntabyte/shadcn-svelte#readme",
-  "version": "1.7.0",
-  "downloads": 179869,
+  "version": "1.8.2",
+  "downloads": 323085,
   "github_stars": 9174,
-  "updated": "2026-09-16T18:44:31.581Z",
+  "updated": "2026-11-25T13:04:13.013Z",
   "svelte_range": "^5.0.0",
   "typescript": false,
   "runes": false,

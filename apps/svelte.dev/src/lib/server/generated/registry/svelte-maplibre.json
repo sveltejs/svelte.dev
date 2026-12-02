@@ -6,10 +6,10 @@
     "dimfeld"
   ],
   "homepage": "https://svelte-maplibre.imfeld.dev",
-  "version": "2.0.1",
-  "downloads": 34941,
+  "version": "2.1.0",
+  "downloads": 26432,
   "github_stars": 522,
-  "updated": "2026-09-25T02:56:32.577Z",
+  "updated": "2026-11-28T06:34:14.848Z",
   "svelte_range": "^5.0.0",
   "kit_range": "^2.61.1",
   "typescript": true,

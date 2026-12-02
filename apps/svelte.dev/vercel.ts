@@ -8,6 +8,11 @@ const project_directory = existsSync(join(process.cwd(), 'content', 'docs'))
 	: join(process.cwd(), 'apps', 'svelte.dev');
 const docs_directory = join(project_directory, 'content', 'docs');
 
+/** Vercel interpolates `$`-variables like `$host` in route values */
+function escape_value(pathname: string): string {
+	return pathname.replace(/\$/g, '%24');
+}
+
 export function create_llms_canonical(directory = docs_directory): HeaderRule[] {
 	return readdirSync(directory, { recursive: true, withFileTypes: true })
 		.filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'index.md')
@@ -21,7 +26,7 @@ export function create_llms_canonical(directory = docs_directory): HeaderRule[] 
 			const canonical = `${domain}/docs/${topic}/${page}`;
 
 			return routes.header(`/docs/${topic}/${page}/llms.txt`, [
-				{ key: 'Link', value: `<${canonical}>; rel="canonical"` }
+				{ key: 'Link', value: `<${escape_value(canonical)}>; rel="canonical"` }
 			]);
 		})
 		.filter((header) => header !== null)
