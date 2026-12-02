@@ -265,20 +265,23 @@ the closing lines of the page, with the command to start a project of your own
 		clip-path: inset(0 calc((var(--chars) - var(--typed)) * 1ch) 0 0);
 	}
 
-	/* a cursor goes along with it, as wide as a letter. steady while there is typing, as a cursor
-	   is, blinking only once the typing stops, a few times, and then fading away */
+	/* a cursor goes along with it: a hair's width in the colour of svelte, just clear of the last
+	   letter and a little over the letters at the head and the foot, as a terminal's is. steady
+	   while there is typing, as a cursor is, blinking only once the typing stops, a few times,
+	   and then fading away */
 	.line::after {
 		content: '';
 		position: absolute;
-		inset: 0.15em auto 0.15em 0;
-		width: 1ch;
-		background: currentColor;
+		inset: calc((1lh - 1em) / 2 - 0.08em) auto;
+		left: 2px;
+		width: 1px;
+		background: var(--sk-fg-accent);
 		translate: calc(var(--typed) * 1ch);
 		opacity: 0;
 	}
 
 	.line:is(.waiting, .typing)::after {
-		opacity: 0.7;
+		opacity: 1;
 	}
 
 	/* the blink over the fade while it lasts, and the fade from where the blink leaves off */
@@ -290,7 +293,7 @@ the closing lines of the page, with the command to start a project of your own
 
 	@keyframes blink {
 		0% {
-			opacity: 0.7;
+			opacity: 1;
 		}
 
 		50% {
@@ -300,7 +303,7 @@ the closing lines of the page, with the command to start a project of your own
 
 	@keyframes leave {
 		from {
-			opacity: 0.7;
+			opacity: 1;
 		}
 
 		to {
