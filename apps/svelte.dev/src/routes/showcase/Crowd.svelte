@@ -714,4 +714,16 @@ from row to row, the row coming round to whatever they reach
 		container-type: inline-size;
 		scroll-margin-top: var(--anchor-offset);
 	}
+
+	/* scrolled by hand from end to end where the browser runs no scripts to move a row round:
+	   its list the once, without the copies that only make it endless, and from its very start */
+	@media (scripting: none) {
+		ul[aria-hidden='true'] {
+			display: none;
+		}
+
+		.row:nth-child(even) .track {
+			margin-left: 0;
+		}
+	}
 </style>

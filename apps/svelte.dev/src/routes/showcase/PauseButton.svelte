@@ -193,4 +193,11 @@ carousel while the hero shows, where the floating one would cover the carousel's
 			visibility: visible;
 		}
 	}
+
+	/* nothing to pause, and nothing to pause it with, where the browser runs no scripts */
+	@media (scripting: none) {
+		.autoplay {
+			display: none;
+		}
+	}
 </style>

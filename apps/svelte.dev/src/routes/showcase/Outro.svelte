@@ -295,4 +295,11 @@ the closing lines of the page, with the command to start a project of your own
 			opacity: 0;
 		}
 	}
+
+	/* the command is there to be read and selected where the browser runs no scripts to copy it */
+	@media (scripting: none) {
+		.copy {
+			display: none;
+		}
+	}
 </style>

@@ -339,6 +339,8 @@
 							video={watch(i)}
 						/>
 					</span>
+					<!-- only where the browser runs no scripts, and the name below cannot keep up -->
+					<span class="label">{site.name}</span>
 				</a>
 			{/each}
 		</div>
@@ -637,6 +639,74 @@
 		&:focus-visible {
 			outline: 2px solid var(--sk-fg-accent);
 			outline-offset: -1rem;
+		}
+	}
+
+	.label {
+		display: none;
+	}
+
+	/* where the browser runs no scripts nothing turns the ring, so the sites are laid out flat in
+	   a line to be scrolled by hand, each with its name under it and still going to where it is
+	   on the page, and what turns it or says which is in front is left out. over how each is
+	   placed and faded for the ring, which is set on it directly */
+	@media (scripting: none) {
+		.stage {
+			height: auto;
+			max-width: none;
+			perspective: none;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			touch-action: auto;
+			user-select: auto;
+			-webkit-user-select: auto;
+			cursor: auto;
+		}
+
+		.space {
+			position: static;
+			display: flex;
+			gap: 2.4rem;
+			width: max-content;
+			/* the first and the last can come to the middle like the rest */
+			padding: 2.4rem calc(50% - clamp(20rem, 60vw, 44rem) / 2);
+			transform-style: flat;
+			pointer-events: auto;
+		}
+
+		.card {
+			position: static;
+			flex: none;
+			aspect-ratio: auto;
+			transform: none !important;
+			opacity: 1 !important;
+			visibility: visible !important;
+			filter: none;
+			scroll-snap-align: center;
+			color: var(--sk-fg-1);
+			text-decoration: none;
+			cursor: pointer;
+
+			&:hover .label {
+				text-decoration: underline;
+			}
+		}
+
+		.face {
+			position: relative;
+			display: block;
+			aspect-ratio: 16 / 10;
+		}
+
+		.label {
+			display: block;
+			margin-top: 1.6rem;
+			text-align: center;
+			font: 400 clamp(2rem, 1.6rem + 0.8vw, 2.8rem) / 1.2 var(--sk-font-family-heading);
+		}
+
+		.caption {
+			display: none;
 		}
 	}
 </style>
