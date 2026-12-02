@@ -7,6 +7,7 @@ there as they were. all in css, so there is nothing to wait for
 -->
 <script lang="ts">
 	import { placeholders } from './media.ts';
+	import { morph, prime } from './morph.ts';
 	import Screenshot from './Screenshot.svelte';
 	import type { Site } from './sites.ts';
 
@@ -25,7 +26,7 @@ there as they were. all in css, so there is nothing to wait for
 	function follow(event: FocusEvent & { currentTarget: HTMLElement }) {
 		const story = event.currentTarget;
 		const link = event.target as HTMLElement;
-		const index = [...story.querySelectorAll('a')].indexOf(link as HTMLAnchorElement);
+		const index = [...story.querySelectorAll('li a')].indexOf(link as HTMLAnchorElement);
 		const length = story.offsetHeight - innerHeight;
 
 		// not where the story is not told, nor for a click, which goes to the category itself
@@ -48,14 +49,26 @@ there as they were. all in css, so there is nothing to wait for
 		<div class="shown" aria-hidden="true">
 			<div class="window">
 				{#each sections as section, i (section.id)}
-					<span
-						class="sheet frame"
+					<!-- to where the site is on the page, as a screenshot does anywhere else on it, the
+					     screenshot travelling there. out of the tab order, since the category beside it
+					     goes to the same part of the page -->
+					<a
+						class="sheet"
+						href="#{section.lead.id}"
+						tabindex="-1"
+						draggable="false"
 						style:--i={i}
-						style:--position={section.lead.screenshot?.position}
-						style:--placeholder={placeholders[section.lead.id]}
+						onclick={(event) => morph(event, section.lead.id)}
+						onpointerenter={() => prime(section.lead.id)}
 					>
-						<Screenshot id={section.lead.id} sizes="(min-width: 64em) 55vw, 100vw" />
-					</span>
+						<span
+							class="frame"
+							style:--position={section.lead.screenshot?.position}
+							style:--placeholder={placeholders[section.lead.id]}
+						>
+							<Screenshot id={section.lead.id} sizes="(min-width: 64em) 55vw, 100vw" />
+						</span>
+					</a>
 				{/each}
 			</div>
 
@@ -163,7 +176,7 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
-	a {
+	li a {
 		display: block;
 		padding: 0.6rem 0;
 		font: 400 clamp(2rem, 1.2rem + 2vw, 4.8rem) / 1.1 var(--sk-font-family-heading);
@@ -216,10 +229,19 @@ there as they were. all in css, so there is nothing to wait for
 		inset: 0;
 		display: block;
 		opacity: clamp(0, (var(--part) - var(--i)) * 4, 1);
+		/* out of the window until its part comes, so a click lands on the one that shows and not
+		   on one yet to, which is over it and only not seen */
+		translate: calc(clamp(0, (var(--i) - var(--part)) * 1000, 1) * 200%);
+	}
+
+	.frame {
+		position: absolute;
+		inset: 0;
 	}
 
 	.sheet:first-child {
 		opacity: 1;
+		translate: none;
 	}
 
 	/* the name of the site shown: all of them one under the other, in a slot one line tall, moved
@@ -303,7 +325,7 @@ there as they were. all in css, so there is nothing to wait for
 		--at: 11;
 	}
 
-	.stage:has(a:is(:hover, :focus-visible)) {
+	.stage:has(li a:is(:hover, :focus-visible)) {
 		/* the middle of its part, over wherever the page has scrolled to */
 		--part: calc(var(--at) + 0.5) !important;
 
