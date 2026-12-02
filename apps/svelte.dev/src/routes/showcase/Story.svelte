@@ -134,15 +134,33 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
-	/* each has its own part of the story, one after the other. by how far the page has scrolled
-	   rather than over any time, so it goes back as the page does */
-	a,
-	.sheet {
-		animation-timing-function: linear;
-		animation-fill-mode: both;
+	/* how far through the story the page is, in parts of it: none at the start and one more for
+	   each category, the whole number of it the category the story has got to. by how far the
+	   page has scrolled rather than over any time, so it goes back as the page does.
+
+	   the one thing here that goes by scrolling, which everything else is worked out from, rather
+	   than each link and screenshot going by its own part of the scroll: safari left screenshots
+	   whose part had not come yet showing through the one that had */
+	@property --part {
+		syntax: '<number>';
+		inherits: true;
+		initial-value: 0;
+	}
+
+	.stage {
+		animation: part linear both;
 		animation-timeline: --story;
-		animation-range: contain calc(var(--i) / var(--n) * 100%) contain
-			calc((var(--i) + 1) / var(--n) * 100%);
+		animation-range: contain 0% contain 100%;
+	}
+
+	@keyframes part {
+		from {
+			--part: 0;
+		}
+
+		to {
+			--part: var(--n);
+		}
 	}
 
 	a {
@@ -151,12 +169,11 @@ there as they were. all in css, so there is nothing to wait for
 		font: 400 clamp(2rem, 1.2rem + 2vw, 4.8rem) / 1.1 var(--sk-font-family-heading);
 		color: var(--sk-fg-1);
 		text-decoration: none;
-		animation-name: lit;
-
-		/* in full whenever it is pointed at or the keyboard is on it, wherever the story has got to */
-		&:is(:hover, :focus-visible) {
-			opacity: 1 !important;
-		}
+		/* picked out through its own part of the story, coming up at the start of it and going
+		   back at the end */
+		--in: calc((var(--part) - var(--i)) / 0.15);
+		--out: calc((var(--i) + 1 - var(--part)) / 0.15);
+		opacity: calc(0.3 + 0.7 * clamp(0, min(var(--in), var(--out)), 1));
 
 		&:hover {
 			text-decoration: underline;
@@ -169,11 +186,11 @@ there as they were. all in css, so there is nothing to wait for
 	}
 
 	li:first-child a {
-		animation-name: lit-first;
+		--in: 1;
 	}
 
 	li:last-child a {
-		animation-name: lit-last;
+		--out: 1;
 	}
 
 	/* no taller than leaves room for the names under it, in a window broad for its height */
@@ -198,14 +215,13 @@ there as they were. all in css, so there is nothing to wait for
 		position: absolute;
 		inset: 0;
 		display: block;
-		animation-name: over;
+		opacity: clamp(0, (var(--part) - var(--i)) * 4, 1);
 	}
 
 	.sheet:first-child {
-		animation: none;
+		opacity: 1;
 	}
 
-	/* the name of the site shown, all in the one place */
 	/* the name of the site shown: all of them one under the other, in a slot one line tall, moved
 	   up a line as each part of the story starts. one thing moving rather than each name fading
 	   in its turn, so there is never more than the one to be seen */
@@ -288,61 +304,11 @@ there as they were. all in css, so there is nothing to wait for
 	}
 
 	.stage:has(a:is(:hover, :focus-visible)) {
-		a:not(:hover, :focus-visible) {
-			opacity: 0.3 !important;
-		}
-
-		.sheet {
-			opacity: clamp(0, var(--at) - var(--i) + 1, 1) !important;
-		}
+		/* the middle of its part, over wherever the page has scrolled to */
+		--part: calc(var(--at) + 0.5) !important;
 
 		.reel {
 			translate: 0 calc(var(--at) * -1 * var(--line)) !important;
-		}
-	}
-
-	@keyframes lit {
-		0%,
-		100% {
-			opacity: 0.3;
-		}
-
-		15%,
-		85% {
-			opacity: 1;
-		}
-	}
-
-	@keyframes lit-first {
-		0%,
-		85% {
-			opacity: 1;
-		}
-
-		100% {
-			opacity: 0.3;
-		}
-	}
-
-	@keyframes lit-last {
-		0% {
-			opacity: 0.3;
-		}
-
-		15%,
-		100% {
-			opacity: 1;
-		}
-	}
-
-	@keyframes over {
-		0% {
-			opacity: 0;
-		}
-
-		25%,
-		100% {
-			opacity: 1;
 		}
 	}
 
