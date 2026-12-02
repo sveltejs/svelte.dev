@@ -656,7 +656,8 @@
 			max-width: none;
 			perspective: none;
 			overflow-x: auto;
-			scroll-snap-type: x mandatory;
+			scroll-snap-type: x proximity;
+			scroll-padding-inline: var(--sk-page-padding-side);
 			touch-action: auto;
 			user-select: auto;
 			-webkit-user-select: auto;
@@ -668,8 +669,7 @@
 			display: flex;
 			gap: 2.4rem;
 			width: max-content;
-			/* the first and the last can come to the middle like the rest */
-			padding: 2.4rem calc(50% - clamp(20rem, 60vw, 44rem) / 2);
+			padding: 2.4rem var(--sk-page-padding-side);
 			transform-style: flat;
 			pointer-events: auto;
 		}
@@ -682,7 +682,7 @@
 			opacity: 1 !important;
 			visibility: visible !important;
 			filter: none;
-			scroll-snap-align: center;
+			scroll-snap-align: start;
 			color: var(--sk-fg-1);
 			text-decoration: none;
 			cursor: pointer;
