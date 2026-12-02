@@ -19,6 +19,22 @@ there as they were. all in css, so there is nothing to wait for
 	let { sections }: Props = $props();
 
 	/**
+	 * the page has scrolled since the pointer last moved. a pointer left resting on a category
+	 * stays on it as the page scrolls, since the categories stay where they are, and would keep
+	 * the story on that one. scrolling is the later word, so the story goes by the page again
+	 * until the pointer next moves. without a script it stays on the one pointed at
+	 */
+	let scrolled = $state(false);
+	let pointer = { x: -1, y: -1 };
+
+	/** only for a pointer that has really moved, which some browsers also say after a scroll */
+	function moved(event: PointerEvent) {
+		if (event.clientX === pointer.x && event.clientY === pointer.y) return;
+		pointer = { x: event.clientX, y: event.clientY };
+		scrolled = false;
+	}
+
+	/**
 	 * takes the page to the part of the story the keyboard has got to, so that scrolling goes on
 	 * from there and not from wherever the page was left. at once, as the keyboard moves. the one
 	 * thing here css cannot do, and without it the category is still shown, only the page stays put
@@ -38,9 +54,11 @@ there as they were. all in css, so there is nothing to wait for
 	}
 </script>
 
+<svelte:window onscroll={() => (scrolled = true)} />
+
 <nav class="story" aria-label="Categories" style:--n={sections.length}>
-	<div class="stage">
-		<ol>
+	<div class={['stage', { scrolled }]}>
+		<ol onpointermove={moved}>
 			{#each sections as section, i (section.id)}
 				<li>
 					<a href="#{section.id}" style:--i={i} onfocus={(event) => follow(event, i)}>
@@ -355,58 +373,59 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
-	/* the pointer only where there is one to move off again: a finger leaves what it last touched
+	/* and not once the page has scrolled under a pointer at rest, until it moves again.
+	   the pointer only where there is one to move off again: a finger leaves what it last touched
 	   pointed at, and the story would stay on it */
 	@media (hover: hover) and (pointer: fine) {
-		.stage:has(li:nth-child(1) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(1) a:hover) {
 			--at: 0;
 		}
 
-		.stage:has(li:nth-child(2) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(2) a:hover) {
 			--at: 1;
 		}
 
-		.stage:has(li:nth-child(3) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(3) a:hover) {
 			--at: 2;
 		}
 
-		.stage:has(li:nth-child(4) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(4) a:hover) {
 			--at: 3;
 		}
 
-		.stage:has(li:nth-child(5) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(5) a:hover) {
 			--at: 4;
 		}
 
-		.stage:has(li:nth-child(6) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(6) a:hover) {
 			--at: 5;
 		}
 
-		.stage:has(li:nth-child(7) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(7) a:hover) {
 			--at: 6;
 		}
 
-		.stage:has(li:nth-child(8) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(8) a:hover) {
 			--at: 7;
 		}
 
-		.stage:has(li:nth-child(9) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(9) a:hover) {
 			--at: 8;
 		}
 
-		.stage:has(li:nth-child(10) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(10) a:hover) {
 			--at: 9;
 		}
 
-		.stage:has(li:nth-child(11) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(11) a:hover) {
 			--at: 10;
 		}
 
-		.stage:has(li:nth-child(12) a:hover) {
+		.stage:not(.scrolled):has(li:nth-child(12) a:hover) {
 			--at: 11;
 		}
 
-		.stage:has(li a:hover) {
+		.stage:not(.scrolled):has(li a:hover) {
 			/* the middle of its part, over wherever the page has scrolled to */
 			:is(li a, .sheet) {
 				--part: calc(var(--at) + 0.5) !important;
