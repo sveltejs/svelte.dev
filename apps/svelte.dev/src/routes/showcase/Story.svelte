@@ -1,0 +1,252 @@
+<!--@component
+the categories told one at a time as the page scrolls: their names stay where they are, held in the
+window, with the one the page has got to picked out, beside the screenshot of its first site, which
+gives way to the next as the page goes on. in place of the contents where the window is large
+enough and the browser can tie an animation to scrolling, and nowhere else, where the contents are
+there as they were. all in css, so there is nothing to wait for
+-->
+<script lang="ts">
+	import { placeholders } from './media.ts';
+	import Screenshot from './Screenshot.svelte';
+	import type { Site } from './sites.ts';
+
+	interface Props {
+		/** each with the first site shown in it, whose screenshot stands for it */
+		sections: Array<{ id: string; title: string; lead: Site }>;
+	}
+
+	let { sections }: Props = $props();
+</script>
+
+<nav class="story" aria-label="Categories" style:--n={sections.length}>
+	<div class="stage">
+		<ol>
+			{#each sections as section, i (section.id)}
+				<li><a href="#{section.id}" style:--i={i}>{section.title}</a></li>
+			{/each}
+		</ol>
+
+		<!-- for the eye only, since each is in the list below under its own name -->
+		<div class="shown" aria-hidden="true">
+			<div class="window">
+				{#each sections as section, i (section.id)}
+					<span
+						class="sheet frame"
+						style:--i={i}
+						style:--position={section.lead.screenshot?.position}
+						style:--placeholder={placeholders[section.lead.id]}
+					>
+						<Screenshot id={section.lead.id} sizes="(min-width: 64em) 55vw, 1px" />
+					</span>
+				{/each}
+			</div>
+
+			<p class="names">
+				{#each sections as section, i (section.id)}
+					<span style:--i={i}>{section.lead.name}</span>
+				{/each}
+			</p>
+		</div>
+	</div>
+</nav>
+
+<style>
+	.story {
+		display: none;
+	}
+
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) and (min-width: 64em) and (min-height: 44em) {
+			/* a window's height for the stage, and a part of one more to scroll through for each
+			   category, which comes to under three windows in all so it is soon got past */
+			.story {
+				--step: 30vh;
+
+				display: block;
+				height: calc(100vh + var(--n) * var(--step));
+				max-width: 140rem;
+				margin: 0 auto;
+				padding: 0 var(--sk-page-padding-side);
+				view-timeline: --story block;
+			}
+
+			/* held in the window from when the top of the story reaches the top of it until the end
+			   of the story reaches the bottom, which is the stretch the animations below go by */
+			.stage {
+				position: sticky;
+				top: 0;
+				display: grid;
+				grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+				align-items: center;
+				column-gap: 6.4rem;
+				height: 100vh;
+				padding-top: var(--sk-nav-height);
+			}
+		}
+	}
+
+	ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* each has its own part of the story, one after the other. by how far the page has scrolled
+	   rather than over any time, so it goes back as the page does */
+	a,
+	.sheet,
+	.names span {
+		animation-timing-function: linear;
+		animation-fill-mode: both;
+		animation-timeline: --story;
+		animation-range: contain calc(var(--i) / var(--n) * 100%) contain
+			calc((var(--i) + 1) / var(--n) * 100%);
+	}
+
+	a {
+		display: block;
+		padding: 0.6rem 0;
+		font: 400 clamp(2.8rem, 1.6rem + 2vw, 4.8rem) / 1.1 var(--sk-font-family-heading);
+		color: var(--sk-fg-1);
+		text-decoration: none;
+		animation-name: lit;
+
+		/* in full whenever it is pointed at or the keyboard is on it, wherever the story has got to */
+		&:is(:hover, :focus-visible) {
+			opacity: 1 !important;
+		}
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	/* the first is picked out before the story starts and the last once it is over */
+	li:first-child a {
+		animation-name: lit-first;
+	}
+
+	li:last-child a {
+		animation-name: lit-last;
+	}
+
+	.window {
+		position: relative;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border: 1px solid var(--sk-border);
+		border-radius: var(--sk-border-radius);
+	}
+
+	/* one over the other, each fading in over the one before as its part starts */
+	.sheet {
+		position: absolute;
+		inset: 0;
+		display: block;
+		animation-name: over;
+	}
+
+	.sheet:first-child {
+		animation: none;
+	}
+
+	/* the name of the site shown, all in the one place */
+	.names {
+		display: grid;
+		margin: 1.6rem 0 0;
+		font: var(--sk-font-ui-medium);
+		color: var(--sk-fg-3);
+
+		span {
+			grid-area: 1 / 1;
+			animation-name: named;
+		}
+
+		span:first-child {
+			animation-name: named-first;
+		}
+
+		span:last-child {
+			animation-name: named-last;
+		}
+	}
+
+	@keyframes lit {
+		0%,
+		100% {
+			opacity: 0.3;
+		}
+
+		15%,
+		85% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes lit-first {
+		0%,
+		85% {
+			opacity: 1;
+		}
+
+		100% {
+			opacity: 0.3;
+		}
+	}
+
+	@keyframes lit-last {
+		0% {
+			opacity: 0.3;
+		}
+
+		15%,
+		100% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes over {
+		0% {
+			opacity: 0;
+		}
+
+		25%,
+		100% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes named {
+		0%,
+		100% {
+			opacity: 0;
+		}
+
+		15%,
+		85% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes named-first {
+		0%,
+		85% {
+			opacity: 1;
+		}
+
+		100% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes named-last {
+		0% {
+			opacity: 0;
+		}
+
+		15%,
+		100% {
+			opacity: 1;
+		}
+	}
+</style>

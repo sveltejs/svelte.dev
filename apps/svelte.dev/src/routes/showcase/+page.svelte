@@ -11,6 +11,7 @@
 	import PauseButton from './PauseButton.svelte';
 	import { Player, paused_class, paused_key, set_player } from './player.svelte.ts';
 	import { categories, hero, members, more } from './sites.ts';
+	import Story from './Story.svelte';
 
 	const sections = categories.flatMap((category, n) => {
 		// the large ones go to those that move, on the left in one category and the right in the next
@@ -58,6 +59,8 @@
 
 	<Hero sites={hero} bind:seen={hero_seen} />
 
+	<!-- the one or the other, the story where it can be told and the contents where it cannot -->
+	<Story {sections} />
 	<Contents {sections} />
 
 	<div class="index">
@@ -90,6 +93,16 @@
 
 		@media (min-width: 52em) {
 			--anchor-offset: calc(var(--sk-nav-height) + 3.2rem);
+		}
+	}
+
+	/* the contents give way to the story wherever the story shows, which Story.svelte decides in
+	   the same words */
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) and (min-width: 64em) and (min-height: 44em) {
+			.showcase :global(nav.categories) {
+				display: none;
+			}
 		}
 	}
 
