@@ -137,3 +137,27 @@ export async function destroy(ids: string[]) {
 	if (gh_ids.length) await send('/apps/destroy', 'POST', { ids: gh_ids });
 	if (at_ids.length) await send('/apps/at/destroy', 'POST', { ids: at_ids });
 }
+
+const HTML_SPECIAL_REGEX = /[&<>"]/g;
+const HTML_ESCAPES: Record<string, string> = {
+	'&': '&amp;',
+	'<': '&lt;',
+	'>': '&gt;',
+	'"': '&quot;'
+};
+
+/** A tile's host CSP has no 'unsafe-inline': script and styles are their own files. */
+export async function publish_tile(
+	name: string,
+	bundle: { code: string; css: string | null },
+	rkey?: string,
+	sizing?: { width: number; height: number }
+): Promise<{ uri: string; url: string }> {
+	const title = name.replace(HTML_SPECIAL_REGEX, (c) => HTML_ESCAPES[c]);
+	const files = {
+		'/': `<!doctype html>\n<html>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${title}</title>\n<link rel="stylesheet" href="/app.css">\n<script defer src="/app.js"></script>\n</head>\n<body></body>\n</html>\n`,
+		'/app.js': `const { mount, App } = ${bundle.code};\nmount(App, { target: document.body });\n`,
+		'/app.css': bundle.css ?? ''
+	};
+	return (await send('/playground/at/tile.json', 'POST', { name, files, rkey, sizing })).json();
+}

@@ -116,6 +116,11 @@
 		);
 	}
 
+	/** The last bundle the output ran. */
+	export function get_bundle() {
+		return bundler?.result ?? null;
+	}
+
 	// TODO get rid
 	export function markSaved() {
 		workspace.mark_saved();

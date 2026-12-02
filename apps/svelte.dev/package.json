@@ -19,6 +19,8 @@
 		"sync-packages": "node scripts/sync-packages/index.ts"
 	},
 	"dependencies": {
+		"@atcute/cbor": "^2.3.8",
+		"@atcute/cid": "^2.5.0",
 		"@atproto/oauth-client-node": "^0.5.7",
 		"@jridgewell/sourcemap-codec": "^1.5.5",
 		"@lezer/common": "^1.5.1",

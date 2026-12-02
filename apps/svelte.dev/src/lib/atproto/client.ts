@@ -35,15 +35,18 @@ export class SessionError extends Error {
 	name = 'SessionError';
 }
 
-export async function own(origin: string, user: Pick<AtprotoSessionUser, 'did' | 'pds'>) {
-	let session;
+export async function restore(origin: string, did: string) {
 	try {
-		session = await (await oauth(origin)).restore(user.did);
+		return await (await oauth(origin)).restore(did);
 	} catch (e) {
 		// a refresh that failed on the network is not a revoked grant: keep the login
 		if (!isExpectedSessionError(e)) throw e;
 		throw new SessionError((e as Error).message, { cause: e });
 	}
+}
+
+export async function own(origin: string, user: Pick<AtprotoSessionUser, 'did' | 'pds'>) {
+	const session = await restore(origin, user.did);
 	return createAirspace({
 		identity: { did: user.did as DidString, service: user.pds },
 		collections,

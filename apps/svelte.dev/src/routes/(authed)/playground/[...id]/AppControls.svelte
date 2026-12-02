@@ -18,6 +18,8 @@
 	import type { File } from '@sveltejs/repl/workspace';
 	import type { Repl } from '@sveltejs/repl';
 
+	const SIZE_REGEX = /^\s*(\d+)\s*[x×]\s*(\d+)\s*$/i;
+
 	interface Props {
 		examples: Array<{ title: string; examples: any[] }>;
 		accounts: Accounts;
@@ -46,6 +48,9 @@
 	}: Props = $props();
 
 	let saving = $state(false);
+	let publishing = $state(false);
+	let tile_url = $state<string | null>(null);
+	let tile_size = '600x800';
 	let justSaved = $state(false);
 	let justForked = $state(false);
 	let select: ReturnType<typeof ModalDropdown>;
@@ -127,6 +132,42 @@
 		}
 
 		saving = false;
+	}
+
+	async function publish() {
+		const bundle = repl.get_bundle();
+		if (!bundle?.client || bundle.error) {
+			alert('Fix the errors first: the tile is built from the output');
+			return;
+		}
+		if (gist.private && !confirm('This app is private, its tile will be public. Publish anyway?'))
+			return;
+
+		const size = prompt('Tile size in px (width x height)', tile_size);
+		if (size === null) return;
+		const match = SIZE_REGEX.exec(size);
+		if (!match) {
+			alert('Use the form 600x800');
+			return;
+		}
+		tile_size = size;
+		const sizing = { width: Number(match[1]), height: Number(match[2]) };
+
+		publishing = true;
+		try {
+			// your own atproto app keeps one tile: same rkey, republishing replaces it
+			const rkey =
+				is_mine && home !== 'github' ? gist.id.slice(gist.id.indexOf('/') + 1) : undefined;
+			const client = { code: bundle.client.code, css: bundle.css };
+			const r = await api.with_reauth(
+				() => api.publish_tile(name, client, rkey, sizing),
+				reauth('atproto-public')
+			);
+			tile_url = r.url;
+		} catch (err) {
+			alert((err as Error).message);
+		}
+		publishing = false;
 	}
 
 	async function save() {
@@ -245,6 +286,20 @@
 			{/if}
 		</button>
 
+		{#if accounts.atproto}
+			<button
+				class="raised icon tooltip"
+				disabled={publishing}
+				onclick={publish}
+				aria-label="publish as a web tile"
+			>
+				<Icon size={18} name={publishing ? 'refresh' : 'external-link'} />
+			</button>
+			{#if tile_url}
+				<a class="tile-link" href={tile_url} target="_blank" rel="noreferrer">tile</a>
+			{/if}
+		{/if}
+
 		{#if logged_in}
 			<UserMenu {accounts} {destination} />
 		{:else}
@@ -322,7 +377,8 @@
 		font: var(--sk-font-ui-medium);
 	}
 
-	.owner {
+	.owner,
+	.tile-link {
 		font: var(--sk-font-ui-small);
 		color: var(--sk-fg-3);
 		max-width: 14rem;
