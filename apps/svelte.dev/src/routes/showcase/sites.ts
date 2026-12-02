@@ -566,7 +566,11 @@ export const sites: Site[] = [
 		url: 'https://www.caveofthemounds.com/',
 		// the start of its own
 		description: 'Visit the Jewel Box of America’s caves!',
-		category: 'entertainment'
+		category: 'entertainment',
+		// a video plays behind its header
+		// the screenshot is from its clip, so the two match
+		screenshot: { from_clip: true },
+		clip: true
 	},
 	{
 		id: 'amarillo-zoo',
@@ -597,7 +601,8 @@ export const sites: Site[] = [
 		description: 'Welcome to Wild Zoological Park.',
 		category: 'entertainment',
 		// the video behind its header, from vimeo, turns away browsers run by scripts
-		screenshot: { headed: true, hide: ['.cky-consent-container'] }
+		screenshot: { headed: true, hide: ['.cky-consent-container'], from_clip: true },
+		clip: true
 	},
 	{
 		id: 'santas-reindeer-ranch',

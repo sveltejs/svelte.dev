@@ -9,6 +9,9 @@
  * opens a window, gives you two minutes per site to pass any checks and waits for enter
  * before each screenshot, so run it on your own machine
  *
+ * a site with a video near the top and no clip is named at the end, since its screenshot only
+ * shows one frame of it
+ *
  * a page its site's robots.txt disallows is never loaded by the script on its own, only with
  * --headed, where you are the one visiting it
  *
@@ -38,7 +41,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { arrange } from '../../src/routes/showcase/arrange.ts';
 import { categories, members, sites, type Site } from '../../src/routes/showcase/sites.ts';
 import { capture, extend } from './capture.ts';
-import { detect, finish_animations, hide_popups, pause_videos } from './in-page.ts';
+import { detect, finish_animations, has_video, hide_popups, pause_videos } from './in-page.ts';
 import { rank } from './rank.ts';
 import { record } from './record.ts';
 import { permitted } from './robots.ts';
@@ -119,6 +122,8 @@ const browser = await (values.clip
 			.catch(() => chromium.launch({ headless: !values.headed }))
 	: chromium.launch({ headless: !values.headed }));
 const problems: string[] = [];
+// sites with a video near the top and no clip, which is no failure but worth a look
+const still: string[] = [];
 
 let next = 0;
 await Promise.all(
@@ -139,6 +144,12 @@ await browser.close();
 if (skipped.length > 0 && !values.headed) {
 	console.log(
 		`\nSkipped ${skipped.map((site) => site.id).join(', ')}, which block headless browsers. Check them with \`pnpm sync-showcase --headed\``
+	);
+}
+
+if (still.length > 0) {
+	console.log(
+		`\n${still.join(', ')}: a video near the top and no clip, so only one frame of it shows. To show it playing, set \`clip\` on the site and run \`pnpm sync-showcase <id> --clip\``
 	);
 }
 
@@ -188,6 +199,8 @@ async function visit(browser: Browser, site: Site) {
 		}
 
 		const hidden = `${[COOKIE_BANNERS, ...(site.screenshot?.hide ?? [])].join(', ')} { display: none !important; }`;
+
+		if (!site.clip && (await page.evaluate(has_video).catch(() => false))) still.push(site.id);
 
 		if (values.clip && site.clip) {
 			await page.addStyleTag({ content: hidden });

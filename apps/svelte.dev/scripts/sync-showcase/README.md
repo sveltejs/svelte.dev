@@ -10,7 +10,8 @@ The flags of the script are listed at the top of `index.ts`, and what each field
 2. Add it to `sites` in `sites.ts`, with its category, and to `MORE` at the end of the file, to show in the rows after the categories. This is where every new site goes, however well known it is. Read the comment there: the rows are cut from that list in order, so it has to be put in order again each time.
 3. A site is only left out of `MORE`, to show in its category, when a maintainer picks it for that by hand. Do not decide this from its rank. The first in a category is shown larger and is also chosen by hand. The rest go from best known down: `pnpm sync-showcase --rank` prints each one's rank and marks any out of order. A site on part of a larger domain, such as a university's or a government's, gets that domain's rank, so use your judgement there.
 4. Take its screenshot with `pnpm sync-showcase <id>`, look at the file, and add selectors to `screenshot.hide` for anything in the way.
-5. Run `pnpm exec vitest run src/routes/showcase scripts/sync-showcase` and `pnpm check`, then look at the page with `pnpm dev`.
+5. Open the site and watch the top of it. If it has video, animation or hover effects that the screenshot misses, set `clip` on it and record one with `pnpm sync-showcase <id> --clip`, with `--headed` too for a site that keeps scripts out. The script names any site with a video near the top and no clip, but it cannot see the other kinds of motion, so look yourself.
+6. Run `pnpm exec vitest run src/routes/showcase scripts/sync-showcase` and `pnpm check`, then look at the page with `pnpm dev`.
 
 The script needs a Playwright browser (`pnpm exec playwright install chromium`), `ffmpeg` for `--clip` and `unzip` for `--rank`.
 

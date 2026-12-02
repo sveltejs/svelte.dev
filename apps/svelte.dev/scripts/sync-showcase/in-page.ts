@@ -142,3 +142,20 @@ export function pause_videos(seconds: number) {
 
 	return Promise.all(seeking).then(() => {});
 }
+
+/**
+ * runs in the page, tells whether a large video is in the first screen, its own or one from vimeo
+ * or youtube, which a screenshot shows as a single frame and a clip would show playing
+ */
+export function has_video() {
+	const players = document.querySelectorAll(
+		'video, iframe[src*="vimeo.com"], iframe[src*="youtube.com"], iframe[src*="youtube-nocookie.com"]'
+	);
+
+	for (let i = 0; i < players.length; i++) {
+		const { top, width, height } = players[i].getBoundingClientRect();
+		if (top + scrollY < innerHeight && width > 300 && height > 150) return true;
+	}
+
+	return false;
+}
