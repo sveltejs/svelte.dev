@@ -17,9 +17,13 @@
 		// the large ones go to those that move, on the left in one category and the right in the next
 		const tiles = arrange(members(category.id), (site) => site.clip !== undefined, n % 2 === 1);
 
-		// the first shown in the category, whose screenshot is on the link to it and moves to it
+		// the one whose screenshot is on the link to the category and moves to it: the first shown
+		// in it that is not already round the ring in the hero, so the page does not show the same
+		// few twice over before it gets to the rest, or the first of all where every one is
+		const lead = (tiles.find((tile) => !hero.includes(tile.site)) ?? tiles[0])?.site;
+
 		// one with nothing in it is left out, which the tests catch first
-		return tiles.length > 0 ? [{ ...category, tiles, lead: tiles[0].site }] : [];
+		return lead ? [{ ...category, tiles, lead }] : [];
 	});
 
 	/** plays the clips in the list, and says whether anything moves on its own */
