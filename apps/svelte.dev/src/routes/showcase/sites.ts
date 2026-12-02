@@ -589,6 +589,17 @@ export const sites: Site[] = [
 		screenshot: { hide: ['#usercentrics-root', '#usercentrics-cmp-ui'] }
 	},
 	{
+		id: 'wild-zoological-park',
+		name: 'Wild Zoological Park',
+		// the embed is a way down the page, at #tickets
+		url: 'https://wildzoo.co.uk/',
+		// the start of its own
+		description: 'Welcome to Wild Zoological Park.',
+		category: 'entertainment',
+		// the video behind its header, from vimeo, turns away browsers run by scripts
+		screenshot: { headed: true, hide: ['.cky-consent-container'] }
+	},
+	{
 		id: 'santas-reindeer-ranch',
 		name: 'Santa’s Reindeer Ranch',
 		// the page with the embed on it
@@ -1013,10 +1024,11 @@ const MORE = [
 	'loql',
 	'zenos',
 
-	'amarillo-zoo',
+	'wild-zoological-park',
 	'anda',
-	'ripleys',
+	'amarillo-zoo',
 	'mermaid',
+	'ripleys',
 	'merlin',
 	'ons-local-statistics',
 	'mill',
