@@ -96,15 +96,19 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
-	/* in two columns under the screenshot in a narrow window, down the first and then the second,
-	   and in one beside it in a wide one */
+	/* in one column under the screenshot in a window the shape of a phone held upright, in two,
+	   down the first and then the second, in one too short or too broad to fit them all under
+	   it, and in one beside the screenshot in a wide window */
 	ol {
 		order: 1;
-		columns: 2;
 		column-gap: 1.6rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+
+		@media (max-height: 44em), (min-aspect-ratio: 5 / 8) {
+			columns: 2;
+		}
 
 		@media (min-width: 64em) {
 			order: 0;
@@ -152,6 +156,15 @@ there as they were. all in css, so there is nothing to wait for
 
 	li:last-child a {
 		animation-name: lit-last;
+	}
+
+	/* no taller than leaves room for the names under it, in a window broad for its height */
+	.shown {
+		width: min(100%, 45svh * 1.6);
+
+		@media (min-width: 64em) {
+			width: auto;
+		}
 	}
 
 	.window {
