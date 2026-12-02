@@ -998,63 +998,64 @@ const HERO = [
  * in rows that drift off either side of the window. the rows are cut from this in turn, as many to
  * each as the others, and each runs on into itself, so in this order no two beside each other in a
  * row, nor its last and its first, are alike in colour: a light one sits between dark or coloured
- * ones. put them in order again when one is added or taken away, since that moves where the rows
- * are cut
+ * ones. about half are light, so each row has its share of them, and of the dark and of the
+ * colourful ones between, rather than one row being pale and the next dark. put them in order again
+ * when one is added or taken away, since that moves where the rows are cut
  */
 const MORE = [
 	'modulus',
 	'viki',
 	'pronauns',
-	'coolify',
-	'apple-podcasts',
 	'winter-wonderland',
-	'gestisoft',
-	'beyonk',
+	'apple-podcasts',
+	'coolify',
+	'tangled',
+	'alaska-airlines',
 
 	'kumamap',
-	'apple-music-100-best',
-	'tangled',
+	'beyonk',
 	'logitech',
-	'pocketbase',
 	'trading-strategy',
-	'alaska-airlines',
+	'pocketbase',
+	'gestisoft',
+	'evidence',
 	'syntax',
 
-	'santas-reindeer-ranch',
-	'evidence',
 	'vert',
-	'kimbia',
-	'app-store',
+	'santas-reindeer-ranch',
 	'poolside',
-	'loql',
 	'zenos',
-
-	'wild-zoological-park',
+	'kimbia',
+	'chapitre',
+	'app-store',
 	'anda',
-	'amarillo-zoo',
+
 	'mermaid',
+	'wild-zoological-park',
 	'ripleys',
 	'merlin',
 	'ons-local-statistics',
 	'mill',
-
-	'mad-arts',
-	'nrk',
+	'loql',
 	'dbrand',
-	'cobalt',
-	'allfeat',
-	'de-correspondent',
-	'chapitre',
-	'houses-of-the-world',
 
-	'akis',
+	'nrk',
+	'mad-arts',
+	'cobalt',
+	'amarillo-zoo',
+	'de-correspondent',
+	'allfeat',
+	'houses-of-the-world',
 	'ashley',
-	'cave-of-the-mounds',
+
 	'llama',
-	'halfspace',
+	'akis',
 	'porters-paints',
 	'swehl',
-	'pausly'
+	'pausly',
+	'cave-of-the-mounds',
+	'apple-music-100-best',
+	'halfspace'
 ];
 
 /** the sites with the given ids, in that order, which fails the build on one that is not a site */
