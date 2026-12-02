@@ -151,16 +151,19 @@ there as they were. all in css, so there is nothing to wait for
 	   each category, the whole number of it the category the story has got to. by how far the
 	   page has scrolled rather than over any time, so it goes back as the page does.
 
-	   the one thing here that goes by scrolling, which everything else is worked out from, rather
-	   than each link and screenshot going by its own part of the scroll: safari left screenshots
-	   whose part had not come yet showing through the one that had */
+	   each link and screenshot goes by it through the whole of the story and works out from it
+		   what it shows, rather than going only through its own part of the scroll: safari left
+		   screenshots whose part had not come yet showing through the one that had. on each of them
+		   and not handed down from the stage, which would have everything in it worked out again
+		   as the page scrolls */
 	@property --part {
 		syntax: '<number>';
-		inherits: true;
+		inherits: false;
 		initial-value: 0;
 	}
 
-	.stage {
+	li a,
+	.sheet {
 		animation: part linear both;
 		animation-timeline: --story;
 		animation-range: contain 0% contain 100%;
@@ -242,6 +245,17 @@ there as they were. all in css, so there is nothing to wait for
 	.sheet:first-child {
 		opacity: 1;
 		translate: none;
+		animation: none;
+	}
+
+	/* only the screenshot picked leaves the window as it travels to where its site is, and not
+	   the ones under it, which would otherwise show in its place as it went */
+	:global(html.picking) .sheet {
+		visibility: hidden;
+
+		.frame[style*='view-transition-name'] {
+			visibility: visible;
+		}
 	}
 
 	/* the name of the site shown: all of them one under the other, in a slot one line tall, moved
@@ -277,60 +291,125 @@ there as they were. all in css, so there is nothing to wait for
 	   its screenshot, with those after it out of the way, its site's name, and the others dimmed.
 	   which one that is can only be told the stage a category at a time, so there are more of
 	   these than there are categories, and one must be added if there are ever more than twelve */
-	.stage:has(li:nth-child(1) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(1) a:focus-visible) {
 		--at: 0;
 	}
 
-	.stage:has(li:nth-child(2) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(2) a:focus-visible) {
 		--at: 1;
 	}
 
-	.stage:has(li:nth-child(3) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(3) a:focus-visible) {
 		--at: 2;
 	}
 
-	.stage:has(li:nth-child(4) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(4) a:focus-visible) {
 		--at: 3;
 	}
 
-	.stage:has(li:nth-child(5) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(5) a:focus-visible) {
 		--at: 4;
 	}
 
-	.stage:has(li:nth-child(6) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(6) a:focus-visible) {
 		--at: 5;
 	}
 
-	.stage:has(li:nth-child(7) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(7) a:focus-visible) {
 		--at: 6;
 	}
 
-	.stage:has(li:nth-child(8) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(8) a:focus-visible) {
 		--at: 7;
 	}
 
-	.stage:has(li:nth-child(9) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(9) a:focus-visible) {
 		--at: 8;
 	}
 
-	.stage:has(li:nth-child(10) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(10) a:focus-visible) {
 		--at: 9;
 	}
 
-	.stage:has(li:nth-child(11) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(11) a:focus-visible) {
 		--at: 10;
 	}
 
-	.stage:has(li:nth-child(12) a:is(:hover, :focus-visible)) {
+	.stage:has(li:nth-child(12) a:focus-visible) {
 		--at: 11;
 	}
 
-	.stage:has(li a:is(:hover, :focus-visible)) {
+	.stage:has(li a:focus-visible) {
 		/* the middle of its part, over wherever the page has scrolled to */
-		--part: calc(var(--at) + 0.5) !important;
+		:is(li a, .sheet) {
+			--part: calc(var(--at) + 0.5) !important;
+		}
 
 		.reel {
 			translate: 0 calc(var(--at) * -1 * var(--line)) !important;
+		}
+	}
+
+	/* the pointer only where there is one to move off again: a finger leaves what it last touched
+	   pointed at, and the story would stay on it */
+	@media (hover: hover) and (pointer: fine) {
+		.stage:has(li:nth-child(1) a:hover) {
+			--at: 0;
+		}
+
+		.stage:has(li:nth-child(2) a:hover) {
+			--at: 1;
+		}
+
+		.stage:has(li:nth-child(3) a:hover) {
+			--at: 2;
+		}
+
+		.stage:has(li:nth-child(4) a:hover) {
+			--at: 3;
+		}
+
+		.stage:has(li:nth-child(5) a:hover) {
+			--at: 4;
+		}
+
+		.stage:has(li:nth-child(6) a:hover) {
+			--at: 5;
+		}
+
+		.stage:has(li:nth-child(7) a:hover) {
+			--at: 6;
+		}
+
+		.stage:has(li:nth-child(8) a:hover) {
+			--at: 7;
+		}
+
+		.stage:has(li:nth-child(9) a:hover) {
+			--at: 8;
+		}
+
+		.stage:has(li:nth-child(10) a:hover) {
+			--at: 9;
+		}
+
+		.stage:has(li:nth-child(11) a:hover) {
+			--at: 10;
+		}
+
+		.stage:has(li:nth-child(12) a:hover) {
+			--at: 11;
+		}
+
+		.stage:has(li a:hover) {
+			/* the middle of its part, over wherever the page has scrolled to */
+			:is(li a, .sheet) {
+				--part: calc(var(--at) + 0.5) !important;
+			}
+
+			.reel {
+				translate: 0 calc(var(--at) * -1 * var(--line)) !important;
+			}
 		}
 	}
 

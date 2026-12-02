@@ -191,7 +191,8 @@ the closing lines of the page, with the command to start a project of your own
 		}
 	}
 
-	/* the closing lines come up into place one after the other as the page reaches them, by how far
+	/* the command is typed out as the page reaches it, further down, and that is how it arrives.
+	   the closing lines over it come up into place one after the other as the page reaches them, by how far
 	   it has scrolled rather than over any time, and are all there by the time the last of them is
 	   in the window. only where the window is tall enough to hold them all at once, so the page
 	   never ends before they have arrived, and not where motion is unwanted or the browser cannot
@@ -203,8 +204,7 @@ the closing lines of the page, with the command to start a project of your own
 			}
 
 			h2,
-			p,
-			.command {
+			p {
 				animation: arrive linear both;
 				animation-timeline: --next;
 			}
@@ -215,10 +215,6 @@ the closing lines of the page, with the command to start a project of your own
 
 			p {
 				animation-range: entry 30% entry 80%;
-			}
-
-			.command {
-				animation-range: entry 50% entry 100%;
 			}
 		}
 	}

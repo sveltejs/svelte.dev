@@ -598,7 +598,8 @@ from row to row, the row coming round to whatever they reach
 	/* moved along a little by scrolling the page past them too, the quicker rows further, so the
 	   depth they drift with is there under the hand as well. a row goes about half of one site
 	   along for the slowest and more than one for the quickest, a small part of how far the page
-	   scrolls meanwhile. not where motion is paused or unwanted, nor where the browser cannot tie
+	   scrolls meanwhile. under the pause button too, since it only moves as the page is scrolled,
+	   and stopping it would shift every row. not where motion is unwanted, nor where the browser cannot tie
 	   an animation to scrolling, where they drift as they did.
 
 	   on the lists and not on the track that drifts: with both on the one element, safari shows a
@@ -609,7 +610,7 @@ from row to row, the row coming round to whatever they reach
 				view-timeline: --crowd block;
 			}
 
-			:global(html:not(.showcase-paused)) .row:global(.drifting) ul {
+			.row:global(.drifting) ul {
 				animation: scrolled linear both;
 				animation-timeline: --crowd;
 			}
@@ -716,7 +717,7 @@ from row to row, the row coming round to whatever they reach
 	}
 
 	/* where the browser runs no scripts nothing drifts a row, so the page carries them along as it
-	   scrolls past instead, the quicker rows further, a few sites' worth in all, and each can
+	   scrolls past instead, the quicker rows further, about one site's worth, and each can
 	   still be scrolled by hand. always on from where it starts, never back, so its copies keep
 	   the window full. only where motion is wanted and the browser can tie it to scrolling */
 	@media (scripting: none) and (prefers-reduced-motion: no-preference) {
@@ -734,7 +735,7 @@ from row to row, the row coming round to whatever they reach
 		}
 
 		to {
-			translate: calc(var(--depth) * var(--width) * -3);
+			translate: calc(var(--depth) * var(--width) * -1.5);
 		}
 	}
 </style>
