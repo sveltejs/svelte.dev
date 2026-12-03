@@ -172,10 +172,22 @@ from row to row, the row coming round to whatever they reach
 				{ duration, iterations: Infinity }
 			);
 
+			/**
+			 * stops it where it is, there and then. a pause is otherwise only asked for and happens
+			 * with the next frame, and one called off before then, by the pointer crossing the row
+			 * in less than a frame, is not forgotten by safari, which has the next pause put the row
+			 * back where it was at the one called off. setting where it is settles the pause at once
+			 */
+			function halt() {
+				const at = animation.currentTime;
+				animation.pause();
+				animation.currentTime = at;
+			}
+
 			// many laps in, so a hand can take it back as far as it likes without it running out
 			// every other row one along, so the light ones start out in a chequerboard and not in columns
 			animation.currentTime = (1000 + (index % 2) / rows[index].length) * duration;
-			animation.pause();
+			halt();
 
 			/**
 			 * how many laps along the whole of it is set, on top of the lap it goes round: one, or
@@ -194,7 +206,7 @@ from row to row, the row coming round to whatever they reach
 
 			$effect(() => {
 				if (free()) animation.play();
-				else animation.pause();
+				else halt();
 			});
 
 			/**
@@ -272,7 +284,7 @@ from row to row, the row coming round to whatever they reach
 				cancelAnimationFrame(gliding);
 				gliding = 0;
 				animation.playbackRate = 1;
-				animation.pause();
+				halt();
 
 				const bounds = row.getBoundingClientRect();
 				const rect = link.getBoundingClientRect();
@@ -344,7 +356,7 @@ from row to row, the row coming round to whatever they reach
 				if (Math.abs(animation.playbackRate) > 3) {
 					caught = event.pointerId;
 					cancelAnimationFrame(settling);
-					animation.pause();
+					halt();
 				}
 			}
 
@@ -365,7 +377,7 @@ from row to row, the row coming round to whatever they reach
 					cancelAnimationFrame(settling);
 					cancelAnimationFrame(gliding);
 					gliding = 0;
-					animation.pause();
+					halt();
 					drag = {
 						id: event.pointerId,
 						x: event.clientX,
