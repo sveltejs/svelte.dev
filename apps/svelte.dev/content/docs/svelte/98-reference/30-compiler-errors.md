@@ -628,6 +628,12 @@ Imports of `svelte/internal/*` are forbidden. It contains private runtime code w
 %message% is not compatible with `customRenderer`
 ```
 
+### inspect_invalid_placement
+
+```
+`$inspect(...)` can only be used as a standalone statement or template expression
+```
+
 ### inspect_trace_generator
 
 ```
@@ -776,12 +782,6 @@ Declaring or accessing a prop starting with `$$` is illegal (they are reserved f
 
 ```
 Cyclical dependency detected: %cycle%
-```
-
-### render_tag_invalid_call_expression
-
-```
-Calling a snippet function using apply, bind or call is not allowed
 ```
 
 ### render_tag_invalid_expression
@@ -1254,6 +1254,12 @@ Cannot use `%type%:` alongside existing `%existing%:` directive
 
 ```
 Cannot use multiple `%type%:` directives on a single element
+```
+
+### transition_invalid_modifier
+
+```
+Invalid transition modifier `%modifier%`. Valid modifiers are `local` and `global`
 ```
 
 ### typescript_invalid_feature
