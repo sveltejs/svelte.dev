@@ -30,7 +30,7 @@
 		theme: 'light' | 'dark';
 		/** The current bundler. Takes precedence over REPL context, if set */
 		bundler?: Bundler;
-		/** Called everytime a log is pushed. If this is set, the built-in console coming with the Viewer isn't shown */
+		/** Called every time a log is pushed. If this is set, the built-in console coming with the Viewer isn't shown */
 		onLog?: ((logs: Log[]) => void) | undefined;
 	}
 
