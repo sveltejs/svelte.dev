@@ -10,6 +10,7 @@ title:  @sveltejs/kit/node
 import {
 	createReadableStream,
 	getRequest,
+	sendFile,
 	setResponse
 } from '@sveltejs/kit/node';
 ```
@@ -50,6 +51,40 @@ function getRequest({
 	base: string;
 	bodySizeLimit?: number;
 }): Request;
+```
+
+</div>
+
+
+
+## sendFile
+
+<blockquote class="since note">
+
+Available since 3.6.0
+
+</blockquote>
+
+Responds to a `GET` or `HEAD` request with a file, honouring `If-None-Match`, `Range` and `If-Range`.
+Any other method gets a 405.
+
+`headers` are also sent with a 304, which makes them the place for `cache-control` and `vary`.
+
+<div class="ts-block">
+
+```dts
+function sendFile(
+	req: IncomingMessage,
+	res: ServerResponse,
+	{
+		file,
+		size,
+		etag,
+		type,
+		encoding,
+		headers
+	}: FileResponse
+): void;
 ```
 
 </div>
