@@ -64,20 +64,17 @@
 <svelte:head>
 	<title>{data.document.metadata.title} • {topic_title} Docs</title>
 
-	<meta name="twitter:title" content="{data.document.metadata.title} • {topic_title} Docs" />
+	<meta property="og:title" content="{data.document.metadata.title} • {topic_title} Docs" />
 	<meta
-		name="twitter:description"
+		property="og:description"
 		content="{data.document.metadata.title} • {topic_title} documentation"
 	/>
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="description" content="{data.document.metadata.title} • {topic_title} documentation" />
 	<meta
-		name="twitter:image"
+		property="og:image"
 		content="https://svelte.dev/docs/{page.params.topic}/{page.params.path}/card.png"
 	/>
-	<meta
-		name="og:image"
-		content="https://svelte.dev/docs/{page.params.topic}/{page.params.path}/card.png"
 	/>
 </svelte:head>
 

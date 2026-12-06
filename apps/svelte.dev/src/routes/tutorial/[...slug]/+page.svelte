@@ -239,13 +239,9 @@
 <svelte:head>
 	<title>{data.exercise.chapter.title} / {data.exercise.title} • Svelte Tutorial</title>
 
-	<meta name="twitter:title" content="{data.exercise.title} • Svelte Tutorial" />
 	<meta name="twitter:card" content="summary" />
 	<meta name="twitter:site" content="@sveltejs" />
 	<meta name="twitter:creator" content="@sveltejs" />
-	<meta name="twitter:image" content="https://svelte.dev/images/twitter-thumbnail.jpg" />
-	<meta property="twitter:domain" content="https://svelte.dev" />
-	<meta property="twitter:url" content="https://svelte.dev/tutorial" />
 
 	<meta property="og:title" content="{data.exercise.title} • Svelte Tutorial" />
 	<meta property="og:url" content="https://svelte.dev/tutorial" />

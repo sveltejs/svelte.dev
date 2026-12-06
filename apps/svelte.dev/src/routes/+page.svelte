@@ -12,8 +12,8 @@
 <svelte:head>
 	<title>Svelte • Web development for the rest of us</title>
 
-	<meta name="twitter:title" content="Svelte" />
-	<meta name="twitter:description" content="Web development for the rest of us" />
+	<meta property="og:title" content="Svelte" />
+	<meta property="og:description" content="Web development for the rest of us" />
 	<meta name="description" content="Web development for the rest of us" />
 </svelte:head>
 

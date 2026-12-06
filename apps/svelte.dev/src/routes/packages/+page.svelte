@@ -8,8 +8,8 @@
 <svelte:head>
 	<title>Packages • Svelte</title>
 
-	<meta name="twitter:title" content="Packages • Svelte" />
-	<meta name="twitter:description" content="Packages for your Svelte and SvelteKit apps" />
+	<meta property="og:title" content="Packages • Svelte" />
+	<meta property="og:description" content="Packages for your Svelte and SvelteKit apps" />
 	<meta name="Description" content="Packages for your Svelte and SvelteKit apps" />
 </svelte:head>
 

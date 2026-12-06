@@ -19,8 +19,8 @@
 		href="https://svelte.dev/blog/rss.xml"
 	/>
 
-	<meta name="twitter:title" content="Svelte blog" />
-	<meta name="twitter:description" content="Articles about Svelte and UI development" />
+	<meta property="og:title" content="Svelte blog" />
+	<meta property="og:description" content="Articles about Svelte and UI development" />
 	<meta name="description" content="Articles about Svelte and UI development" />
 </svelte:head>
 

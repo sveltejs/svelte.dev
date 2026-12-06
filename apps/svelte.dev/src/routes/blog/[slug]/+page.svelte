@@ -13,12 +13,11 @@
 	<title>{data.metadata.title}</title>
 
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={data.metadata.title} />
-	<meta name="twitter:description" content={data.metadata.description} />
+	<meta property="og:title" content={data.metadata.title} />
+	<meta property="og:description" content={data.metadata.description} />
 	<meta name="description" content={data.metadata.description} />
 
-	<meta name="twitter:image" content="https://svelte.dev/blog/{page.params.slug}/card.png" />
-	<meta name="og:image" content="https://svelte.dev/blog/{page.params.slug}/card.png" />
+	<meta property="og:image" content="https://svelte.dev/blog/{page.params.slug}/card.png" />
 </svelte:head>
 
 <article>
