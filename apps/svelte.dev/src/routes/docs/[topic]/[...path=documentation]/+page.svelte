@@ -76,7 +76,7 @@
 		content="https://svelte.dev/docs/{page.params.topic}/{page.params.path}/card.png"
 	/>
 	<meta
-		name="og:image"
+		property="og:image"
 		content="https://svelte.dev/docs/{page.params.topic}/{page.params.path}/card.png"
 	/>
 </svelte:head>
