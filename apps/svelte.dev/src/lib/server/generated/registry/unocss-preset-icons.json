@@ -8,10 +8,10 @@
     "zyyv"
   ],
   "homepage": "https://unocss.dev",
-  "version": "66.13.0",
-  "downloads": 810818,
+  "version": "66.13.1",
+  "downloads": 868470,
   "github_stars": 18587,
-  "updated": "2026-11-13T08:57:33.380Z",
+  "updated": "2026-12-04T09:30:44.537Z",
   "typescript": true,
   "runes": false,
   "last_rune_check_version": "66.1.0-beta.11"

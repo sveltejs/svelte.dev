@@ -16,10 +16,10 @@
     "prettier-bot"
   ],
   "homepage": "https://prettier.io",
-  "version": "3.10.1",
-  "downloads": 180130185,
+  "version": "3.10.2",
+  "downloads": 201263272,
   "github_stars": 52314,
-  "updated": "2026-11-12T07:06:22.298Z",
+  "updated": "2026-12-03T08:35:33.572Z",
   "typescript": true,
   "runes": false,
   "last_rune_check_version": "3.5.3"

@@ -6,10 +6,10 @@
     "michael"
   ],
   "homepage": "https://svedit.dev",
-  "version": "0.15.2",
-  "downloads": 335,
+  "version": "0.15.6",
+  "downloads": 1092,
   "github_stars": 684,
-  "updated": "2026-10-30T16:14:29.480Z",
+  "updated": "2026-12-04T15:45:17.601Z",
   "svelte_range": "^5.0.0",
-  "kit_range": "^3.1.0"
+  "kit_range": "^3.4.1"
 }
