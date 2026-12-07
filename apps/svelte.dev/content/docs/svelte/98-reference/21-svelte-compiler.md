@@ -341,10 +341,7 @@ namespace AST {
 		declaration: VariableDeclaration;
 	}
 
-	/**
-	 * A `{@debug ...}` tag
-	 * @deprecated Use `$inspect(...)` instead.
-	 */
+	/** A `{@debug ...}` tag */
 	export interface DebugTag extends BaseNode {
 		type: 'DebugTag';
 		identifiers: Identifier[];
