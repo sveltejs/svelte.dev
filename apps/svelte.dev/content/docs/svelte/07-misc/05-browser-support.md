@@ -36,3 +36,9 @@ A few Svelte features require a higher minimum browser version. You'll only need
 | [`bind:devicePixelContentBoxSize`](/docs/svelte/bind#Dimensions) | <span style="color: var(--sk-fg-4)">—</span> | <span style="color: var(--sk-fg-4)">—</span> | not supported |
 | [`flip` from `svelte/animate`](/docs/svelte/svelte-animate#flip) | <span style="color: var(--sk-fg-4)">—</span> | 126 | <span style="color: var(--sk-fg-4)">—</span> |
 
+
+## Supporting older browsers
+
+While older browsers (such as those in smart TVs) are not officially supported, you can generally get things working with polyfills and elbow grease.
+
+Try adding [`@vitejs/plugin-legacy`](https://npmx.dev/package/@vitejs/plugin-legacy) to your Vite config, polyfilling newer DOM APIs ([`after`](https://developer.mozilla.org/en-US/docs/Web/API/Element/after), [`append`](https://developer.mozilla.org/en-US/docs/Web/API/Element/append), [`before`](https://developer.mozilla.org/en-US/docs/Web/API/Element/before), [`prepend`](https://developer.mozilla.org/en-US/docs/Web/API/Element/prepend), [`remove`](https://developer.mozilla.org/en-US/docs/Web/API/Element/remove), [`replaceWith`](https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceWith)), and adding `globalThis.customElements ??= undefined` before importing your Svelte components.
