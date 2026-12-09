@@ -170,20 +170,26 @@ instead. only where the browser can tie an animation to scrolling
 		will-change: transform;
 	}
 
-	/* where motion is paused nothing flies: each stands where the one in front does, as it does,
-	   and they give way to one another as the page scrolls, the one going fading out as the
-	   next fades in. by a set time rather than by how far the page has scrolled, so the page
-	   never comes to rest on two at once, and so none of it moves with the page */
+	/* where motion is paused nothing flies: each stands in the one place, square on and as large
+	   as the room the tail would take lets it be, and they give way to one another as the page
+	   scrolls, the one going fading out as the next fades in. by a set time rather than by how
+	   far the page has scrolled, so the page never comes to rest on two at once, and so none of
+	   it moves with the page. the last stays, and goes up with the hero as the page scrolls on */
 	:global(html.showcase-paused) .window {
+		width: min(var(--card) * 1.28, 100% - 2 * var(--sk-page-padding-side));
 		margin-top: 2.4rem;
 		animation: none;
+	}
+
+	:global(html.showcase-paused) .sheet {
+		--age: calc(var(--flown) - var(--i));
 	}
 
 	:global(html.showcase-paused) .leaf {
 		/* the one whose turn it is, and no other */
 		opacity: calc(clamp(0, (var(--age) + 0.5) * 1000, 1) * clamp(0, (0.5 - var(--age)) * 1000, 1));
 		translate: calc(clamp(0, (-0.5 - var(--age)) * 1000, 1) * 300vw);
-		transform: perspective(90rem) rotate(4deg) rotateY(-16deg) rotateX(8deg);
+		transform: none;
 		transition: opacity 0.4s ease;
 		will-change: opacity;
 	}
