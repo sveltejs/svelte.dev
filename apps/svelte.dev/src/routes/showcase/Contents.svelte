@@ -1,9 +1,8 @@
 <!--@component
 the categories like the contents of a magazine, each a card with the screenshot of its first site
 over its name, which moves to it in the list as you jump there. where the page's scrolling can
-move them they come in on the gust the hero's sites go off on: one after another, swirling down
-from where those went, small and on their sides, to land in their places as the hero goes up out
-of the window. all in css, and laid out in their places wherever that cannot be done
+move them they come up as the hero's sites go off: one after another, from under the window,
+lying back, to stand in their places as the hero goes up out of it. all in css, and laid out in their places wherever that cannot be done
 -->
 <script lang="ts">
 	import { placeholders } from './media.ts';
@@ -143,7 +142,7 @@ of the window. all in css, and laid out in their places wherever that cannot be 
 		text-wrap: balance;
 	}
 
-	/* how far the landing has got: none as the last of the hero's sites has had its turn, which
+	/* how far they have come up: none as the last of the hero's sites has had its turn, which
 	   is where the hero lets go and its sites start to fly off, and all of it most of a window's
 	   scrolling later. by how far the page has scrolled, so they go back up as the page does */
 	@property --landing {
@@ -167,7 +166,7 @@ of the window. all in css, and laid out in their places wherever that cannot be 
 			/* up into the room the hero's sites leave as they go, so the one lot lands where the
 			   other took off */
 			:global(html:not(.showcase-paused)) .categories {
-				margin-top: -24vh;
+				margin-top: -38vh;
 			}
 
 			:global(html:not(.showcase-paused)) li {
@@ -179,22 +178,18 @@ of the window. all in css, and laid out in their places wherever that cannot be 
 				   it has come, and how far it has still to go */
 				--t: clamp(0, var(--landing) * 1.6 - var(--i) * 0.085, 1);
 				--to-go: pow(1 - var(--t), 3);
-				/* round a curl as it comes, from over where it lands to up and to the right of it */
-				--from: calc(40deg + 60deg * var(--to-go));
 			}
 
-			/* down from where the hero's sites went, small, on its side and turned over to the
-			   right as they were, righting itself as it comes. not there to be seen or clicked
-			   until it has set off */
+			/* up from under the window, the way the page is going, lying back and tipped a little
+			   to the right as the hero's sites were, and standing up as it comes. not there to be
+			   seen or clicked until it has set off */
 			:global(html:not(.showcase-paused)) li a {
-				opacity: clamp(0, (1 - var(--to-go)) * 5, 1);
+				opacity: clamp(0, (1 - var(--to-go)) * 4, 1);
 				translate: calc(clamp(0, (0.001 - var(--t)) * 100000, 1) * 300vw);
-				transform: translate(
-						calc(var(--to-go) * cos(var(--from)) * 48vw),
-						calc(var(--to-go) * sin(var(--from)) * -80vh)
-					)
-					perspective(90rem) rotate(calc(var(--to-go) * 75deg)) rotateY(calc(var(--to-go) * -60deg))
-					rotateX(calc(var(--to-go) * 30deg)) scale(calc(1 - 0.65 * var(--to-go)));
+				transform: translate(calc(var(--to-go) * 6vw), calc(var(--to-go) * 45vh)) perspective(90rem)
+					rotate(calc(var(--to-go) * 10deg)) rotateX(calc(var(--to-go) * 60deg))
+					rotateY(calc(var(--to-go) * -20deg)) scale(calc(1 - 0.25 * var(--to-go)));
+				transform-origin: center bottom;
 				will-change: transform;
 			}
 		}
