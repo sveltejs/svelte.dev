@@ -191,6 +191,13 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 		initial-value: 1;
 	}
 
+	@keyframes parked {
+		from,
+		to {
+			visibility: hidden;
+		}
+	}
+
 	@keyframes landing {
 		from {
 			--landing: 0;
@@ -224,7 +231,9 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 			   are there by the time the page reaches them, and do not move. the line moves as
 			   one, its rule with it */
 			:global(html:not(.showcase-paused)) li {
-				animation: landing linear both;
+				/* only from when the hero lets go: before that it does nothing to them, so they
+				   cost nothing while the hero's sites fly */
+				animation: landing linear forwards;
 				animation-timeline: scroll(root block);
 				animation-range: var(--hero-flown) calc(var(--hero-flown) + 46vh);
 				/* each a little after the one before, as far as fit in a window, and every one of
@@ -234,8 +243,13 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 				--to-land: pow(1 - var(--landed), 2);
 				transform: translateY(calc(var(--to-land) * 50vh));
 				opacity: clamp(0, var(--landed) * 2.5, 1);
-				/* and out of the way while the hero's sites still have the window */
-				translate: calc(clamp(0, (0.001 - var(--landing)) * 100000, 1) * 300vw);
+			}
+
+			/* and not there at all while the hero's sites still have the window */
+			:global(html:not(.showcase-paused)) ul {
+				animation: parked linear;
+				animation-timeline: scroll(root block);
+				animation-range: 0px var(--hero-flown);
 			}
 
 			/* the one in front lies back as its line comes up, and stands up as it lands. only
