@@ -36,38 +36,37 @@ export function place(o: number) {
 
 /**
  * where a card flies, given how far it is from the front, in cards, to come if more than 0 and
- * gone by if less. they go one after another along the one curl, like leaves on a gust: in from
- * the right, close and large, to the front, and on up and round over it in a wide tail that
- * winds in on itself, each smaller, further over on its side and more rolled the further along.
- * x and y in percent of a card's own width and height from the middle, the turns in degrees, and
- * how much of it shows, from 0 to 1
+ * gone by if less, the same way as in the flight the page's scrolling moves, which this stands
+ * in for: in from the right, close and large, to the front, and on up and round over it in a
+ * tail that winds in on itself, each smaller, further over on its side and tipped further to the
+ * right the further along, all of it in the room over the one in front. x and y in percent of a
+ * card's own width and height from the middle, the turns in degrees, and how much of it shows,
+ * from 0 to 1
  */
 export function fly(o: number, count: number) {
 	const age = -o;
 	// no further along either way than is ever seen, so none is ever many times its size
 	const along = Math.min(Math.max(age, -1.2), 6);
-	// a spiral about a point well over the one in front: a step along it is a good sixth of a
-	// turn, nearer in by a fifth, and more than twice as wide as it is tall, so the tail goes
-	// out round the side of the heading rather than up behind the middle of it
-	const reach = 60 * 0.74 ** along;
-	const turn = ((100 + 64 * along) * Math.PI) / 180;
+	// a spiral about a point up and to the right of the one in front: a step along it is a sixth
+	// of a turn nearer in by a third, and well under half as tall as it is wide
+	const reach = 70.6 * 0.68 ** along;
+	const turn = ((118 + 62 * along) * Math.PI) / 180;
 	// those furthest gone by are next to come round again, so they are gone before then
 	const last = Math.min(count / 2 - 0.2, 4.4);
 
 	return {
-		x: 17.7 + Math.cos(turn) * reach * 1.7,
-		y: (-59.1 + Math.sin(turn) * reach) / 0.625,
-		// never square on, the one in front least
+		x: 49.7 + Math.cos(turn) * reach * 1.5,
+		y: (-24.9 + 0.4 * Math.sin(turn) * reach) / 0.625,
 		// tipping over to the right as it goes, with the turn of the spiral
-		roll: 4 + 26 * along,
+		roll: 4 + 20 * along,
 		yaw: Math.max(-16 - 19 * along, -66),
 		pitch: 8 + 9 * along,
-		scale: 0.66 ** along,
-		// fainter the further gone by, so the heading reads over those that pass behind it
+		scale: 0.62 ** along,
+		// a little fainter the further gone by
 		shows:
 			Math.min(Math.max((age + 1) * 2.5, 0), 1) *
 			Math.min(Math.max(last - age, 0), 1) *
-			(1 - 0.24 * Math.min(Math.max(age, 0), 3)),
+			(1 - 0.12 * Math.min(Math.max(age, 0), 3)),
 		// one to come over the one in front, which is over those gone by
 		over: 100 - Math.round(age * 10)
 	};
