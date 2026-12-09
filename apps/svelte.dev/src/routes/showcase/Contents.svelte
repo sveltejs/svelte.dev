@@ -151,7 +151,7 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 	/* lifted a little towards the pointer, and pressed in as it is clicked */
 	@media (hover: hover) and (pointer: fine) {
 		a:hover .lying {
-			scale: 1.05;
+			scale: 1.02;
 		}
 	}
 
@@ -203,42 +203,34 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 				pointer-events: auto;
 			}
 
-			/* by how far into the window the line is, so it goes back down as the page does, and
-			   for the first few, which are in the window from the start, by how far the page has
-			   scrolled since the hero let go, one after another */
+			/* the first few, which are in the window as the hero lets go, come up from the bottom
+			   of it one after another by how far the page has scrolled since, under the hero's
+			   sites as they go off over the top, so the two are never in the same place. the rest
+			   only fade in and rise a little as they come into the window. the line moves as one,
+			   its rule with it */
 			:global(html:not(.showcase-paused)) li {
 				animation:
 					landing linear both,
 					risen linear both;
 				animation-timeline: scroll(root block), view();
 				animation-range:
-					var(--hero-flown) calc(var(--hero-flown) + 40vh),
-					entry 0% cover 32%;
-				/* the first few a little after one another, and every one of them all the way once
-				   the page has scrolled that far */
-				--landed: clamp(0, var(--landing) * 2.2 - min(var(--i), 3) * 0.3, 1);
-				--up: min(var(--landed), var(--risen));
-				/* from the bottom of the window, under the hero's sites as they go off over the top
-				   of it, so the two are never in the same place */
-				transform: translateY(calc(pow(1 - var(--landed), 2) * 50vh));
+					var(--hero-flown) calc(var(--hero-flown) + 46vh),
+					entry 0% cover 24%;
+				/* each a little after the one before, as far as fit in a window, and every one of
+				   them all the way once the page has scrolled that far */
+				--landed: clamp(0, var(--landing) * 2.2 - min(var(--i) * 0.2, 1.2), 1);
 				/* slowing as it gets there: how far it has still to go */
-				--to-go: pow(1 - var(--up), 2);
-				/* and out of the way, rule and all, while the hero's sites still have the window */
+				--to-land: pow(1 - var(--landed), 2);
+				transform: translateY(calc(var(--to-land) * 50vh + pow(1 - var(--risen), 2) * 2.4rem));
+				opacity: clamp(0, min(var(--landed), var(--risen)) * 2.5, 1);
+				/* and out of the way while the hero's sites still have the window */
 				translate: calc(clamp(0, (0.001 - var(--landing)) * 100000, 1) * 300vw);
-				/* its rule with it */
-				opacity: clamp(0, var(--up) * 2.5, 1);
 			}
 
-			:global(html:not(.showcase-paused)) .title {
-				display: block;
-				transform: translateY(calc(var(--to-go) * 0.35em));
-			}
-
-			/* lying back, and standing up as it comes */
+			/* those that come up from the bottom lie back as they do, and stand up as they land */
 			:global(html:not(.showcase-paused)) .lying {
-				transform: translateY(calc(var(--to-go) * 40%)) perspective(90rem) rotate(4deg)
-					rotateY(-16deg) rotateX(calc(8deg + var(--to-go) * 50deg))
-					scale(calc(1 - 0.2 * var(--to-go)));
+				transform: perspective(90rem) rotate(4deg) rotateY(-16deg)
+					rotateX(calc(8deg + var(--to-land) * 50deg)) scale(calc(1 - 0.2 * var(--to-land)));
 			}
 		}
 	}

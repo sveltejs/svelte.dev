@@ -84,8 +84,9 @@ instead. only where the browser can tie an animation to scrolling
 	   before it, less than none for one yet to come. worked out here, where the page's scrolling
 	   moves it along, and handed down to what it holds as the sum it comes to */
 	/* and how far on they have all gone after the last has had its turn in front, which takes
-	   them all on up the tail and away, the last with them, so nothing is left standing. far quicker than
-	   they came, over a third of a step of scrolling, so they are out of the way of what comes up next, which is as the hero lets go and goes up
+	   them all on up the tail and away, the last with them, so nothing is left standing. quicker than they
+	   came, though not so quick as to be gone at a touch of the wheel, over most of a step of
+	   scrolling, which is as the hero lets go and goes up
 	   out of the window, so the page is on its way to what is next while they go */
 	@property --gone {
 		syntax: '<number>';
@@ -98,6 +99,9 @@ instead. only where the browser can tie an animation to scrolling
 		/* and how far the page is from having started on them: all the way at the top of it, and
 		   not at all once the second is in front */
 		--opening: clamp(0, 1 - var(--flown), 1);
+		/* and how much of it is left to see as they all go off: they fade as they fly, so they
+		   are out of the way of what comes up under them before they have gone far */
+		--leaving: clamp(0, 1 - var(--gone) / 2.2, 1);
 		position: absolute;
 		inset: 0;
 		display: block;
@@ -111,7 +115,7 @@ instead. only where the browser can tie an animation to scrolling
 		animation-timeline: scroll(root block), scroll(root block);
 		animation-range:
 			0px calc((var(--n) - 1) * var(--step)),
-			calc((var(--n) - 1) * var(--step)) calc((var(--n) - 0.65) * var(--step));
+			calc((var(--n) - 1) * var(--step)) calc((var(--n) - 0.2) * var(--step));
 	}
 
 	@keyframes flown {
@@ -155,7 +159,7 @@ instead. only where the browser can tie an animation to scrolling
 		   and gone a few past the one in front */
 		opacity: calc(
 			clamp(0, (var(--age) + 1) * 2.5 + var(--held), 1) * clamp(0, 4.4 - var(--age), 1) *
-				(1 - 0.12 * clamp(0, var(--age), 3))
+				(1 - 0.12 * clamp(0, var(--age), 3)) * var(--leaving)
 		);
 		/* out of the way until then, so a click lands on what shows and not on one yet to come,
 		   which is over it and only not seen */
@@ -190,7 +194,7 @@ instead. only where the browser can tie an animation to scrolling
 		opacity: calc(clamp(0, (var(--age) + 0.5) * 1000, 1) * clamp(0, (0.5 - var(--age)) * 1000, 1));
 		translate: calc(clamp(0, (-0.5 - var(--age)) * 1000, 1) * 300vw);
 		transform: none;
-		transition: opacity 0.4s ease;
+		transition: opacity 0.25s cubic-bezier(0.23, 1, 0.32, 1);
 		will-change: opacity;
 	}
 

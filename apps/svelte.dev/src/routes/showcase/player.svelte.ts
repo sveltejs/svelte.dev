@@ -39,7 +39,12 @@ export class Player {
 
 	toggle() {
 		this.autoplay = !this.autoplay;
-		document.documentElement.classList.toggle(paused_class, !this.autoplay);
+
+		// what stands still is laid out differently from what moves, so the one fades into the
+		// other where the browser can do that, rather than jump
+		const swap = () => document.documentElement.classList.toggle(paused_class, !this.autoplay);
+		if (document.startViewTransition && may_move()) document.startViewTransition(swap);
+		else swap();
 
 		// remembered, so it stays paused on the next visit
 		try {
