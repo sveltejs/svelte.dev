@@ -60,6 +60,15 @@ instead. only where the browser can tie an animation to scrolling
 		   the name of the one in front */
 		margin: calc(var(--card) * 0.28) auto 6.4rem;
 		container-type: inline-size;
+		/* in as the page opens, once, up a little way out of nothing */
+		animation: arrive 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+	}
+
+	@keyframes arrive {
+		from {
+			opacity: 0;
+			transform: translateY(2.4rem) scale(0.97);
+		}
 	}
 
 	/* how far through the flight the page is, in sites: none at the top of the page and one more
@@ -86,6 +95,9 @@ instead. only where the browser can tie an animation to scrolling
 
 	.sheet {
 		--age: calc(var(--flown) + var(--gone) - var(--i));
+		/* and how far the page is from having started on them: all the way at the top of it, and
+		   not at all once the second is in front */
+		--opening: clamp(0, 1 - var(--flown), 1);
 		position: absolute;
 		inset: 0;
 		display: block;
@@ -126,6 +138,15 @@ instead. only where the browser can tie an animation to scrolling
 		--along: clamp(-1.2, var(--age), 6);
 		--reach: calc(70.6cqw * pow(0.68, var(--along)));
 		--turn: calc(118deg + 62deg * var(--along));
+		/* as the page opens the one in front is alone and larger, up into the room the tail will
+		   take, and comes down to its size as the page starts to scroll and it goes on up the
+		   tail */
+		--large: calc(var(--opening) * clamp(0, 1 + var(--age), 1));
+		/* and the next is held at the right of the window, only its edge in it, to show there
+		   are more to come. that one only, and none after it */
+		--held: calc(
+			var(--opening) * clamp(0, -1 * var(--age), 1) * clamp(0, (var(--age) + 1.5) * 1000, 1)
+		);
 
 		position: absolute;
 		inset: 0;
@@ -133,19 +154,19 @@ instead. only where the browser can tie an animation to scrolling
 		/* there by the time it is well into the window, a little fainter the further gone by,
 		   and gone a few past the one in front */
 		opacity: calc(
-			clamp(0, (var(--age) + 1) * 2.5, 1) * clamp(0, 4.4 - var(--age), 1) *
+			clamp(0, (var(--age) + 1) * 2.5 + var(--held), 1) * clamp(0, 4.4 - var(--age), 1) *
 				(1 - 0.12 * clamp(0, var(--age), 3))
 		);
 		/* out of the way until then, so a click lands on what shows and not on one yet to come,
 		   which is over it and only not seen */
-		translate: calc(clamp(0, (-1 - var(--age)) * 1000, 1) * 300vw);
+		translate: calc(clamp(0, (-1.05 - var(--age)) * 1000, 1) * 300vw);
 		transform: translate(
-				calc(49.7cqw + cos(var(--turn)) * var(--reach) * 1.5),
-				calc(-24.9cqw + 0.4 * sin(var(--turn)) * var(--reach))
+				calc(49.7cqw + cos(var(--turn)) * var(--reach) * 1.5 + var(--held) * (46vw - 56.3cqw)),
+				calc(-24.9cqw + 0.4 * sin(var(--turn)) * var(--reach) - var(--large) * 14cqw)
 			)
 			perspective(90rem) rotate(calc(4deg + 20deg * var(--along)))
 			rotateY(max(-66deg, -16deg - 19deg * var(--along))) rotateX(calc(8deg + 9deg * var(--along)))
-			scale(pow(0.62, var(--along)));
+			scale(calc(pow(0.62, var(--along)) * (1 + 0.24 * var(--large))));
 		will-change: transform;
 	}
 
@@ -155,6 +176,7 @@ instead. only where the browser can tie an animation to scrolling
 	   never comes to rest on two at once, and so none of it moves with the page */
 	:global(html.showcase-paused) .window {
 		margin-top: 2.4rem;
+		animation: none;
 	}
 
 	:global(html.showcase-paused) .leaf {
