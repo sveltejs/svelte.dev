@@ -124,6 +124,8 @@ there as they were. all in css, so there is nothing to wait for
 				margin: 0 auto;
 				padding: 0 var(--sk-page-padding-side);
 				view-timeline: --story block;
+				/* what comes in from over the pile is never wider than the page */
+				overflow-x: clip;
 			}
 
 			/* held in the window from when the top of the story reaches the top of it until the end
@@ -185,15 +187,6 @@ there as they were. all in css, so there is nothing to wait for
 		initial-value: 0;
 	}
 
-	/* how long a screenshot waits before leaving the window: none as it comes, and as long as it
-	   takes to fade as it goes. a time of its own for what it holds to take up, which chrome
-	   does not fade at all with the sum written into the transition itself */
-	@property --hold {
-		syntax: '<time>';
-		inherits: true;
-		initial-value: 0s;
-	}
-
 	li a,
 	.sheet {
 		animation: part linear both;
@@ -250,46 +243,57 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
+	/* a table the screenshots are laid on, seen from above and to one side, with no vanishing
+	   point, as a drawing of a building is. nothing here cuts them off, since they come in from
+	   over it */
 	.window {
 		position: relative;
 		aspect-ratio: 16 / 10;
-		overflow: hidden;
-		border: 1px solid var(--sk-border);
-		border-radius: var(--sk-border-radius);
 	}
 
-	/* one over the other, each fading in over the one before as its part starts. all at once as
-	   the page gets there and over a moment of its own, not by how far the page has scrolled,
-	   which would leave the two showing through each other wherever the page came to rest */
+	/* each has how far in it has come, from none as its part starts to all the way a little over
+	   half way through it, slowing as it lands, and how many have landed on it since, which
+	   goes on rising as the page scrolls. worked out here, where the page's scrolling moves the
+	   part along, and handed down to what it holds as the sums they come to */
 	.sheet {
-		--on: clamp(0, (var(--part) - var(--i)) * 1000, 1);
-		--hold: calc((1 - var(--on)) * 0.25s);
+		--t: clamp(0, (var(--part) - var(--i)) / 0.6, 1);
+		--land: calc(1 - pow(1 - var(--t), 3));
+		--under: max(0, var(--part) - var(--i) - 0.6);
 		position: absolute;
 		inset: 0;
 		display: block;
-		/* a click is for what it holds, which is only there to click while it shows */
+		/* a click is for what it holds, which is only there to click once it shows */
 		pointer-events: none;
 	}
 
-	/* the fade is on what the link holds and not on the link, since nothing fades over a time of
-	   its own on the element that the page's scrolling is itself moving along */
+	/* laid flat and turned, one on another in a pile. each comes down onto it from over it and
+	   a little to one side, by how far the page has scrolled, so it goes back up as the page
+	   does, and sinks by the thickness of a sheet for each that lands on it after, fading out
+	   a few down. the pile is a little smaller than the table, turned as it is, to fit on it */
 	.frame {
 		position: absolute;
 		inset: 0;
+		overflow: hidden;
+		border: 1px solid var(--sk-border);
+		border-radius: var(--sk-border-radius);
+		box-shadow: -0.8rem 1.2rem 2.4rem rgb(0 0 0 / 0.12);
 		pointer-events: auto;
-		opacity: var(--on);
-		/* out of the window until its part comes, so a click lands on the one that shows and not
-		   on one yet to, which is over it and only not seen. at once as it comes, and only after
-		   it has faded away as it goes */
-		translate: calc((1 - var(--on)) * 200%);
-		transition:
-			opacity 0.25s ease,
-			translate 0s var(--hold);
+		opacity: calc(clamp(0, var(--t) * 5, 1) * clamp(0, 3.6 - var(--under), 1));
+		/* out of the way until its part comes, so a click lands on the one that shows and not on
+		   one yet to, which is over it and only not seen */
+		translate: calc((1 - clamp(0, var(--t) * 1000, 1)) * 300vw);
+		transform: scale(0.84) rotateX(56deg) rotateZ(-38deg)
+			translate3d(
+				calc((1 - var(--land)) * 30%),
+				calc((1 - var(--land)) * -10%),
+				calc((1 - var(--land)) * 22rem - var(--under) * 1.4rem)
+			);
+		will-change: transform;
 	}
 
+	/* the first is on the table before the story starts */
 	.sheet:first-child {
-		--on: 1;
-		animation: none;
+		--t: 1;
 	}
 
 	/* only the screenshot picked leaves the window as it travels to where its site is, and not
