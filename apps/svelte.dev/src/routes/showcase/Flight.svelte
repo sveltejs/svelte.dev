@@ -1,0 +1,151 @@
+<!--@component
+the sites of the hero flying through one after another as the page scrolls, like leaves on a
+gust: each in from the right, close and large, to the front, and on up and round behind the
+heading in a tail that winds in on itself. all in css, by how far the page has scrolled, so it
+blows back as the page does. only where the browser can tie an animation to scrolling
+-->
+<script lang="ts">
+	import { placeholders } from './media.ts';
+	import { morph, prime } from './morph.ts';
+	import Screenshot from './Screenshot.svelte';
+	import type { Site } from './sites.ts';
+
+	interface Props {
+		sites: Site[];
+		sizes: string;
+	}
+
+	let { sites, sizes }: Props = $props();
+</script>
+
+<!-- for the eye and the pointer only, since each is in the list below under its own name -->
+<div class="flight" aria-hidden="true">
+	<div class="window">
+		{#each sites as site, i (site.id)}
+			<a
+				class="sheet"
+				href="#{site.id}"
+				tabindex="-1"
+				draggable="false"
+				style:--i={i}
+				onclick={(event) => morph(event, site.id)}
+				onpointerenter={() => prime(site.id)}
+			>
+				<!-- the screenshot and the name of its site under it, which go together -->
+				<span class="leaf">
+					<span
+						class="frame"
+						style:--position={site.screenshot?.position}
+						style:--placeholder={placeholders[site.id]}
+					>
+						<Screenshot id={site.id} {sizes} loading={i < 2 ? 'eager' : 'lazy'} />
+					</span>
+					<span class="name">{site.name}</span>
+				</span>
+			</a>
+		{/each}
+	</div>
+</div>
+
+<style>
+	/* the place of the one in front, with room under it for its name. nothing here cuts the rest
+	   off, since they come in from outside it and go off over the top of it. what is in it is
+	   placed by its width, so the whole flight is the same shape in a window of any size */
+	.window {
+		position: relative;
+		width: var(--card);
+		aspect-ratio: 16 / 10;
+		margin: 0 auto 6.4rem;
+		container-type: inline-size;
+	}
+
+	/* how far through the flight the page is, in sites: none at the top of the page and one more
+	   for each step scrolled, as far as the last. on each of them and not handed down from above,
+	   which would have everything in it worked out again as the page scrolls */
+	@property --flown {
+		syntax: '<number>';
+		inherits: false;
+		initial-value: 0;
+	}
+
+	/* each has how far past its turn it is, in sites: none for the one in front, one for the one
+	   before it, less than none for one yet to come. worked out here, where the page's scrolling
+	   moves it along, and handed down to what it holds as the sum it comes to */
+	.sheet {
+		--age: calc(var(--flown) - var(--i));
+		position: absolute;
+		inset: 0;
+		display: block;
+		color: inherit;
+		text-decoration: none;
+		/* a click is for what it holds, which is only there to click once it shows */
+		pointer-events: none;
+		animation: flown linear both;
+		animation-timeline: scroll(root block);
+		animation-range: 0px calc((var(--n) - 1) * var(--step));
+	}
+
+	@keyframes flown {
+		to {
+			--flown: calc(var(--n) - 1);
+		}
+	}
+
+	/* the curl is a spiral about a point well over the one in front: a step along it is a good
+	   sixth of a turn, nearer in by a fifth, and more than twice as wide as it is tall, so the
+	   tail goes out round the side of the heading rather than up behind the middle of it. each
+	   smaller, further over on its side and more rolled the further along, and never square on,
+	   the one in front least */
+	.leaf {
+		/* no further along either way than is ever seen, so none is ever many times its size */
+		--along: clamp(-1.2, var(--age), 6);
+		--reach: calc(60cqw * pow(0.8, var(--along)));
+		--turn: calc(100deg + 55deg * var(--along));
+
+		position: absolute;
+		inset: 0;
+		pointer-events: auto;
+		/* there by the time it is well into the window, fainter the further gone by, so the
+		   heading reads over those that pass behind it, and gone a few past the one in front */
+		opacity: calc(
+			clamp(0, (var(--age) + 1) * 2.5, 1) * clamp(0, 4.4 - var(--age), 1) *
+				(1 - 0.24 * clamp(0, var(--age), 3))
+		);
+		/* out of the way until then, so a click lands on what shows and not on one yet to come,
+		   which is over it and only not seen */
+		translate: calc(clamp(0, (-1 - var(--age)) * 1000, 1) * 300vw);
+		transform: translate(
+				calc(22.9cqw + cos(var(--turn)) * var(--reach) * 2.2),
+				calc(-59.1cqw + sin(var(--turn)) * var(--reach))
+			)
+			perspective(90rem) rotate(calc(-4deg - 13deg * var(--along)))
+			rotateY(max(-66deg, -16deg - 19deg * var(--along))) rotateX(calc(8deg + 9deg * var(--along)))
+			scale(pow(0.66, var(--along)));
+		will-change: transform;
+	}
+
+	.frame {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border-radius: var(--sk-border-radius);
+		box-shadow: 0.2rem 0.6rem 2.4rem rgb(0 0 0 / 0.22);
+	}
+
+	/* the name of its site goes with it, under it, in and away along the tail */
+	.name {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		margin-top: 1.6rem;
+		text-align: center;
+		font: 400 clamp(2rem, 1.6rem + 0.8vw, 2.8rem) / 1.2 var(--sk-font-family-heading);
+		color: var(--sk-fg-1);
+		white-space: nowrap;
+	}
+
+	.sheet:hover .name {
+		text-decoration: underline;
+	}
+</style>

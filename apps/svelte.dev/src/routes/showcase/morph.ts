@@ -158,6 +158,25 @@ async function jump(source: HTMLElement, destination: HTMLElement, change: () =>
 	// own animation of it happens to be leaves it starting at the end when that is not yet running
 	const from = source.getBoundingClientRect();
 
+	// and how it is turned there, if it is, as one laid flat is: it sets off as it lies and comes
+	// upright as it goes, rather than from the box it lies in. turned about its middle, which is
+	// the middle of that box, and its own size, which is not the size of the box
+	const own = new DOMMatrix(
+		getComputedStyle(source.closest<HTMLElement>('.leaf') ?? source).transform
+	);
+	own.m41 = own.m42 = own.m43 = 0;
+	const lying = own.isIdentity
+		? undefined
+		: { width: source.offsetWidth, height: source.offsetHeight, turn: own.toString() };
+	const start = lying
+		? {
+				left: from.left + (from.width - lying.width) / 2,
+				top: from.top + (from.height - lying.height) / 2,
+				width: lying.width,
+				height: lying.height
+			}
+		: from;
+
 	source.style.viewTransitionName = 'picked';
 	root.classList.add('picking');
 
@@ -204,11 +223,11 @@ async function jump(source: HTMLElement, destination: HTMLElement, change: () =>
 	root.animate(
 		{
 			transform: [
-				`translate(${from.left}px, ${from.top}px)`,
-				`translate(${to.left}px, ${to.top}px)`
+				`translate(${start.left}px, ${start.top}px) ${lying?.turn ?? ''}`,
+				`translate(${to.left}px, ${to.top}px) ${lying ? new DOMMatrix() : ''}`
 			],
-			width: [`${from.width}px`, `${to.width}px`],
-			height: [`${from.height}px`, `${to.height}px`]
+			width: [`${start.width}px`, `${to.width}px`],
+			height: [`${start.height}px`, `${to.height}px`]
 		},
 		{
 			duration,

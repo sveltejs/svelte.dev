@@ -1,8 +1,11 @@
 <!--@component
-the heading of the page and the carousel of sites under it. sets `seen` while it is on screen
+the heading of the page and its sites under it, which fly through one after another as the page
+scrolls where the browser can do that, and stand in a carousel where it cannot. sets `seen` while
+it is on screen
 -->
 <script lang="ts">
 	import Carousel from './Carousel.svelte';
+	import Flight from './Flight.svelte';
 	import { morph, morph_history, prime } from './morph.ts';
 	import { on_screen } from './on-screen.ts';
 	import PauseButton from './PauseButton.svelte';
@@ -23,38 +26,57 @@ the heading of the page and the carousel of sites under it. sets `seen` while it
 
 <div
 	class="hero"
+	style:--n={sites.length}
 	{@attach on_screen((entry) => (seen = entry.isIntersecting))}
 	{@attach morph_history}
 >
-	<div class="intro">
-		<h1>Built with <span>Svelte</span></h1>
-		<p>From newsrooms to public services, popular brands and leading industries</p>
-	</div>
+	<!-- held in the window while the sites fly through, where they do -->
+	<div class="pin">
+		<div class="intro">
+			<h1>Built with <span>Svelte</span></h1>
+			<p>From newsrooms to public services, popular brands and leading industries</p>
+		</div>
 
-	<Carousel
-		{sites}
-		autoplay={player.autoplay}
-		sizes="(min-width: 48.75em) 560px, 72vw"
-		onpick={morph}
-		onprime={prime}
-	>
-		{#snippet controls()}
-			<PauseButton where="inline" />
-		{/snippet}
-	</Carousel>
+		<!-- the one or the other, the flight where the page's scrolling can move it -->
+		<div class="flown">
+			<Flight {sites} sizes="(min-width: 48.75em) 560px, 72vw" />
+
+			<div class="pause"><PauseButton where="inline" /></div>
+		</div>
+
+		<div class="turned">
+			<Carousel
+				{sites}
+				autoplay={player.autoplay}
+				sizes="(min-width: 48.75em) 560px, 72vw"
+				onpick={morph}
+				onprime={prime}
+			>
+				{#snippet controls()}
+					<PauseButton where="inline" />
+				{/snippet}
+			</Carousel>
+		</div>
+	</div>
 </div>
 
 <style>
 	.hero {
+		/* how wide a site is in the flight, and how far the page scrolls to bring on the next */
+		--card: clamp(22rem, 72vw, 56rem);
+		--step: 28vh;
+
 		position: relative;
 		/* a stacking context of its own, or safari drops frames as the ring turns */
 		isolation: isolate;
 		overflow: clip;
+	}
 
-		/* as tall as the window under the nav, with the heading and the carousel in the middle of
-		   it, so a tall window does not leave them at the top with nothing under them. the room
-		   over and under them is shared out evenly, but never less over them than the page
-		   leaves at the top of any other, which is all there is in a window too short to share */
+	/* as tall as the window under the nav, with the heading and the sites in the middle of
+	   it, so a tall window does not leave them at the top with nothing under them. the room
+	   over and under them is shared out evenly, but never less over them than the page
+	   leaves at the top of any other, which is all there is in a window too short to share */
+	.pin {
 		display: flex;
 		flex-direction: column;
 		min-height: calc(100svh - var(--sk-nav-height) - var(--sk-banner-height));
@@ -68,6 +90,51 @@ the heading of the page and the carousel of sites under it. sets `seen` while it
 		&::before {
 			min-height: var(--sk-page-padding-top);
 		}
+	}
+
+	.flown {
+		display: none;
+	}
+
+	/* the flight in place of the carousel wherever it can be told, which is where the story
+	   further down is too: the hero is a step taller for each site after the first, and what is
+	   in it is held in the window while the page scrolls through them */
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) and (min-height: 36em) {
+			.hero {
+				height: calc(
+					100svh - var(--sk-nav-height) - var(--sk-banner-height) + (var(--n) - 1) * var(--step)
+				);
+			}
+
+			.pin {
+				position: sticky;
+				/* under the banner, and under the nav where that is at the top */
+				top: var(--sk-banner-height);
+				height: calc(100svh - var(--sk-nav-height) - var(--sk-banner-height));
+				min-height: 0;
+
+				@media (min-width: 52em) {
+					top: var(--sk-nav-height);
+				}
+			}
+
+			.flown {
+				display: block;
+				margin-top: 2.4rem;
+			}
+
+			.turned {
+				display: none;
+			}
+		}
+	}
+
+	/* the button that stops what moves on its own further down, under the flight on phones,
+	   where the one that floats would be over it */
+	.pause {
+		display: flex;
+		justify-content: center;
 	}
 
 	.intro {
