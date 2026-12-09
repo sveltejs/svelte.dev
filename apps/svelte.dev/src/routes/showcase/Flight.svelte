@@ -8,6 +8,7 @@ instead. only where the browser can tie an animation to scrolling
 <script lang="ts">
 	import { placeholders } from './media.ts';
 	import { morph, prime } from './morph.ts';
+	import { get_player } from './player.svelte.ts';
 	import Screenshot from './Screenshot.svelte';
 	import type { Site } from './sites.ts';
 
@@ -17,10 +18,61 @@ instead. only where the browser can tie an animation to scrolling
 	}
 
 	let { sites, sizes }: Props = $props();
+
+	const player = get_player();
+
+	/**
+	 * plays the clip of the site in front once the page has come to rest on it, and stops the
+	 * one before. the flight itself is all css, so which is in front is worked out here from how
+	 * far the page has scrolled, the same way: a site for each step. only once the page stops, so
+	 * nothing is loaded or worked out while it scrolls
+	 */
+	function clips_in_front(flight: HTMLElement) {
+		const frames = [...flight.querySelectorAll<HTMLElement>('.frame')];
+		let waiting: ReturnType<typeof setTimeout>;
+		let front = -1;
+
+		function settle() {
+			// not shown where the carousel stands in for it
+			const shown = flight.getClientRects().length > 0;
+			const step = parseFloat(getComputedStyle(flight).getPropertyValue('--step')) / 100;
+			const at = scrollY / (step * innerHeight);
+			// none once they have all flown off, or while one is only part of the way to the front
+			const next =
+				shown && player.autoplay && at < sites.length - 0.7 && Math.abs(at - Math.round(at)) < 0.3
+					? Math.round(at)
+					: -1;
+
+			if (next === front) return;
+			if (front !== -1) player.stop(frames[front]);
+			front = next;
+			if (front !== -1) player.play(frames[front], sites[front].id);
+		}
+
+		function moved() {
+			clearTimeout(waiting);
+			waiting = setTimeout(settle, 250);
+		}
+
+		// again as motion is paused or played
+		$effect(() => {
+			player.autoplay;
+			moved();
+		});
+
+		addEventListener('scroll', moved, { passive: true });
+		addEventListener('resize', moved, { passive: true });
+
+		return () => {
+			clearTimeout(waiting);
+			removeEventListener('scroll', moved);
+			removeEventListener('resize', moved);
+		};
+	}
 </script>
 
 <!-- for the eye and the pointer only, since each is in the list below under its own name -->
-<div class="flight" aria-hidden="true">
+<div class="flight" aria-hidden="true" {@attach clips_in_front}>
 	<div class="window">
 		{#each sites as site, i (site.id)}
 			<a
@@ -39,7 +91,7 @@ instead. only where the browser can tie an animation to scrolling
 						style:--position={site.screenshot?.position}
 						style:--placeholder={placeholders[site.id]}
 					>
-						<Screenshot id={site.id} {sizes} loading={i < 2 ? 'eager' : 'lazy'} />
+						<Screenshot id={site.id} {sizes} loading={i < 2 ? 'eager' : 'lazy'} clip />
 					</span>
 					<span class="name">{site.name}</span>
 				</span>
@@ -204,6 +256,13 @@ instead. only where the browser can tie an animation to scrolling
 		overflow: hidden;
 		border-radius: var(--sk-border-radius);
 		box-shadow: 0.2rem 0.6rem 2.4rem rgb(0 0 0 / 0.22);
+
+		/* its clip over the screenshot once it moves, which it starts on, so the two meet without
+		   a jump */
+		&:global([data-playing]) {
+			--clip-opacity: 1;
+			--clip-fade: 0.2s;
+		}
 	}
 
 	/* the name of its site goes with it, under it, in and away along the tail */
