@@ -84,8 +84,8 @@ instead. only where the browser can tie an animation to scrolling
 	   before it, less than none for one yet to come. worked out here, where the page's scrolling
 	   moves it along, and handed down to what it holds as the sum it comes to */
 	/* and how far on they have all gone after the last has had its turn in front, which takes
-	   them all on up the tail and away, the last with them, so nothing is left standing. quicker than
-	   they came, over a step and a half of scrolling, which is as the hero lets go and goes up
+	   them all on up the tail and away, the last with them, so nothing is left standing. far quicker than
+	   they came, over half a step of scrolling, so they are out of the way of what comes up next, which is as the hero lets go and goes up
 	   out of the window, so the page is on its way to what is next while they go */
 	@property --gone {
 		syntax: '<number>';
@@ -111,7 +111,7 @@ instead. only where the browser can tie an animation to scrolling
 		animation-timeline: scroll(root block), scroll(root block);
 		animation-range:
 			0px calc((var(--n) - 1) * var(--step)),
-			calc((var(--n) - 1) * var(--step)) calc((var(--n) + 0.5) * var(--step));
+			calc((var(--n) - 1) * var(--step)) calc((var(--n) - 0.5) * var(--step));
 	}
 
 	@keyframes flown {
