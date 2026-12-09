@@ -84,20 +84,24 @@ there as they were. all in css, so there is nothing to wait for
 						onclick={(event) => morph(event, section.lead.id)}
 						onpointerenter={() => prime(section.lead.id)}
 					>
-						<!-- the screenshot and the name of its site under it, which go together -->
-						<span class="leaf">
-							<span
-								class="frame"
-								style:--position={section.lead.screenshot?.position}
-								style:--placeholder={placeholders[section.lead.id]}
-							>
-								<Screenshot id={section.lead.id} sizes="(min-width: 64em) 55vw, 100vw" />
-							</span>
-							<span class="name">{section.lead.name}</span>
+						<span
+							class="frame"
+							style:--position={section.lead.screenshot?.position}
+							style:--placeholder={placeholders[section.lead.id]}
+						>
+							<Screenshot id={section.lead.id} sizes="(min-width: 64em) 55vw, 100vw" />
 						</span>
 					</a>
 				{/each}
 			</div>
+
+			<p class="names">
+				<span class="reel">
+					{#each sections as section (section.id)}
+						<span>{section.lead.name}</span>
+					{/each}
+				</span>
+			</p>
 		</div>
 	</div>
 </nav>
@@ -120,8 +124,6 @@ there as they were. all in css, so there is nothing to wait for
 				margin: 0 auto;
 				padding: 0 var(--sk-page-padding-side);
 				view-timeline: --story block;
-				/* what comes in from over the pile is never wider than the page */
-				overflow-x: clip;
 			}
 
 			/* held in the window from when the top of the story reaches the top of it until the end
@@ -183,6 +185,15 @@ there as they were. all in css, so there is nothing to wait for
 		initial-value: 0;
 	}
 
+	/* how long a screenshot waits before leaving the window: none as it comes, and as long as it
+	   takes to fade as it goes. a time of its own for what it holds to take up, which chrome
+	   does not fade at all with the sum written into the transition itself */
+	@property --hold {
+		syntax: '<time>';
+		inherits: true;
+		initial-value: 0s;
+	}
+
 	li a,
 	.sheet {
 		animation: part linear both;
@@ -239,86 +250,46 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
-	/* the place of the one shown, which the rest fly past. nothing here cuts them off, since
-	   they come in from outside it and go off over the top of it. what is in it is placed by
-	   its width, so the whole flight is the same shape in a window of any size */
 	.window {
 		position: relative;
 		aspect-ratio: 16 / 10;
-		container-type: inline-size;
-		/* room under it for the name of the one shown, which hangs below its place */
-		margin-bottom: 4.8rem;
-	}
-
-	/* each has how far past its turn it is, in screenshots: none for the one shown, one for the
-	   one before it, less than none for one yet to come. still for the first half of the first
-	   part and the last half of the last, and between them going up by one for each part, by
-	   how far the page has scrolled, so each is the one shown half way through its own part.
-	   worked out here, where the page's scrolling moves the part along, and handed down to what
-	   it holds as the sum it comes to */
-	.sheet {
-		--age: calc(clamp(0, var(--part) - 0.5, var(--n) - 1) - var(--i));
-		position: absolute;
-		inset: 0;
-		display: block;
-		/* a click is for what it holds, which is only there to click once it shows */
-		pointer-events: none;
-	}
-
-	/* they fly through like leaves on a gust, one after another along the one curl: in from the
-	   right, large, round to the place of the one shown, and on up and over it in a tail that
-	   winds in on itself, each smaller and more turned the further along, as far as a few past
-	   the one shown, where they fade out. where each is on it goes by how far the page has
-	   scrolled, so the whole tail blows back as the page does.
-
-	   the curl is a spiral about a point up and to the right of the one shown: a step along it
-	   is a sixth of a turn nearer in by a third, and smaller by rather more, flattened to half
-	   its height so it lies over the one shown rather than towering over it */
-	.leaf {
-		/* no further along either way than is ever seen, so none is ever many times its size */
-		--along: clamp(-1.2, var(--age), 6);
-		--reach: calc(70.6cqw * pow(0.68, var(--along)));
-		--turn: calc(118deg + 62deg * var(--along));
-
-		position: absolute;
-		inset: 0;
-		pointer-events: auto;
-		/* there by the time it is well into the window, and gone a few past the one shown */
-		opacity: calc(clamp(0, (var(--age) + 1) * 2.5, 1) * clamp(0, 5.2 - var(--age), 1));
-		/* out of the way until then, so a click lands on what shows and not on one yet to come,
-		   which is over it and only not seen */
-		translate: calc(clamp(0, (-1 - var(--age)) * 1000, 1) * 300vw);
-		transform: translate(
-				calc(33cqw + cos(var(--turn)) * var(--reach)),
-				calc(-25cqw + 0.5 * sin(var(--turn)) * var(--reach))
-			)
-			perspective(120rem) rotate(calc(var(--along) * -12deg)) rotateY(calc(var(--along) * 15deg))
-			rotateX(calc(var(--along) * -9deg)) scale(calc(0.82 * pow(0.62, var(--along))));
-		will-change: transform;
-	}
-
-	.frame {
-		position: absolute;
-		inset: 0;
 		overflow: hidden;
 		border: 1px solid var(--sk-border);
 		border-radius: var(--sk-border-radius);
-		box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.1);
 	}
 
-	/* the name of its site goes with it, under its corner, in and away along the tail, so nothing
-	   to do with the one shown stays behind as it goes. as large for the one shown as the words
-	   on the rest of the page, for all that the one shown is smaller than its place */
-	.name {
+	/* one over the other, each fading in over the one before as its part starts. all at once as
+	   the page gets there and over a moment of its own, not by how far the page has scrolled,
+	   which would leave the two showing through each other wherever the page came to rest */
+	.sheet {
+		--on: clamp(0, (var(--part) - var(--i)) * 1000, 1);
+		--hold: calc((1 - var(--on)) * 0.25s);
 		position: absolute;
-		top: 100%;
-		left: 0;
-		margin-top: 1.6rem;
-		font: var(--sk-font-ui-medium);
-		scale: calc(1 / 0.82);
-		transform-origin: left top;
-		color: var(--sk-fg-3);
-		white-space: nowrap;
+		inset: 0;
+		display: block;
+		/* a click is for what it holds, which is only there to click while it shows */
+		pointer-events: none;
+	}
+
+	/* the fade is on what the link holds and not on the link, since nothing fades over a time of
+	   its own on the element that the page's scrolling is itself moving along */
+	.frame {
+		position: absolute;
+		inset: 0;
+		pointer-events: auto;
+		opacity: var(--on);
+		/* out of the window until its part comes, so a click lands on the one that shows and not
+		   on one yet to, which is over it and only not seen. at once as it comes, and only after
+		   it has faded away as it goes */
+		translate: calc((1 - var(--on)) * 200%);
+		transition:
+			opacity 0.25s ease,
+			translate 0s var(--hold);
+	}
+
+	.sheet:first-child {
+		--on: 1;
+		animation: none;
 	}
 
 	/* only the screenshot picked leaves the window as it travels to where its site is, and not
@@ -328,6 +299,35 @@ there as they were. all in css, so there is nothing to wait for
 
 		.frame[style*='view-transition-name'] {
 			visibility: visible;
+		}
+	}
+
+	/* the name of the site shown: all of them one under the other, in a slot one line tall, moved
+	   up a line as each part of the story starts. one thing moving rather than each name fading
+	   in its turn, so there is never more than the one to be seen */
+	.names {
+		--line: 1.5em;
+
+		height: var(--line);
+		margin: 1.6rem 0 0;
+		overflow: clip;
+		font: var(--sk-font-ui-medium);
+		line-height: var(--line);
+		color: var(--sk-fg-3);
+	}
+
+	.reel {
+		display: block;
+		animation: reel steps(var(--n), jump-none) both;
+		animation-timeline: --story;
+		animation-range: contain 0% contain 100%;
+
+		span {
+			display: block;
+			height: var(--line);
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
 		}
 	}
 
@@ -388,6 +388,10 @@ there as they were. all in css, so there is nothing to wait for
 		:is(li a, .sheet) {
 			--part: calc(var(--at) + 0.5) !important;
 		}
+
+		.reel {
+			translate: 0 calc(var(--at) * -1 * var(--line)) !important;
+		}
 	}
 
 	/* and not once the page has scrolled under a pointer at rest, until it moves again.
@@ -447,6 +451,16 @@ there as they were. all in css, so there is nothing to wait for
 			:is(li a, .sheet) {
 				--part: calc(var(--at) + 0.5) !important;
 			}
+
+			.reel {
+				translate: 0 calc(var(--at) * -1 * var(--line)) !important;
+			}
+		}
+	}
+
+	@keyframes reel {
+		to {
+			translate: 0 calc((var(--n) - 1) * -1 * var(--line));
 		}
 	}
 </style>
