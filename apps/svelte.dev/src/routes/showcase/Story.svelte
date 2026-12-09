@@ -243,21 +243,23 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
-	/* where the screenshots land, one on another. nothing here cuts them off, since each comes
-	   in from larger than its place */
+	/* the place of the one shown, which the rest fly past. nothing here cuts them off, since
+	   they come in from outside it and go off over the top of it. what is in it is placed by
+	   its width, so the whole flight is the same shape in a window of any size */
 	.window {
 		position: relative;
 		aspect-ratio: 16 / 10;
+		container-type: inline-size;
 	}
 
-	/* each has how far in it has come, from none as its part starts to all the way a little over
-	   half way through it, slowing as it lands, and how many have landed on it since, which
-	   goes on rising as the page scrolls. worked out here, where the page's scrolling moves the
-	   part along, and handed down to what it holds as the sums they come to */
+	/* each has how far past its turn it is, in screenshots: none for the one shown, one for the
+	   one before it, less than none for one yet to come. still for the first half of the first
+	   part and the last half of the last, and between them going up by one for each part, by
+	   how far the page has scrolled, so each is the one shown half way through its own part.
+	   worked out here, where the page's scrolling moves the part along, and handed down to what
+	   it holds as the sum it comes to */
 	.sheet {
-		--t: clamp(0, (var(--part) - var(--i)) / 0.6, 1);
-		--land: calc(1 - (1 - var(--t)) * (1 - var(--t)));
-		--under: max(0, var(--part) - var(--i) - 0.6);
+		--age: calc(clamp(0, var(--part) - 0.5, var(--n) - 1) - var(--i));
 		position: absolute;
 		inset: 0;
 		display: block;
@@ -265,12 +267,21 @@ there as they were. all in css, so there is nothing to wait for
 		pointer-events: none;
 	}
 
-	/* each swirls in: from large and turned well round, growing smaller and straighter as it
-	   comes, by how far the page has scrolled, so it goes back out as the page does. once it
-	   has landed it goes on turning a little and shrinking for each that lands on it after, so
-	   those under the one shown fan out from it in a spiral, smaller the further down, and fade
-	   out a few down. the one shown is a little smaller than its place, to leave them room */
+	/* they fly through like leaves on a gust, one after another along the one curl: in from the
+	   right, large, round to the place of the one shown, and on up and over it in a tail that
+	   winds in on itself, each smaller and more turned the further along, as far as a few past
+	   the one shown, where they fade out. where each is on it goes by how far the page has
+	   scrolled, so the whole tail blows back as the page does.
+
+	   the curl is a spiral about a point up and to the right of the one shown: a step along it
+	   is a sixth of a turn nearer in by a third, and smaller by rather more, flattened to half
+	   its height so it lies over the one shown rather than towering over it */
 	.frame {
+		/* no further along either way than is ever seen, so none is ever many times its size */
+		--along: clamp(-1.2, var(--age), 6);
+		--reach: calc(70.6cqw * pow(0.68, var(--along)));
+		--turn: calc(118deg + 62deg * var(--along));
+
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
@@ -278,18 +289,18 @@ there as they were. all in css, so there is nothing to wait for
 		border-radius: var(--sk-border-radius);
 		box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.1);
 		pointer-events: auto;
-		opacity: calc(clamp(0, var(--t) / 0.6, 1) * clamp(0, 4.5 - var(--under), 1));
-		/* out of the way until its part comes, so a click lands on the one that shows and not on
-		   one yet to, which is over it and only not seen */
-		translate: calc((1 - clamp(0, var(--t) * 1000, 1)) * 300vw);
-		transform: rotate(calc((1 - var(--land)) * -110deg + var(--under) * 7deg))
-			scale(calc(0.9 * (1 + (1 - var(--land)) * 0.9) * pow(0.93, var(--under))));
+		/* there by the time it is well into the window, and gone a few past the one shown */
+		opacity: calc(clamp(0, (var(--age) + 1) * 2.5, 1) * clamp(0, 5.2 - var(--age), 1));
+		/* out of the way until then, so a click lands on what shows and not on one yet to come,
+		   which is over it and only not seen */
+		translate: calc(clamp(0, (-1 - var(--age)) * 1000, 1) * 300vw);
+		transform: translate(
+				calc(33cqw + cos(var(--turn)) * var(--reach)),
+				calc(-25cqw + 0.5 * sin(var(--turn)) * var(--reach))
+			)
+			perspective(120rem) rotate(calc(var(--along) * -12deg)) rotateY(calc(var(--along) * 15deg))
+			rotateX(calc(var(--along) * -9deg)) scale(calc(0.82 * pow(0.62, var(--along))));
 		will-change: transform;
-	}
-
-	/* the first is there before the story starts */
-	.sheet:first-child {
-		--t: 1;
 	}
 
 	/* only the screenshot picked leaves the window as it travels to where its site is, and not
