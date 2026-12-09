@@ -21,7 +21,10 @@
 		const lead = leads.find((site) => site.category === category.id) ?? tiles[0]?.site;
 
 		// one with nothing in it is left out, which the tests catch first
-		return lead ? [{ ...category, tiles, lead }] : [];
+		// and the next few after it, which stand behind it there
+		const behind = tiles.map((tile) => tile.site).filter((site) => site !== lead);
+
+		return lead ? [{ ...category, tiles, lead, stack: [lead, ...behind].slice(0, 4) }] : [];
 	});
 
 	/** plays the clips in the list, and says whether anything moves on its own */

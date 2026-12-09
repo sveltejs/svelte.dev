@@ -1,7 +1,8 @@
 <!--@component
 the categories like the contents of a magazine: their names large, one to a line, each with
-the screenshot of its first site beside it, lying the way the hero's do, which moves to it in the
-list as you jump there. where the page's scrolling can
+the screenshots of its first few sites beside it, lying the way the hero's do and standing in a
+row one behind the other, the first in front on the left, which moves to it in the list as you
+jump there. where the page's scrolling can
 move them each line comes up as it comes into the window, its screenshot lying back and
 standing up as it comes. all in css, and laid out as they end up wherever that cannot be done
 -->
@@ -12,8 +13,11 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 	import type { Site } from './sites.ts';
 
 	interface Props {
-		/** each with the first site shown in it, whose screenshot is on the link to it */
-		sections: Array<{ id: string; title: string; lead: Site }>;
+		/**
+		 * each with the first site shown in it, which moves to it in the list, and the few whose
+		 * screenshots are on the link to it, that one first
+		 */
+		sections: Array<{ id: string; title: string; lead: Site; stack: Site[] }>;
 	}
 
 	let { sections }: Props = $props();
@@ -31,15 +35,19 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 				>
 					<span class="title">{section.title}</span>
 
-					<!-- a leaf, as the hero's are, so it sets off for the list as it lies -->
-					<span class="lying leaf" aria-hidden="true">
-						<span
-							class="sheet frame"
-							style:--position={section.lead.screenshot?.position}
-							style:--placeholder={placeholders[section.lead.id]}
-						>
-							<Screenshot id={section.lead.id} sizes="(min-width: 64em) 300px, 34vw" />
-						</span>
+					<span class="row" aria-hidden="true" style:--n={section.stack.length}>
+						<!-- each a leaf, as the hero's are, so the first sets off for the list as it lies -->
+						{#each section.stack as site, k (site.id)}
+							<span class="lying leaf" style:--k={k}>
+								<span
+									class="sheet frame"
+									style:--position={site.screenshot?.position}
+									style:--placeholder={placeholders[site.id]}
+								>
+									<Screenshot id={site.id} sizes="(min-width: 64em) 300px, 34vw" />
+								</span>
+							</span>
+						{/each}
 					</span>
 				</a>
 			</li>
@@ -71,15 +79,22 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 	li {
 		/* how wide its screenshot is */
 		--sheet: clamp(10rem, 5rem + 14vw, 25rem);
+		/* how many stand behind it, fewer where there is less room, and how far over each is
+		   from the one in front of it */
+		--behind: 2;
+		--over: 0.3;
+
+		@media (min-width: 48em) {
+			--behind: 3;
+		}
 		border-top: 1px solid var(--sk-border);
 	}
 
 	a {
 		position: relative;
 		display: grid;
-		/* the screenshot has more room than it is wide, and stands to the one side of it in one
-		   line and to the other in the next, so they do not make a column */
-		grid-template-columns: minmax(0, 1fr) calc(var(--sheet) * 1.2);
+		/* the screenshots have a little more room than they are wide */
+		grid-template-columns: minmax(0, 1fr) calc(var(--sheet) * (1.1 + var(--behind) * var(--over)));
 		align-items: center;
 		column-gap: 1.6rem;
 		/* no taller than the name needs, which the screenshot reaches over the top and bottom of */
@@ -89,7 +104,6 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 		text-decoration: none;
 
 		@media (min-width: 64em) {
-			grid-template-columns: minmax(0, 1fr) calc(var(--sheet) * 1.5);
 			padding: 4rem 0;
 		}
 
@@ -122,21 +136,38 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 		initial-value: 1;
 	}
 
-	/* it lies as the hero's site in front does, turned a little to the right, over the
-	   rules above and below its line */
-	.lying {
+	/* a row of them from the left, over the rules above and below the line */
+	.row {
 		position: relative;
 		z-index: 1;
 		justify-self: end;
-		width: var(--sheet);
-		aspect-ratio: 16 / 10;
+		width: calc(var(--sheet) * (1 + var(--behind) * var(--over)));
+		aspect-ratio: calc(16 * (1 + var(--behind) * var(--over))) / 10;
 		margin: calc(var(--sheet) * -0.06) 0;
-		transform: perspective(90rem) rotate(4deg) rotateY(-16deg) rotateX(8deg);
 		transition: scale 0.25s var(--quad-out);
 	}
 
-	li:nth-child(even) .lying {
-		justify-self: start;
+	/* each lies as the hero's site in front does, turned a little to the right, all the one way
+	   so none is fanned out from another. the first in front on the left, and each after it
+	   behind that, further to the right and a little smaller */
+	.lying {
+		position: absolute;
+		top: 0;
+		left: calc(var(--k) * var(--over) * var(--sheet));
+		z-index: calc(9 - var(--k));
+		width: var(--sheet);
+		aspect-ratio: 16 / 10;
+		transform: perspective(90rem) rotate(4deg) rotateY(-16deg) rotateX(8deg)
+			scale(calc(1 - 0.09 * var(--k)));
+
+		/* no more of them than there is room for */
+		&:nth-child(n + 4) {
+			display: none;
+
+			@media (min-width: 48em) {
+				display: block;
+			}
+		}
 	}
 
 	.sheet {
@@ -150,12 +181,12 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 
 	/* lifted a little towards the pointer, and pressed in as it is clicked */
 	@media (hover: hover) and (pointer: fine) {
-		a:hover .lying {
+		a:hover .row {
 			scale: 1.02;
 		}
 	}
 
-	a:active .lying {
+	a:active .row {
 		scale: 0.97;
 	}
 
@@ -230,7 +261,8 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 			/* those that come up from the bottom lie back as they do, and stand up as they land */
 			:global(html:not(.showcase-paused)) .lying {
 				transform: perspective(90rem) rotate(4deg) rotateY(-16deg)
-					rotateX(calc(8deg + var(--to-land) * 50deg)) scale(calc(1 - 0.2 * var(--to-land)));
+					rotateX(calc(8deg + var(--to-land) * 50deg))
+					scale(calc((1 - 0.09 * var(--k)) * (1 - 0.2 * var(--to-land))));
 			}
 		}
 	}
