@@ -204,26 +204,20 @@ instead. only where the browser can tie an animation to scrolling
 			var(--opening) * clamp(0, -1 * var(--age), 1) * clamp(0, (var(--age) + 1.5) * 1000, 1)
 		);
 
-		/* one yet to come is off past the right of the window, and comes in from there whole
-		   rather than fading in over the others. all but the one held at its edge */
-		--away: calc(pow(clamp(0, -1 * var(--age), 1), 2) * clamp(0, var(--i) - 1, 1));
-
 		position: absolute;
 		inset: 0;
 		pointer-events: auto;
 		/* there by the time it is well into the window, and gone a few past the one in front.
 		   never part of the way there in between, or the one behind would show through it */
 		opacity: calc(
-			clamp(0, (var(--age) + 1.05) * 1000, 1) * clamp(0, 4.4 - var(--age), 1) * var(--leaving)
+			clamp(0, (var(--age) + 1) * 2.5 + var(--held), 1) * clamp(0, 4.4 - var(--age), 1) *
+				var(--leaving)
 		);
 		/* out of the way until then, so a click lands on what shows and not on one yet to come,
 		   which is over it and only not seen */
 		translate: calc(clamp(0, (-1.05 - var(--age)) * 1000, 1) * 300vw);
 		transform: translate(
-				calc(
-					49.7cqw + cos(var(--turn)) * var(--reach) * 1.5 + var(--held) * (46vw - 56.3cqw) +
-						var(--away) * 90vw
-				),
+				calc(49.7cqw + cos(var(--turn)) * var(--reach) * 1.5 + var(--held) * (46vw - 56.3cqw)),
 				calc(-24.9cqw + 0.4 * sin(var(--turn)) * var(--reach) - var(--large) * 14cqw)
 			)
 			perspective(90rem) rotate(calc(4deg + 20deg * var(--along)))
