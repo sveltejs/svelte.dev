@@ -207,11 +207,11 @@ instead. only where the browser can tie an animation to scrolling
 		position: absolute;
 		inset: 0;
 		pointer-events: auto;
-		/* there by the time it is well into the window, a little fainter the further gone by,
-		   and gone a few past the one in front */
+		/* there by the time it is well into the window, and gone a few past the one in front.
+		   never part of the way there in between, or the one behind would show through it */
 		opacity: calc(
 			clamp(0, (var(--age) + 1) * 2.5 + var(--held), 1) * clamp(0, 4.4 - var(--age), 1) *
-				(1 - 0.12 * clamp(0, var(--age), 3)) * var(--leaving)
+				var(--leaving)
 		);
 		/* out of the way until then, so a click lands on what shows and not on one yet to come,
 		   which is over it and only not seen */
@@ -241,6 +241,10 @@ instead. only where the browser can tie an animation to scrolling
 		--age: calc(var(--flown) - var(--i));
 	}
 
+	:global(html.showcase-paused) .frame::after {
+		content: none;
+	}
+
 	:global(html.showcase-paused) .leaf {
 		/* the one whose turn it is, and no other */
 		opacity: calc(clamp(0, (var(--age) + 0.5) * 1000, 1) * clamp(0, (0.5 - var(--age)) * 1000, 1));
@@ -256,6 +260,17 @@ instead. only where the browser can tie an animation to scrolling
 		overflow: hidden;
 		border-radius: var(--sk-border-radius);
 		box-shadow: 0.2rem 0.6rem 2.4rem rgb(0 0 0 / 0.22);
+
+		/* a little fainter the further gone by, with the page's colour over it rather than by
+		   letting what is behind it through */
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: var(--sk-bg-1);
+			opacity: calc(0.14 * clamp(0, var(--age), 3));
+			pointer-events: none;
+		}
 
 		/* its clip over the screenshot once it moves, which it starts on, so the two meet without
 		   a jump */
