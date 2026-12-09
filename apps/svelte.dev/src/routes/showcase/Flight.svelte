@@ -75,8 +75,9 @@ instead. only where the browser can tie an animation to scrolling
 	   before it, less than none for one yet to come. worked out here, where the page's scrolling
 	   moves it along, and handed down to what it holds as the sum it comes to */
 	/* and how far on they have all gone after the last has had its turn in front, which takes
-	   them all on up the tail and away, the last with them, so nothing is left standing as the
-	   page moves on. quicker than they came, over a step and a half of scrolling */
+	   them all on up the tail and away, the last with them, so nothing is left standing. quicker than
+	   they came, over a step and a half of scrolling, which is as the hero lets go and goes up
+	   out of the window, so the page is on its way to what is next while they go */
 	@property --gone {
 		syntax: '<number>';
 		inherits: false;

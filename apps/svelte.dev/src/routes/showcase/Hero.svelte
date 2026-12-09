@@ -96,14 +96,14 @@ it is on screen
 	}
 
 	/* the flight in place of the carousel wherever it can be told, which is where the story
-	   further down is too: the hero is a step taller for each site after the first, and a step and
-	   a half more for them all to fly off in, and what is in it is held in the window while
-	   the page scrolls through that */
+	   further down is too: the hero is a step taller for each site after the first, and what is
+	   in it is held in the window while the page scrolls through them. once the last has had its
+	   turn it lets go, and they all fly off as it goes up out of the window with the page */
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) and (min-height: 36em) {
 			.hero {
 				height: calc(
-					100svh - var(--sk-nav-height) - var(--sk-banner-height) + (var(--n) + 0.5) * var(--step)
+					100svh - var(--sk-nav-height) - var(--sk-banner-height) + (var(--n) - 1) * var(--step)
 				);
 			}
 
