@@ -11,7 +11,6 @@
 	import PauseButton from './PauseButton.svelte';
 	import { Player, paused_class, paused_key, set_player } from './player.svelte.ts';
 	import { categories, hero, leads, members, more } from './sites.ts';
-	import Story from './Story.svelte';
 
 	const sections = categories.flatMap((category, n) => {
 		// the large ones go to those that move, on the left in one category and the right in the next
@@ -55,15 +54,13 @@
 	{@html `<script>${mark_paused}<` + `/script>`}
 </svelte:head>
 
-<div class="showcase">
+<div class="showcase" style:--hero-sites={hero.length}>
 	<!-- first, so the keyboard reaches it before anything that moves, and always there, so clips
 	     can be stopped before they start -->
 	<PauseButton where="float" tucked={hero_seen} />
 
 	<Hero sites={hero} bind:seen={hero_seen} />
 
-	<!-- the one or the other, the story where it can be told and the contents where it cannot -->
-	<Story {sections} />
 	<Contents {sections} />
 
 	<div class="index">
@@ -91,6 +88,11 @@
 		--display-font: 400 clamp(5.6rem, 1.6rem + 7.6vw, 13.6rem) / 0.95 var(--sk-font-family-heading);
 		--lede-font: 400 clamp(2rem, 1.5rem + 0.8vw, 2.8rem) / 1.4 var(--sk-font-family-body);
 
+		/* how far the page scrolls to bring on each of the hero's sites, and how far it has
+		   scrolled once the last has had its turn, which is where the contents start to land */
+		--hero-step: 28vh;
+		--hero-flown: calc((var(--hero-sites) - 1) * var(--hero-step));
+
 		/* for what is pressed in a little as it is clicked */
 		--quad-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
@@ -99,14 +101,8 @@
 		}
 	}
 
-	/* the contents give way to the story wherever the story shows, which Story.svelte decides in
-	   the same words */
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) and (min-height: 36em) {
-			.showcase :global(nav.categories) {
-				display: none;
-			}
-
 			/* and the button that floats stays, on phones too, since the hero then has no buttons
 			   of its own for it to be over, nor one of its own in its place */
 			.showcase :global(.autoplay.float.tucked:not(:focus-within)) {

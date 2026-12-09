@@ -63,7 +63,7 @@ it is on screen
 		/* how wide a site is in the flight, and how far the page scrolls to bring on the next */
 		/* no wider than leaves the heading, the tail and its name room in the window with it */
 		--card: clamp(22rem, min(72vw, 100svh - 38rem), 52rem);
-		--step: 28vh;
+		--step: var(--hero-step);
 
 		position: relative;
 		/* a stacking context of its own, or safari drops frames as the ring turns */
@@ -95,7 +95,7 @@ it is on screen
 		display: none;
 	}
 
-	/* the flight in place of the carousel wherever it can be told, which is where the story
+	/* the flight in place of the carousel wherever it can be told, which is where the contents
 	   further down is too: the hero is a step taller for each site after the first, and what is
 	   in it is held in the window while the page scrolls through them. once the last has had its
 	   turn it lets go, and they all fly off as it goes up out of the window with the page */
