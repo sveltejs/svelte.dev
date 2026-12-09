@@ -243,61 +243,53 @@ there as they were. all in css, so there is nothing to wait for
 		}
 	}
 
-	/* a table the screenshots are laid on, seen from above and to one side, with no vanishing
-	   point, as a drawing of a building is. they lie on it one after the other in a row down it, a little apart, which
-	   fades out towards the top and the bottom of the table, so the ones before and after the
-	   one shown are only half there. a little wider than its place on the page, for the corners
-	   that the turn puts out past either side, and nothing outside it is there to be clicked */
+	/* where the screenshots land, one on another. nothing here cuts them off, since each comes
+	   in from larger than its place */
 	.window {
-		--bleed: var(--sk-page-padding-side);
-		/* the room between one and the next along the strip */
-		--apart: 2.4rem;
-
 		position: relative;
 		aspect-ratio: 16 / 10;
-		box-sizing: content-box;
-		margin-inline: calc(-1 * var(--bleed));
-		padding-inline: var(--bleed);
-		overflow: clip;
-		mask-image: linear-gradient(transparent, black 28%, black 72%, transparent);
-
-		@media (min-width: 64em) {
-			--bleed: 6.4rem;
-		}
 	}
 
-	/* each has how far down the strip it is from the one shown, in screenshots: none for the one
-	   shown, one for the next. the strip is still for the first half of the first part and the
-	   last half of the last, and between them goes up by one for each part, by how far the page
-	   has scrolled, so each is the one shown half way through its own part. worked out here,
-	   where the page's scrolling moves the part along, and handed down to what it holds as the
-	   sum it comes to */
+	/* each has how far in it has come, from none as its part starts to all the way a little over
+	   half way through it, slowing as it lands, and how many have landed on it since, which
+	   goes on rising as the page scrolls. worked out here, where the page's scrolling moves the
+	   part along, and handed down to what it holds as the sums they come to */
 	.sheet {
-		--down: calc(var(--i) - clamp(0, var(--part) - 0.5, var(--n) - 1));
+		--t: clamp(0, (var(--part) - var(--i)) / 0.6, 1);
+		--land: calc(1 - (1 - var(--t)) * (1 - var(--t)));
+		--under: max(0, var(--part) - var(--i) - 0.6);
 		position: absolute;
-		inset: 0 var(--bleed);
+		inset: 0;
 		display: block;
-		/* a click is for what it holds */
+		/* a click is for what it holds, which is only there to click once it shows */
 		pointer-events: none;
 	}
 
-	/* laid flat and turned, each as far down the row as it is from the one shown, so the next
-	   comes up from the foot of the table as the page scrolls and the last goes off the head of
-	   it. turned no further than leaves it easy to read, and a little smaller than its place on
-	   the page, to fit in it turned as it is */
+	/* each swirls in: from large and turned well round, growing smaller and straighter as it
+	   comes, by how far the page has scrolled, so it goes back out as the page does. once it
+	   has landed it goes on turning a little and shrinking for each that lands on it after, so
+	   those under the one shown fan out from it in a spiral, smaller the further down, and fade
+	   out a few down. the one shown is a little smaller than its place, to leave them room */
 	.frame {
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
 		border: 1px solid var(--sk-border);
 		border-radius: var(--sk-border-radius);
+		box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.1);
 		pointer-events: auto;
-		/* off the page altogether once it is more than one from the one shown, where it is out of
-		   sight anyway, so nothing unseen is there to be clicked */
-		translate: calc(clamp(0, (max(var(--down), -1 * var(--down)) - 1.5) * 1000, 1) * 300vw);
-		transform: scale(0.8) rotateX(46deg) rotateZ(-18deg)
-			translateY(calc(var(--down) * (100% + var(--apart))));
+		opacity: calc(clamp(0, var(--t) / 0.6, 1) * clamp(0, 4.5 - var(--under), 1));
+		/* out of the way until its part comes, so a click lands on the one that shows and not on
+		   one yet to, which is over it and only not seen */
+		translate: calc((1 - clamp(0, var(--t) * 1000, 1)) * 300vw);
+		transform: rotate(calc((1 - var(--land)) * -110deg + var(--under) * 7deg))
+			scale(calc(0.9 * (1 + (1 - var(--land)) * 0.9) * pow(0.93, var(--under))));
 		will-change: transform;
+	}
+
+	/* the first is there before the story starts */
+	.sheet:first-child {
+		--t: 1;
 	}
 
 	/* only the screenshot picked leaves the window as it travels to where its site is, and not
