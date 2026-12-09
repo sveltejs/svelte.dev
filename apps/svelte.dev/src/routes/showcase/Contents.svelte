@@ -1,29 +1,22 @@
 <!--@component
-the categories like the contents of a magazine: their names large, one to a line, each with a
-few of its sites in a pile beside it, lying the way the hero's do. the screenshot on top is of
-its first site, and moves to it in the list as you jump there. where the page's scrolling can
-move them each line comes up as it comes into the window, its pile lying back in one and
-fanning out as it stands. all in css, and laid out as they end up wherever that cannot be done
+the categories like the contents of a magazine: their names large, one to a line, each with
+the screenshot of its first site beside it, lying the way the hero's do, which moves to it in the
+list as you jump there. where the page's scrolling can
+move them each line comes up as it comes into the window, its screenshot lying back and
+standing up as it comes. all in css, and laid out as they end up wherever that cannot be done
 -->
 <script lang="ts">
-	import type { Tile } from './arrange.ts';
 	import { placeholders } from './media.ts';
 	import { morph, prime } from './morph.ts';
 	import Screenshot from './Screenshot.svelte';
 	import type { Site } from './sites.ts';
 
 	interface Props {
-		/** each with the first site shown in it, whose screenshot is on top of its pile */
-		sections: Array<{ id: string; title: string; lead: Site; tiles: Tile[] }>;
+		/** each with the first site shown in it, whose screenshot is on the link to it */
+		sections: Array<{ id: string; title: string; lead: Site }>;
 	}
 
 	let { sections }: Props = $props();
-
-	/** the first on top, and the next two shown in the category under it */
-	function pile(section: Props['sections'][number]) {
-		const rest = section.tiles.map((tile) => tile.site).filter((site) => site !== section.lead);
-		return [section.lead, ...rest.slice(0, 2)];
-	}
 </script>
 
 <nav class="categories" aria-label="Categories">
@@ -38,18 +31,15 @@ fanning out as it stands. all in css, and laid out as they end up wherever that 
 				>
 					<span class="title">{section.title}</span>
 
-					<!-- a leaf, as the hero's are, so the one on top sets off for the list as it lies -->
-					<span class="pile leaf" aria-hidden="true">
-						{#each pile(section) as site, n (site.id)}
-							<span
-								class="sheet frame"
-								style:--n={n}
-								style:--position={site.screenshot?.position}
-								style:--placeholder={placeholders[site.id]}
-							>
-								<Screenshot id={site.id} sizes="(min-width: 64em) 300px, 34vw" />
-							</span>
-						{/each}
+					<!-- a leaf, as the hero's are, so it sets off for the list as it lies -->
+					<span class="lying leaf" aria-hidden="true">
+						<span
+							class="sheet frame"
+							style:--position={section.lead.screenshot?.position}
+							style:--placeholder={placeholders[section.lead.id]}
+						>
+							<Screenshot id={section.lead.id} sizes="(min-width: 64em) 300px, 34vw" />
+						</span>
 					</span>
 				</a>
 			</li>
@@ -63,7 +53,7 @@ fanning out as it stands. all in css, and laid out as they end up wherever that 
 		max-width: 140rem;
 		margin: 0 auto;
 		padding: 5.6rem var(--sk-page-padding-side) 0;
-		/* a pile reaches out of its line, and never wider than the page */
+		/* a screenshot reaches out of its line, and never wider than the page */
 		overflow-x: clip;
 
 		@media (min-width: 64em) {
@@ -79,7 +69,7 @@ fanning out as it stands. all in css, and laid out as they end up wherever that 
 	}
 
 	li {
-		/* how wide a screenshot in its pile is */
+		/* how wide its screenshot is */
 		--sheet: clamp(10rem, 5rem + 14vw, 25rem);
 		border-top: 1px solid var(--sk-border);
 	}
@@ -87,12 +77,12 @@ fanning out as it stands. all in css, and laid out as they end up wherever that 
 	a {
 		position: relative;
 		display: grid;
-		/* the pile has half as much room again as it is wide, and stands to the one side of it in
-		   one line and to the other in the next, so one pile is never right over another */
+		/* the screenshot has more room than it is wide, and stands to the one side of it in one
+		   line and to the other in the next, so they do not make a column */
 		grid-template-columns: minmax(0, 1fr) calc(var(--sheet) * 1.2);
 		align-items: center;
 		column-gap: 1.6rem;
-		/* no taller than the name needs, which the pile reaches over the top and bottom of */
+		/* no taller than the name needs, which the screenshot reaches over the top and bottom of */
 		min-height: calc(var(--sheet) * 0.5);
 		padding: 2.4rem 0;
 		color: var(--sk-fg-1);
@@ -132,9 +122,9 @@ fanning out as it stands. all in css, and laid out as they end up wherever that 
 		initial-value: 1;
 	}
 
-	/* the pile lies as the hero's site in front does, turned a little to the right, over the
+	/* it lies as the hero's site in front does, turned a little to the right, over the
 	   rules above and below its line */
-	.pile {
+	.lying {
 		position: relative;
 		z-index: 1;
 		justify-self: end;
@@ -145,51 +135,27 @@ fanning out as it stands. all in css, and laid out as they end up wherever that 
 		transition: scale 0.25s var(--quad-out);
 	}
 
-	li:nth-child(even) .pile {
+	li:nth-child(even) .lying {
 		justify-self: start;
 	}
 
 	.sheet {
-		/* how far out of the pile it is fanned: all the way once the line is up, and further as
-		   the pointer comes over it */
-		--fan: var(--risen);
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
 		border: 1px solid var(--sk-border);
 		border-radius: var(--sk-border-radius);
 		box-shadow: 0.2rem 0.6rem 2rem rgb(0 0 0 / 0.16);
-		transition:
-			translate 0.25s var(--quad-out),
-			rotate 0.25s var(--quad-out);
-		/* the first on top */
-		z-index: calc(3 - var(--n));
 	}
 
-	/* one out to the left and up behind the one on top, and one out to the right and down */
-	.sheet:nth-child(2) {
-		translate: calc(var(--fan) * -30%) calc(var(--fan) * -9%);
-		rotate: calc(var(--fan) * -10deg);
-		scale: 0.9;
-	}
-
-	.sheet:nth-child(3) {
-		translate: calc(var(--fan) * 28%) calc(var(--fan) * 10%);
-		rotate: calc(var(--fan) * 9deg);
-		scale: 0.84;
-	}
-
+	/* lifted a little towards the pointer, and pressed in as it is clicked */
 	@media (hover: hover) and (pointer: fine) {
-		a:hover .sheet {
-			--fan: 1.35;
-		}
-
-		a:hover .pile {
-			scale: 1.04;
+		a:hover .lying {
+			scale: 1.05;
 		}
 	}
 
-	a:active .pile {
+	a:active .lying {
 		scale: 0.97;
 	}
 
@@ -226,8 +192,8 @@ fanning out as it stands. all in css, and laid out as they end up wherever that 
 				transform: translateY(calc(var(--to-go) * 0.5em));
 			}
 
-			/* lying back and all in one, and standing up as it fans out */
-			:global(html:not(.showcase-paused)) .pile {
+			/* lying back, and standing up as it comes */
+			:global(html:not(.showcase-paused)) .lying {
 				opacity: clamp(0, var(--risen) * 3, 1);
 				transform: translateY(calc(var(--to-go) * 40%)) perspective(90rem) rotate(4deg)
 					rotateY(-16deg) rotateX(calc(8deg + var(--to-go) * 50deg))
