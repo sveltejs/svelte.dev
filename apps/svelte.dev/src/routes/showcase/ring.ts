@@ -34,6 +34,37 @@ export function place(o: number) {
 	};
 }
 
+/**
+ * where a card flies, given how far it is from the front, in cards, to come if more than 0 and
+ * gone by if less. they go one after another along the one curl, like leaves on a gust: in from
+ * the right, large, to the front, and on up and round in a tail that winds in on itself, each
+ * smaller and more turned the further along. x and y in percent of a card's own width and height
+ * from the middle, the turns in degrees, and how much of it shows, from 0 to 1
+ */
+export function fly(o: number, count: number) {
+	const age = -o;
+	// no further along either way than is ever seen, so none is ever many times its size
+	const along = Math.min(Math.max(age, -1.2), 6);
+	// a spiral about a point up and to the right of the one in front: a step along it is a sixth
+	// of a turn nearer in by a third, flattened to half its height
+	const reach = 70.6 * 0.68 ** along;
+	const turn = ((118 + 62 * along) * Math.PI) / 180;
+	// those furthest gone by are next to come round again, so they are gone before then
+	const last = Math.min(count / 2 - 0.2, 4.2);
+
+	return {
+		x: 33 + Math.cos(turn) * reach,
+		y: (-31.2 + 0.5 * Math.sin(turn) * reach) / 0.625,
+		spin: along * -12,
+		tilt_y: along * 15,
+		tilt_x: along * -9,
+		scale: 0.62 ** along,
+		shows: Math.min(Math.max((age + 1) * 2.5, 0), 1) * Math.min(Math.max(last - age, 0), 1),
+		// one to come over the one in front, which is over those gone by
+		over: 100 - Math.round(age * 10)
+	};
+}
+
 /** which of `count` cards a turn of the ring is, which can be any whole number */
 export function wrap(i: number, count: number) {
 	return ((i % count) + count) % count;

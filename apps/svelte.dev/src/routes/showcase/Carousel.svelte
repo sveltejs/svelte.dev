@@ -5,7 +5,7 @@
 	import { Tween, prefersReducedMotion } from 'svelte/motion';
 	import { clips, placeholders } from './media.ts';
 	import { on_screen } from './on-screen.ts';
-	import { BY_HAND, DWELL, ON_ITS_OWN, offset, place, wrap } from './ring.ts';
+	import { BY_HAND, DWELL, ON_ITS_OWN, fly, offset, wrap } from './ring.ts';
 	import Screenshot from './Screenshot.svelte';
 	import type { Site } from './sites.ts';
 	import { Swipe } from './swipe.svelte.ts';
@@ -309,7 +309,7 @@
 				{@const o = offset(i, turn.current, count)}
 				{@const d = Math.abs(o)}
 				{@const front = i === current}
-				{@const at = place(o)}
+				{@const at = fly(o, count)}
 				<!-- out of the tab order and hidden from screen readers, since the name below links to the
 				     same place and the buttons turn it. placed and faded by its style, set directly
 				     rather than by properties its contents would inherit and work out again on every
@@ -320,9 +320,11 @@
 					draggable="false"
 					tabindex="-1"
 					aria-hidden="true"
-					style:transform="translate(-50%, -50%) translate3d({at.x - 50}cqw, 0, {at.z}px) rotateY({at.r}deg)"
-					style:opacity={d > 2 ? 1 - Math.min(1, d - 2) : undefined}
-					style:visibility={d >= 3 ? 'hidden' : undefined}
+					style:transform="translate(-50%, -50%) translate({at.x}%, {at.y}%) perspective(120rem)
+					rotate({at.spin}deg) rotateY({at.tilt_y}deg) rotateX({at.tilt_x}deg) scale({at.scale})"
+					style:opacity={at.shows < 1 ? at.shows : undefined}
+					style:visibility={at.shows === 0 ? 'hidden' : undefined}
+					style:z-index={at.over}
 					style:--position={site.screenshot?.position}
 					style:--placeholder={placeholders[site.id]}
 					onclick={(event) => click(event, i)}
@@ -400,11 +402,16 @@
 
 	/* the arc of cards, kept together in wide windows, its sides running off narrow ones */
 	.stage {
+		/* how wide a card is, which the room for them goes by */
+		--card: clamp(20rem, 60vw, 44rem);
+
 		position: relative;
-		height: clamp(18rem, 46vw, 38rem);
+		/* under the heading, whatever order the cards are in among themselves */
+		isolation: isolate;
+		/* as tall as the one in front and the tail that curls up over it */
+		height: calc(var(--card) * 0.885);
 		max-width: 120rem;
 		margin-inline: auto;
-		perspective: 100rem;
 		/* the width the cards are placed across, in cqw */
 		container-type: inline-size;
 		touch-action: pan-y;
@@ -422,7 +429,6 @@
 	.space {
 		position: absolute;
 		inset: 0;
-		transform-style: preserve-3d;
 		pointer-events: none;
 	}
 
@@ -431,9 +437,10 @@
 	.card {
 		position: absolute;
 		left: 50%;
-		top: 50%;
+		/* the one in front at the bottom, under the tail */
+		top: calc(100% - var(--card) * 0.3125);
 		display: block;
-		width: clamp(20rem, 60vw, 44rem);
+		width: var(--card);
 		aspect-ratio: 16 / 10;
 		backface-visibility: hidden;
 		-webkit-backface-visibility: hidden;
@@ -445,7 +452,7 @@
 		transition: filter 0.45s var(--quint-out);
 
 		&.away {
-			filter: saturate(0.1) brightness(0.88);
+			filter: brightness(0.94);
 		}
 
 		.still & {
