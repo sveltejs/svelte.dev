@@ -176,8 +176,8 @@ instead. only where the browser can tie an animation to scrolling
 	   far the page has scrolled, so the page never comes to rest on two at once, and so none of
 	   it moves with the page. the last stays, and goes up with the hero as the page scrolls on */
 	:global(html.showcase-paused) .window {
-		width: min(var(--card) * 1.28, 100% - 2 * var(--sk-page-padding-side));
-		margin-top: 2.4rem;
+		width: min(var(--card) * 1.2, 100% - 2 * var(--sk-page-padding-side));
+		margin-top: clamp(4rem, 6vh, 5.6rem);
 		animation: none;
 	}
 
