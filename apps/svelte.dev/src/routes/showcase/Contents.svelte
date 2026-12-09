@@ -169,8 +169,7 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 		}
 	}
 
-	/* and how far the page has scrolled on from where the hero's sites have flown off, half a step
-	   after it lets go, which is when the first lines come up into the room they leave */
+	/* and how far the page has scrolled on from where the hero lets go and its sites fly off, which is when the first lines come up into the room they leave */
 	@property --landing {
 		syntax: '<number>';
 		inherits: false;
@@ -213,9 +212,13 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 					risen linear both;
 				animation-timeline: scroll(root block), view();
 				animation-range:
-					calc(var(--hero-flown) + 13vh) calc(var(--hero-flown) + 48vh),
+					var(--hero-flown) calc(var(--hero-flown) + 40vh),
 					entry 0% cover 32%;
-				--up: min(clamp(0, var(--landing) * 2.2 - var(--i) * 0.3, 1), var(--risen));
+				--landed: clamp(0, var(--landing) * 2.2 - var(--i) * 0.3, 1);
+				--up: min(var(--landed), var(--risen));
+				/* from the bottom of the window, under the hero's sites as they go off over the top
+				   of it, so the two are never in the same place */
+				transform: translateY(calc(pow(1 - var(--landed), 2) * 50vh));
 				/* slowing as it gets there: how far it has still to go */
 				--to-go: pow(1 - var(--up), 2);
 				/* and out of the way, rule and all, while the hero's sites still have the window */
