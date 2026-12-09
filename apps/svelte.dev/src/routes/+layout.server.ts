@@ -54,12 +54,12 @@ const nav_links: NavigationLink[] = [
 		}))
 	},
 	{
-		title: 'Packages',
-		slug: 'packages'
-	},
-	{
 		title: 'Showcase',
 		slug: 'showcase'
+	},
+	{
+		title: 'Packages',
+		slug: 'packages'
 	},
 	{
 		title: 'Blog',
