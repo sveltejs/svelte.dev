@@ -106,6 +106,14 @@
 			.showcase :global(nav.categories) {
 				display: none;
 			}
+
+			/* and the button that floats stays, on phones too, since the hero then has no buttons
+			   of its own for it to be over, nor one of its own in its place */
+			.showcase :global(.autoplay.float.tucked:not(:focus-within)) {
+				opacity: 1;
+				transform: none;
+				visibility: visible;
+			}
 		}
 	}
 

@@ -40,8 +40,6 @@ it is on screen
 		<!-- the one or the other, the flight where the page's scrolling can move it -->
 		<div class="flown">
 			<Flight {sites} sizes="(min-width: 48.75em) 560px, 72vw" />
-
-			<div class="pause"><PauseButton where="inline" /></div>
 		</div>
 
 		<div class="turned">
@@ -63,7 +61,8 @@ it is on screen
 <style>
 	.hero {
 		/* how wide a site is in the flight, and how far the page scrolls to bring on the next */
-		--card: clamp(22rem, 72vw, 56rem);
+		/* no wider than leaves the heading, the tail and its name room in the window with it */
+		--card: clamp(22rem, min(72vw, 100svh - 38rem), 52rem);
 		--step: 28vh;
 
 		position: relative;
@@ -121,20 +120,12 @@ it is on screen
 
 			.flown {
 				display: block;
-				margin-top: 2.4rem;
 			}
 
 			.turned {
 				display: none;
 			}
 		}
-	}
-
-	/* the button that stops what moves on its own further down, under the flight on phones,
-	   where the one that floats would be over it */
-	.pause {
-		display: flex;
-		justify-content: center;
 	}
 
 	.intro {

@@ -1,7 +1,7 @@
 <!--@component
 the sites of the hero flying through one after another as the page scrolls, like leaves on a
-gust: each in from the right, close and large, to the front, and on up and round behind the
-heading in a tail that winds in on itself. all in css, by how far the page has scrolled, so it
+gust: each in from the right, close and large, to the front, and on up and round over it, under
+the heading, in a tail that winds in on itself. all in css, by how far the page has scrolled, so it
 blows back as the page does. only where the browser can tie an animation to scrolling
 -->
 <script lang="ts">
@@ -55,7 +55,9 @@ blows back as the page does. only where the browser can tie an animation to scro
 		position: relative;
 		width: var(--card);
 		aspect-ratio: 16 / 10;
-		margin: 0 auto 6.4rem;
+		/* with room over it for the tail, which keeps it clear of the heading, and under it for
+		   the name of the one in front */
+		margin: calc(var(--card) * 0.28) auto 6.4rem;
 		container-type: inline-size;
 	}
 
@@ -91,37 +93,38 @@ blows back as the page does. only where the browser can tie an animation to scro
 		}
 	}
 
-	/* the curl is a spiral about a point well over the one in front, which they swirl round the
-	   way a clock's hands go: a step along it is a good sixth of a turn and nearer in by a
-	   quarter, so it winds in on itself, and rather wider than it is tall, so it goes out round
-	   the heading. each tips over to the right as it goes, with the turn of the spiral, the one
-	   in front only a little and one coming in the other way, so they all turn the one way.
-	   smaller and further over on its side the further along, and never square on */
+	/* the curl is a spiral about a point up and to the right of the one in front, which they
+	   swirl round the way a clock's hands go: a step along it is a sixth of a turn and nearer in
+	   by a third, so it winds in on itself, and well under half as tall as it is wide, so the
+	   whole tail lies in the room over the one in front and none of it reaches the heading. each
+	   tips over to the right as it goes, with the turn of the spiral, the one in front only a
+	   little and one coming in the other way, so they all turn the one way. smaller and further
+	   over on its side the further along, and never square on */
 	.leaf {
 		/* no further along either way than is ever seen, so none is ever many times its size */
 		--along: clamp(-1.2, var(--age), 6);
-		--reach: calc(60cqw * pow(0.74, var(--along)));
-		--turn: calc(100deg + 64deg * var(--along));
+		--reach: calc(70.6cqw * pow(0.68, var(--along)));
+		--turn: calc(118deg + 62deg * var(--along));
 
 		position: absolute;
 		inset: 0;
 		pointer-events: auto;
-		/* there by the time it is well into the window, fainter the further gone by, so the
-		   heading reads over those that pass behind it, and gone a few past the one in front */
+		/* there by the time it is well into the window, a little fainter the further gone by,
+		   and gone a few past the one in front */
 		opacity: calc(
 			clamp(0, (var(--age) + 1) * 2.5, 1) * clamp(0, 4.4 - var(--age), 1) *
-				(1 - 0.24 * clamp(0, var(--age), 3))
+				(1 - 0.12 * clamp(0, var(--age), 3))
 		);
 		/* out of the way until then, so a click lands on what shows and not on one yet to come,
 		   which is over it and only not seen */
 		translate: calc(clamp(0, (-1 - var(--age)) * 1000, 1) * 300vw);
 		transform: translate(
-				calc(17.7cqw + cos(var(--turn)) * var(--reach) * 1.7),
-				calc(-59.1cqw + sin(var(--turn)) * var(--reach))
+				calc(49.7cqw + cos(var(--turn)) * var(--reach) * 1.5),
+				calc(-24.9cqw + 0.4 * sin(var(--turn)) * var(--reach))
 			)
-			perspective(90rem) rotate(calc(4deg + 26deg * var(--along)))
+			perspective(90rem) rotate(calc(4deg + 20deg * var(--along)))
 			rotateY(max(-66deg, -16deg - 19deg * var(--along))) rotateX(calc(8deg + 9deg * var(--along)))
-			scale(pow(0.66, var(--along)));
+			scale(pow(0.62, var(--along)));
 		will-change: transform;
 	}
 
