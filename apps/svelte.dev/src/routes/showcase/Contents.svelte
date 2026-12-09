@@ -21,8 +21,8 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 
 <nav class="categories" aria-label="Categories">
 	<ul>
-		{#each sections as section (section.id)}
-			<li>
+		{#each sections as section, i (section.id)}
+			<li style:--i={i}>
 				<a
 					href="#{section.id}"
 					onclick={(event) => morph(event, section.lead.id)}
@@ -169,32 +169,68 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 		}
 	}
 
+	/* and how far the page has scrolled on from just after the hero lets go and its sites start to
+	   fly off, which is when the first lines come up into the room they leave */
+	@property --landing {
+		syntax: '<number>';
+		inherits: false;
+		initial-value: 1;
+	}
+
+	@keyframes landing {
+		from {
+			--landing: 0;
+		}
+
+		to {
+			--landing: 1;
+		}
+	}
+
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) and (min-height: 36em) {
-			/* straight on from the hero, whose sites are on their way off as the first line comes
-			   up into the window */
+			/* up into the hero, under its opening lines, where its sites are until they fly off:
+			   the first lines take their place as they go, so the window is never left empty */
 			:global(html:not(.showcase-paused)) .categories {
+				position: relative;
+				z-index: 1;
+				margin-top: -52vh;
 				padding-top: 0;
+				/* over the hero's sites until they have gone, which a click is still for */
+				pointer-events: none;
 			}
 
-			/* by how far into the window the line is, so it goes back down as the page does */
+			:global(html:not(.showcase-paused)) a {
+				pointer-events: auto;
+			}
+
+			/* by how far into the window the line is, so it goes back down as the page does, and
+			   for the first few, which are in the window from the start, by how far the page has
+			   scrolled since the hero let go, one after another */
 			:global(html:not(.showcase-paused)) li {
-				animation: risen linear both;
-				animation-timeline: view();
-				animation-range: entry 0% cover 32%;
+				animation:
+					landing linear both,
+					risen linear both;
+				animation-timeline: scroll(root block), view();
+				animation-range:
+					calc(var(--hero-flown) + 10vh) calc(var(--hero-flown) + 50vh),
+					entry 0% cover 32%;
+				--up: min(clamp(0, var(--landing) * 2.2 - var(--i) * 0.3, 1), var(--risen));
 				/* slowing as it gets there: how far it has still to go */
-				--to-go: pow(1 - var(--risen), 2);
+				--to-go: pow(1 - var(--up), 2);
+				/* and out of the way, rule and all, while the hero's sites still have the window */
+				translate: calc(clamp(0, (0.001 - var(--landing)) * 100000, 1) * 300vw);
+				/* its rule with it */
+				opacity: clamp(0, var(--up) * 2.5, 1);
 			}
 
 			:global(html:not(.showcase-paused)) .title {
 				display: block;
-				opacity: clamp(0, var(--risen) * 2.5, 1);
-				transform: translateY(calc(var(--to-go) * 0.5em));
+				transform: translateY(calc(var(--to-go) * 0.6em));
 			}
 
 			/* lying back, and standing up as it comes */
 			:global(html:not(.showcase-paused)) .lying {
-				opacity: clamp(0, var(--risen) * 3, 1);
 				transform: translateY(calc(var(--to-go) * 40%)) perspective(90rem) rotate(4deg)
 					rotateY(-16deg) rotateX(calc(8deg + var(--to-go) * 50deg))
 					scale(calc(1 - 0.2 * var(--to-go)));
