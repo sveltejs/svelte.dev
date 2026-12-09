@@ -244,12 +244,14 @@ there as they were. all in css, so there is nothing to wait for
 	}
 
 	/* a table the screenshots are laid on, seen from above and to one side, with no vanishing
-	   point, as a drawing of a building is. they lie on it end to end in one long strip, which
+	   point, as a drawing of a building is. they lie on it one after the other in a row down it, a little apart, which
 	   fades out towards the top and the bottom of the table, so the ones before and after the
 	   one shown are only half there. a little wider than its place on the page, for the corners
 	   that the turn puts out past either side, and nothing outside it is there to be clicked */
 	.window {
 		--bleed: var(--sk-page-padding-side);
+		/* the room between one and the next along the strip */
+		--apart: 2.4rem;
 
 		position: relative;
 		aspect-ratio: 16 / 10;
@@ -279,7 +281,7 @@ there as they were. all in css, so there is nothing to wait for
 		pointer-events: none;
 	}
 
-	/* laid flat and turned, each as far down the strip as it is from the one shown, so the next
+	/* laid flat and turned, each as far down the row as it is from the one shown, so the next
 	   comes up from the foot of the table as the page scrolls and the last goes off the head of
 	   it. turned no further than leaves it easy to read, and a little smaller than its place on
 	   the page, to fit in it turned as it is */
@@ -288,25 +290,14 @@ there as they were. all in css, so there is nothing to wait for
 		inset: 0;
 		overflow: hidden;
 		border: 1px solid var(--sk-border);
+		border-radius: var(--sk-border-radius);
 		pointer-events: auto;
 		/* off the page altogether once it is more than one from the one shown, where it is out of
 		   sight anyway, so nothing unseen is there to be clicked */
 		translate: calc(clamp(0, (max(var(--down), -1 * var(--down)) - 1.5) * 1000, 1) * 300vw);
-		transform: scale(0.8) rotateX(46deg) rotateZ(-18deg) translateY(calc(var(--down) * 100%));
+		transform: scale(0.8) rotateX(46deg) rotateZ(-18deg)
+			translateY(calc(var(--down) * (100% + var(--apart))));
 		will-change: transform;
-	}
-
-	/* joined to the one before, with the one line between them */
-	.sheet + .sheet .frame {
-		border-top: 0;
-	}
-
-	.sheet:first-child .frame {
-		border-radius: var(--sk-border-radius) var(--sk-border-radius) 0 0;
-	}
-
-	.sheet:last-child .frame {
-		border-radius: 0 0 var(--sk-border-radius) var(--sk-border-radius);
 	}
 
 	/* only the screenshot picked leaves the window as it travels to where its site is, and not
