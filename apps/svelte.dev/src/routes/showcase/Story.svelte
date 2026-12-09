@@ -84,24 +84,20 @@ there as they were. all in css, so there is nothing to wait for
 						onclick={(event) => morph(event, section.lead.id)}
 						onpointerenter={() => prime(section.lead.id)}
 					>
-						<span
-							class="frame"
-							style:--position={section.lead.screenshot?.position}
-							style:--placeholder={placeholders[section.lead.id]}
-						>
-							<Screenshot id={section.lead.id} sizes="(min-width: 64em) 55vw, 100vw" />
+						<!-- the screenshot and the name of its site under it, which go together -->
+						<span class="leaf">
+							<span
+								class="frame"
+								style:--position={section.lead.screenshot?.position}
+								style:--placeholder={placeholders[section.lead.id]}
+							>
+								<Screenshot id={section.lead.id} sizes="(min-width: 64em) 55vw, 100vw" />
+							</span>
+							<span class="name">{section.lead.name}</span>
 						</span>
 					</a>
 				{/each}
 			</div>
-
-			<p class="names">
-				<span class="reel">
-					{#each sections as section (section.id)}
-						<span>{section.lead.name}</span>
-					{/each}
-				</span>
-			</p>
 		</div>
 	</div>
 </nav>
@@ -250,6 +246,8 @@ there as they were. all in css, so there is nothing to wait for
 		position: relative;
 		aspect-ratio: 16 / 10;
 		container-type: inline-size;
+		/* room under it for the name of the one shown, which hangs below its place */
+		margin-bottom: 4.8rem;
 	}
 
 	/* each has how far past its turn it is, in screenshots: none for the one shown, one for the
@@ -276,7 +274,7 @@ there as they were. all in css, so there is nothing to wait for
 	   the curl is a spiral about a point up and to the right of the one shown: a step along it
 	   is a sixth of a turn nearer in by a third, and smaller by rather more, flattened to half
 	   its height so it lies over the one shown rather than towering over it */
-	.frame {
+	.leaf {
 		/* no further along either way than is ever seen, so none is ever many times its size */
 		--along: clamp(-1.2, var(--age), 6);
 		--reach: calc(70.6cqw * pow(0.68, var(--along)));
@@ -284,10 +282,6 @@ there as they were. all in css, so there is nothing to wait for
 
 		position: absolute;
 		inset: 0;
-		overflow: hidden;
-		border: 1px solid var(--sk-border);
-		border-radius: var(--sk-border-radius);
-		box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.1);
 		pointer-events: auto;
 		/* there by the time it is well into the window, and gone a few past the one shown */
 		opacity: calc(clamp(0, (var(--age) + 1) * 2.5, 1) * clamp(0, 5.2 - var(--age), 1));
@@ -303,6 +297,30 @@ there as they were. all in css, so there is nothing to wait for
 		will-change: transform;
 	}
 
+	.frame {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border: 1px solid var(--sk-border);
+		border-radius: var(--sk-border-radius);
+		box-shadow: 0 0.4rem 2rem rgb(0 0 0 / 0.1);
+	}
+
+	/* the name of its site goes with it, under its corner, in and away along the tail, so nothing
+	   to do with the one shown stays behind as it goes. as large for the one shown as the words
+	   on the rest of the page, for all that the one shown is smaller than its place */
+	.name {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		margin-top: 1.6rem;
+		font: var(--sk-font-ui-medium);
+		scale: calc(1 / 0.82);
+		transform-origin: left top;
+		color: var(--sk-fg-3);
+		white-space: nowrap;
+	}
+
 	/* only the screenshot picked leaves the window as it travels to where its site is, and not
 	   the ones under it, which would otherwise show in its place as it went */
 	:global(html.picking) .sheet {
@@ -310,35 +328,6 @@ there as they were. all in css, so there is nothing to wait for
 
 		.frame[style*='view-transition-name'] {
 			visibility: visible;
-		}
-	}
-
-	/* the name of the site shown: all of them one under the other, in a slot one line tall, moved
-	   up a line as each part of the story starts. one thing moving rather than each name fading
-	   in its turn, so there is never more than the one to be seen */
-	.names {
-		--line: 1.5em;
-
-		height: var(--line);
-		margin: 1.6rem 0 0;
-		overflow: clip;
-		font: var(--sk-font-ui-medium);
-		line-height: var(--line);
-		color: var(--sk-fg-3);
-	}
-
-	.reel {
-		display: block;
-		animation: reel steps(var(--n), jump-none) both;
-		animation-timeline: --story;
-		animation-range: contain 0% contain 100%;
-
-		span {
-			display: block;
-			height: var(--line);
-			overflow: hidden;
-			white-space: nowrap;
-			text-overflow: ellipsis;
 		}
 	}
 
@@ -399,10 +388,6 @@ there as they were. all in css, so there is nothing to wait for
 		:is(li a, .sheet) {
 			--part: calc(var(--at) + 0.5) !important;
 		}
-
-		.reel {
-			translate: 0 calc(var(--at) * -1 * var(--line)) !important;
-		}
 	}
 
 	/* and not once the page has scrolled under a pointer at rest, until it moves again.
@@ -462,16 +447,6 @@ there as they were. all in css, so there is nothing to wait for
 			:is(li a, .sheet) {
 				--part: calc(var(--at) + 0.5) !important;
 			}
-
-			.reel {
-				translate: 0 calc(var(--at) * -1 * var(--line)) !important;
-			}
-		}
-	}
-
-	@keyframes reel {
-		to {
-			translate: 0 calc((var(--n) - 1) * -1 * var(--line));
 		}
 	}
 </style>
