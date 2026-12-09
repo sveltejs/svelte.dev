@@ -214,7 +214,9 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 				animation-range:
 					var(--hero-flown) calc(var(--hero-flown) + 40vh),
 					entry 0% cover 32%;
-				--landed: clamp(0, var(--landing) * 2.2 - var(--i) * 0.3, 1);
+				/* the first few a little after one another, and every one of them all the way once
+				   the page has scrolled that far */
+				--landed: clamp(0, var(--landing) * 2.2 - min(var(--i), 3) * 0.3, 1);
 				--up: min(var(--landed), var(--risen));
 				/* from the bottom of the window, under the hero's sites as they go off over the top
 				   of it, so the two are never in the same place */
@@ -229,7 +231,7 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 
 			:global(html:not(.showcase-paused)) .title {
 				display: block;
-				transform: translateY(calc(var(--to-go) * 0.6em));
+				transform: translateY(calc(var(--to-go) * 0.35em));
 			}
 
 			/* lying back, and standing up as it comes */
