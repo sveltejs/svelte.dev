@@ -91,16 +91,17 @@ blows back as the page does. only where the browser can tie an animation to scro
 		}
 	}
 
-	/* the curl is a spiral about a point well over the one in front: a step along it is a good
-	   sixth of a turn, nearer in by a fifth, and more than twice as wide as it is tall, so the
-	   tail goes out round the side of the heading rather than up behind the middle of it. each
-	   smaller, further over on its side and more rolled the further along, and never square on,
-	   the one in front least */
+	/* the curl is a spiral about a point well over the one in front, which they swirl round the
+	   way a clock's hands go: a step along it is a good sixth of a turn and nearer in by a
+	   quarter, so it winds in on itself, and rather wider than it is tall, so it goes out round
+	   the heading. each tips over to the right as it goes, with the turn of the spiral, the one
+	   in front only a little and one coming in the other way, so they all turn the one way.
+	   smaller and further over on its side the further along, and never square on */
 	.leaf {
 		/* no further along either way than is ever seen, so none is ever many times its size */
 		--along: clamp(-1.2, var(--age), 6);
-		--reach: calc(60cqw * pow(0.8, var(--along)));
-		--turn: calc(100deg + 55deg * var(--along));
+		--reach: calc(60cqw * pow(0.74, var(--along)));
+		--turn: calc(100deg + 64deg * var(--along));
 
 		position: absolute;
 		inset: 0;
@@ -115,10 +116,10 @@ blows back as the page does. only where the browser can tie an animation to scro
 		   which is over it and only not seen */
 		translate: calc(clamp(0, (-1 - var(--age)) * 1000, 1) * 300vw);
 		transform: translate(
-				calc(22.9cqw + cos(var(--turn)) * var(--reach) * 2.2),
+				calc(17.7cqw + cos(var(--turn)) * var(--reach) * 1.7),
 				calc(-59.1cqw + sin(var(--turn)) * var(--reach))
 			)
-			perspective(90rem) rotate(calc(-4deg - 13deg * var(--along)))
+			perspective(90rem) rotate(calc(4deg + 26deg * var(--along)))
 			rotateY(max(-66deg, -16deg - 19deg * var(--along))) rotateX(calc(8deg + 9deg * var(--along)))
 			scale(pow(0.66, var(--along)));
 		will-change: transform;

@@ -49,16 +49,17 @@ export function fly(o: number, count: number) {
 	// a spiral about a point well over the one in front: a step along it is a good sixth of a
 	// turn, nearer in by a fifth, and more than twice as wide as it is tall, so the tail goes
 	// out round the side of the heading rather than up behind the middle of it
-	const reach = 60 * 0.8 ** along;
-	const turn = ((100 + 55 * along) * Math.PI) / 180;
+	const reach = 60 * 0.74 ** along;
+	const turn = ((100 + 64 * along) * Math.PI) / 180;
 	// those furthest gone by are next to come round again, so they are gone before then
 	const last = Math.min(count / 2 - 0.2, 4.4);
 
 	return {
-		x: 22.9 + Math.cos(turn) * reach * 2.2,
+		x: 17.7 + Math.cos(turn) * reach * 1.7,
 		y: (-59.1 + Math.sin(turn) * reach) / 0.625,
 		// never square on, the one in front least
-		roll: -4 - 13 * along,
+		// tipping over to the right as it goes, with the turn of the spiral
+		roll: 4 + 26 * along,
 		yaw: Math.max(-16 - 19 * along, -66),
 		pitch: 8 + 9 * along,
 		scale: 0.66 ** along,
