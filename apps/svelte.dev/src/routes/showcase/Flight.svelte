@@ -73,8 +73,17 @@ blows back as the page does. only where the browser can tie an animation to scro
 	/* each has how far past its turn it is, in sites: none for the one in front, one for the one
 	   before it, less than none for one yet to come. worked out here, where the page's scrolling
 	   moves it along, and handed down to what it holds as the sum it comes to */
+	/* and how far on they have all gone after the last has had its turn in front, which takes
+	   them all on up the tail and away, the last with them, so nothing is left standing as the
+	   page moves on. quicker than they came, over a step and a half of scrolling */
+	@property --gone {
+		syntax: '<number>';
+		inherits: false;
+		initial-value: 0;
+	}
+
 	.sheet {
-		--age: calc(var(--flown) - var(--i));
+		--age: calc(var(--flown) + var(--gone) - var(--i));
 		position: absolute;
 		inset: 0;
 		display: block;
@@ -82,14 +91,24 @@ blows back as the page does. only where the browser can tie an animation to scro
 		text-decoration: none;
 		/* a click is for what it holds, which is only there to click once it shows */
 		pointer-events: none;
-		animation: flown linear both;
-		animation-timeline: scroll(root block);
-		animation-range: 0px calc((var(--n) - 1) * var(--step));
+		animation:
+			flown linear both,
+			gone linear both;
+		animation-timeline: scroll(root block), scroll(root block);
+		animation-range:
+			0px calc((var(--n) - 1) * var(--step)),
+			calc((var(--n) - 1) * var(--step)) calc((var(--n) + 0.5) * var(--step));
 	}
 
 	@keyframes flown {
 		to {
 			--flown: calc(var(--n) - 1);
+		}
+	}
+
+	@keyframes gone {
+		to {
+			--gone: 4.6;
 		}
 	}
 
