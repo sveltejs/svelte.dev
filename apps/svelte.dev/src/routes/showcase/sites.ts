@@ -871,6 +871,17 @@ export const sites: Site[] = [
 		description: 'Take a short break from your work to stretch',
 		category: 'tools'
 	},
+	{
+		id: 'bolighub',
+		name: 'Bolighub',
+		url: 'https://www.bolighub.dk/',
+		// its title, before its name
+		description: 'Lejeboliger i hele Danmark – find din lejebolig',
+		lang: 'da',
+		category: 'tools',
+		// answers a script with a check for robots, so it is taken by hand
+		screenshot: { headed: true }
+	},
 
 	{
 		id: 'stack-overflow-survey',
@@ -1024,54 +1035,56 @@ const MORE = [
 	'pronauns',
 	'winter-wonderland',
 	'apple-podcasts',
+	'logitech',
 	'coolify',
+
 	'tangled',
 	'alaska-airlines',
-
 	'kumamap',
 	'beyonk',
-	'logitech',
-	'trading-strategy',
 	'pocketbase',
 	'gestisoft',
+	'trading-strategy',
+
 	'evidence',
 	'syntax',
-
 	'vert',
-	'santas-reindeer-ranch',
-	'poolside',
 	'zenos',
-	'kimbia',
+	'poolside',
+	'santas-reindeer-ranch',
 	'chapitre',
-	'app-store',
-	'anda',
 
-	'mermaid',
+	'kimbia',
+	'anda',
+	'bolighub',
 	'wild-zoological-park',
-	'ripleys',
+	'mermaid',
+	'app-store',
 	'merlin',
+
 	'ons-local-statistics',
 	'mill',
-	'loql',
-	'dbrand',
-
 	'nrk',
-	'mad-arts',
+	'dbrand',
 	'cobalt',
-	'amarillo-zoo',
+	'ripleys',
+	'mad-arts',
+
 	'de-correspondent',
-	'allfeat',
+	'amarillo-zoo',
 	'houses-of-the-world',
+	'allfeat',
+	'llama',
+	'loql',
 	'ashley',
 
-	'llama',
-	'akis',
 	'porters-paints',
-	'swehl',
+	'akis',
 	'pausly',
 	'cave-of-the-mounds',
-	'apple-music-100-best',
-	'halfspace'
+	'swehl',
+	'halfspace',
+	'apple-music-100-best'
 ];
 
 /** the sites with the given ids, in that order, which fails the build on one that is not a site */
