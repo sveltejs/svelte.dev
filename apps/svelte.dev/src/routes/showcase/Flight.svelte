@@ -2,7 +2,8 @@
 the sites of the hero flying through one after another as the page scrolls, like leaves on a
 gust: each in from the right, close and large, to the front, and on up and round over it, under
 the heading, in a tail that winds in on itself. all in css, by how far the page has scrolled, so it
-blows back as the page does. only where the browser can tie an animation to scrolling
+blows back as the page does. where motion is paused they fade from one to the next in place
+instead. only where the browser can tie an animation to scrolling
 -->
 <script lang="ts">
 	import { placeholders } from './media.ts';
@@ -145,6 +146,23 @@ blows back as the page does. only where the browser can tie an animation to scro
 			rotateY(max(-66deg, -16deg - 19deg * var(--along))) rotateX(calc(8deg + 9deg * var(--along)))
 			scale(pow(0.62, var(--along)));
 		will-change: transform;
+	}
+
+	/* where motion is paused nothing flies: each stands where the one in front does, as it does,
+	   and they give way to one another as the page scrolls, the one going fading out as the
+	   next fades in. by a set time rather than by how far the page has scrolled, so the page
+	   never comes to rest on two at once, and so none of it moves with the page */
+	:global(html.showcase-paused) .window {
+		margin-top: 2.4rem;
+	}
+
+	:global(html.showcase-paused) .leaf {
+		/* the one whose turn it is, and no other */
+		opacity: calc(clamp(0, (var(--age) + 0.5) * 1000, 1) * clamp(0, (0.5 - var(--age)) * 1000, 1));
+		translate: calc(clamp(0, (-0.5 - var(--age)) * 1000, 1) * 300vw);
+		transform: perspective(90rem) rotate(4deg) rotateY(-16deg) rotateX(8deg);
+		transition: opacity 0.4s ease;
+		will-change: opacity;
 	}
 
 	.frame {

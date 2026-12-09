@@ -95,22 +95,19 @@ it is on screen
 		display: none;
 	}
 
-	/* not where motion has been paused, which stops this too: the carousel stands still in its
-	   place there, to be turned by hand.
-
-	   the flight in place of the carousel wherever it can be told, which is where the story
+	/* the flight in place of the carousel wherever it can be told, which is where the story
 	   further down is too: the hero is a step taller for each site after the first, and a step and
 	   a half more for them all to fly off in, and what is in it is held in the window while
 	   the page scrolls through that */
 	@supports (animation-timeline: view()) {
 		@media (prefers-reduced-motion: no-preference) and (min-height: 36em) {
-			:global(html:not(.showcase-paused)) .hero {
+			.hero {
 				height: calc(
 					100svh - var(--sk-nav-height) - var(--sk-banner-height) + (var(--n) + 0.5) * var(--step)
 				);
 			}
 
-			:global(html:not(.showcase-paused)) .pin {
+			.pin {
 				position: sticky;
 				/* under the banner, and under the nav where that is at the top */
 				top: var(--sk-banner-height);
@@ -122,11 +119,11 @@ it is on screen
 				}
 			}
 
-			:global(html:not(.showcase-paused)) .flown {
+			.flown {
 				display: block;
 			}
 
-			:global(html:not(.showcase-paused)) .turned {
+			.turned {
 				display: none;
 			}
 		}
