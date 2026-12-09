@@ -155,4 +155,23 @@
 		animation: none;
 		mix-blend-mode: normal;
 	}
+
+	/* pausing or playing fades the page from the one layout to the other, briefly, and not the
+	   button pressed, which changes at once */
+	:global(html.showcase-toggling::view-transition-old(root)),
+	:global(html.showcase-toggling::view-transition-new(root)) {
+		animation-duration: 0.15s;
+	}
+
+	:global(html.showcase-toggling .autoplay.float) {
+		view-transition-name: autoplay;
+	}
+
+	:global(html.showcase-toggling::view-transition-old(autoplay)) {
+		display: none;
+	}
+
+	:global(html.showcase-toggling::view-transition-new(autoplay)) {
+		animation: none;
+	}
 </style>

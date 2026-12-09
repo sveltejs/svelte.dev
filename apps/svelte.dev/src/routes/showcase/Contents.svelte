@@ -124,18 +124,6 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 		transition: color 0.15s;
 	}
 
-	a:hover .title {
-		color: var(--sk-fg-accent);
-	}
-
-	/* how far the line has come up into the window: all the way, unless the page's scrolling says
-	   otherwise below */
-	@property --risen {
-		syntax: '<number>';
-		inherits: true;
-		initial-value: 1;
-	}
-
 	/* a row of them from the left, over the rules above and below the line */
 	.row {
 		position: relative;
@@ -144,7 +132,7 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 		width: calc(var(--sheet) * (1 + var(--behind) * var(--over)));
 		aspect-ratio: calc(16 * (1 + var(--behind) * var(--over))) / 10;
 		margin: calc(var(--sheet) * -0.06) 0;
-		transition: scale 0.25s var(--quad-out);
+		transition: scale 0.2s cubic-bezier(0.23, 1, 0.32, 1);
 	}
 
 	/* each lies as the hero's site in front does, turned a little to the right, all the one way
@@ -181,23 +169,19 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 
 	/* lifted a little towards the pointer, and pressed in as it is clicked */
 	@media (hover: hover) and (pointer: fine) {
+		a:hover .title {
+			color: var(--sk-fg-accent);
+		}
+
 		a:hover .row {
 			scale: 1.02;
 		}
 	}
 
+	/* in quicker than it comes back out */
 	a:active .row {
 		scale: 0.97;
-	}
-
-	@keyframes risen {
-		from {
-			--risen: 0;
-		}
-
-		to {
-			--risen: 1;
-		}
+		transition-duration: 0.16s;
 	}
 
 	/* and how far the page has scrolled on from where the hero lets go and its sites fly off, which is when the first lines come up into the room they leave */
@@ -217,7 +201,7 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 		}
 	}
 
-	@supports (animation-timeline: view()) {
+	@supports (animation-timeline: scroll()) {
 		@media (prefers-reduced-motion: no-preference) and (min-height: 36em) {
 			/* up into the hero, under its opening lines, where its sites are until they fly off:
 			   the first lines take their place as they go, so the window is never left empty */
@@ -237,32 +221,28 @@ standing up as it comes. all in css, and laid out as they end up wherever that c
 			/* the first few, which are in the window as the hero lets go, come up from the bottom
 			   of it one after another by how far the page has scrolled since, under the hero's
 			   sites as they go off over the top, so the two are never in the same place. the rest
-			   only fade in and rise a little as they come into the window. the line moves as one,
-			   its rule with it */
+			   are there by the time the page reaches them, and do not move. the line moves as
+			   one, its rule with it */
 			:global(html:not(.showcase-paused)) li {
-				animation:
-					landing linear both,
-					risen linear both;
-				animation-timeline: scroll(root block), view();
-				animation-range:
-					var(--hero-flown) calc(var(--hero-flown) + 46vh),
-					entry 0% cover 24%;
+				animation: landing linear both;
+				animation-timeline: scroll(root block);
+				animation-range: var(--hero-flown) calc(var(--hero-flown) + 46vh);
 				/* each a little after the one before, as far as fit in a window, and every one of
 				   them all the way once the page has scrolled that far */
 				--landed: clamp(0, var(--landing) * 2.2 - min(var(--i) * 0.2, 1.2), 1);
 				/* slowing as it gets there: how far it has still to go */
 				--to-land: pow(1 - var(--landed), 2);
-				transform: translateY(calc(var(--to-land) * 50vh + pow(1 - var(--risen), 2) * 2.4rem));
-				opacity: clamp(0, min(var(--landed), var(--risen)) * 2.5, 1);
+				transform: translateY(calc(var(--to-land) * 50vh));
+				opacity: clamp(0, var(--landed) * 2.5, 1);
 				/* and out of the way while the hero's sites still have the window */
 				translate: calc(clamp(0, (0.001 - var(--landing)) * 100000, 1) * 300vw);
 			}
 
-			/* those that come up from the bottom lie back as they do, and stand up as they land */
-			:global(html:not(.showcase-paused)) .lying {
+			/* the one in front lies back as its line comes up, and stands up as it lands. only
+			   that one: those behind it come as they are */
+			:global(html:not(.showcase-paused)) .lying:first-child {
 				transform: perspective(90rem) rotate(4deg) rotateY(-16deg)
-					rotateX(calc(8deg + var(--to-land) * 50deg))
-					scale(calc((1 - 0.09 * var(--k)) * (1 - 0.2 * var(--to-land))));
+					rotateX(calc(8deg + var(--to-land) * 50deg)) scale(calc(1 - 0.2 * var(--to-land)));
 			}
 		}
 	}

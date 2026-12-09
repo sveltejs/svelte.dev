@@ -15,6 +15,9 @@ export const paused_key = 'showcase:paused';
 /** on the page while it is paused, which the pause button shows itself by */
 export const paused_class = 'showcase-paused';
 
+/** on the page while it fades between moving and standing still */
+const toggling_class = 'showcase-toggling';
+
 /**
  * plays the clips over the screenshots of the list: each that is mostly in the window, and any
  * pointed at or focused, unless the button at the start of the page has paused them
@@ -43,8 +46,17 @@ export class Player {
 		// what stands still is laid out differently from what moves, so the one fades into the
 		// other where the browser can do that, rather than jump
 		const swap = () => document.documentElement.classList.toggle(paused_class, !this.autoplay);
-		if (document.startViewTransition && may_move()) document.startViewTransition(swap);
-		else swap();
+		if (document.startViewTransition && may_move()) {
+			// marked while it does, so the fade is a short one and the button itself is left out of
+			// it, changing at once under the finger
+			const root = document.documentElement;
+			root.classList.add(toggling_class);
+			document
+				.startViewTransition(swap)
+				.finished.finally(() => root.classList.remove(toggling_class));
+		} else {
+			swap();
+		}
 
 		// remembered, so it stays paused on the next visit
 		try {
