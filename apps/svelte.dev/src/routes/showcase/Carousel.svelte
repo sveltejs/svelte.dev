@@ -320,8 +320,8 @@
 					draggable="false"
 					tabindex="-1"
 					aria-hidden="true"
-					style:transform="translate(-50%, -50%) translate({at.x}%, {at.y}%) perspective(120rem)
-					rotate({at.spin}deg) rotateY({at.tilt_y}deg) rotateX({at.tilt_x}deg) scale({at.scale})"
+					style:transform="translate(-50%, -50%) translate({at.x}%, {at.y}%) perspective(90rem)
+					rotate({at.roll}deg) rotateY({at.yaw}deg) rotateX({at.pitch}deg) scale({at.scale})"
 					style:opacity={at.shows < 1 ? at.shows : undefined}
 					style:visibility={at.shows === 0 ? 'hidden' : undefined}
 					style:z-index={at.over}
@@ -403,13 +403,14 @@
 	/* the arc of cards, kept together in wide windows, its sides running off narrow ones */
 	.stage {
 		/* how wide a card is, which the room for them goes by */
-		--card: clamp(20rem, 60vw, 44rem);
+		--card: clamp(22rem, 72vw, 56rem);
 
 		position: relative;
 		/* under the heading, whatever order the cards are in among themselves */
 		isolation: isolate;
-		/* as tall as the one in front and the tail that curls up over it */
-		height: calc(var(--card) * 0.885);
+		/* as tall as the one in front and a little more for how it leans. the tail curls up from
+		   it behind the heading */
+		height: calc(var(--card) * 0.7);
 		max-width: 120rem;
 		margin-inline: auto;
 		/* the width the cards are placed across, in cqw */
@@ -437,8 +438,7 @@
 	.card {
 		position: absolute;
 		left: 50%;
-		/* the one in front at the bottom, under the tail */
-		top: calc(100% - var(--card) * 0.3125);
+		top: 50%;
 		display: block;
 		width: var(--card);
 		aspect-ratio: 16 / 10;
