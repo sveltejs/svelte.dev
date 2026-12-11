@@ -34,3 +34,14 @@ test.each([
 	);
 	expect(response.headers.get('x-middleware-next')).toBe(expected === 'markdown' ? null : '1');
 });
+
+test.each(['/docs/kit/modules', '/docs/svelte/overview/'])(
+	'%s has no Markdown version',
+	(pathname) => {
+		const headers = { accept: 'text/markdown' };
+		const response = middleware(new Request(`https://svelte.dev${pathname}`, { headers }));
+
+		expect(response.headers.get('x-middleware-next')).toBe('1');
+		expect(response.headers.get('x-middleware-rewrite')).toBe(null);
+	}
+);

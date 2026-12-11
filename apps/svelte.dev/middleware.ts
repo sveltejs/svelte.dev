@@ -1,6 +1,5 @@
 // docs pages are prerendered so no other code runs before Vercel serves them
 export const config = {
-	runtime: 'nodejs',
 	matcher: '/docs/:topic/:page([^/.]+)'
 };
 
@@ -37,6 +36,11 @@ function quality(ranges: ReturnType<typeof parse>, type: string, subtype: string
 	return best;
 }
 
+/** `/docs/kit/modules` is a page of links to moved docs and a trailing slash redirects */
+function has_markdown(pathname: string) {
+	return pathname !== '/docs/kit/modules' && !pathname.endsWith('/');
+}
+
 /** HTML wins a tie unless `text/markdown` was named explicitly */
 function prefers_markdown(accept: string | null) {
 	if (!accept) return false;
@@ -53,8 +57,9 @@ function prefers_markdown(accept: string | null) {
 export default function middleware(request: Request): Response {
 	const headers = new Headers({ Vary: 'Accept' });
 
-	if (prefers_markdown(request.headers.get('accept'))) {
-		const url = new URL(request.url);
+	const url = new URL(request.url);
+
+	if (has_markdown(url.pathname) && prefers_markdown(request.headers.get('accept'))) {
 		url.pathname += '.md';
 		headers.set('x-middleware-rewrite', url.href);
 	} else {
