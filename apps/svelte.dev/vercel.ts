@@ -44,6 +44,10 @@ export const config: VercelConfig = {
 			'https://raw.githubusercontent.com/sveltejs/ai-tools/refs/heads/main/packages/pi/schema.json'
 		)
 	],
+	redirects: [
+		// Vercel also serves static files with a trailing slash, bypassing the canonical headers
+		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true }
+	],
 	headers: [
 		...(process.env.VERCEL_GIT_COMMIT_REF === 'main'
 			? []
