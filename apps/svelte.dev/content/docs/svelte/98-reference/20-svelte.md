@@ -312,6 +312,7 @@ function createRawSnippet<Params extends unknown[]>(
 
 Synchronously flush any pending updates.
 Returns void if no callback is provided, otherwise returns the result of calling the callback.
+During guarded runtime phases, the callback runs without draining pending work.
 
 <div class="ts-block">
 
@@ -705,7 +706,8 @@ with TypeScript:
 interface Component<
 	Props extends Record<string, any> = {},
 	Exports extends Record<string, any> = {},
-	Bindings extends keyof Props | '' = string
+	// Deliberately not keyof Props because it could produce giant unions and then TS throws, see https://github.com/sveltejs/language-tools/pull/3267 for more info
+	Bindings extends PropertyKey = string
 > {/*…*/}
 ```
 
