@@ -127,6 +127,9 @@
 			"default": "./src/lib/search/index.ts",
 			"svelte": "./src/lib/search/index.ts"
 		},
+		"./search/engine": {
+			"default": "./src/lib/search/search.ts"
+		},
 		"./server/content": {
 			"default": "./src/lib/server/content/index.ts",
 			"svelte": "./src/lib/server/content/index.ts"

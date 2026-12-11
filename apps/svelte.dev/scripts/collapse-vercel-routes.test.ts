@@ -57,6 +57,7 @@ test.each([
 		`${prefix}/one/__data.json`,
 		`${prefix}/rss.xml`,
 		`${prefix}/llms.txt`,
+		`${prefix}/one.md`,
 		`${prefix}/one//`,
 		`/other${prefix}/one`
 	]) {

@@ -9,17 +9,18 @@ The table below shows the minimum browser versions Svelte is expected to work in
 
 | Browser | Minimum version |
 | - | - |
-| Chrome/Edge | 87 |
-| Firefox | 83 |
-| Safari | 14 |
-| Opera | 73 |
-| Opera (Android) | 62 |
-| Samsung Internet | 14.0 |
-| Android WebView | 87 |
+| Chrome/Edge | 96 |
+| Firefox | 95 |
+| Firefox (Android) | 94 |
+| Safari | 15.2 |
+| Opera | 82 |
+| Opera (Android) | 67 |
+| Samsung Internet | 17.0 |
+| Android WebView | 96 |
 | Internet Explorer | not supported |
 
 
-> [!NOTE] This equates to a <a href="https://web-platform-dx.github.io/baseline/">Baseline</a> target of 2020.
+> [!NOTE] This equates to a <a href="https://web-platform-dx.github.io/baseline/">Baseline</a> target of 2021.
 
 This table only covers Svelte itself. It does not include [SvelteKit](/docs/kit), other Svelte libraries, or your own code.
 
@@ -31,7 +32,13 @@ A few Svelte features require a higher minimum browser version. You'll only need
 
 | Feature | Chrome/Edge | Firefox | Safari |
 | - | - | - | - |
-| [`$state.snapshot`](/docs/svelte/$state#$state.snapshot) | 98 | 94 | 15.4 |
-| [`bind:devicePixelContentBoxSize`](/docs/svelte/bind#Dimensions) | <span style="color: var(--sk-fg-4)">—</span> | 93 | not supported |
+| [`$state.snapshot`](/docs/svelte/$state#$state.snapshot) | 98 | <span style="color: var(--sk-fg-4)">—</span> | 15.4 |
+| [`bind:devicePixelContentBoxSize`](/docs/svelte/bind#Dimensions) | <span style="color: var(--sk-fg-4)">—</span> | <span style="color: var(--sk-fg-4)">—</span> | not supported |
 | [`flip` from `svelte/animate`](/docs/svelte/svelte-animate#flip) | <span style="color: var(--sk-fg-4)">—</span> | 126 | <span style="color: var(--sk-fg-4)">—</span> |
 
+
+## Supporting older browsers
+
+While older browsers (such as those in smart TVs) are not officially supported, you can generally get things working with polyfills and elbow grease.
+
+Try adding [`@vitejs/plugin-legacy`](https://npmx.dev/package/@vitejs/plugin-legacy) to your Vite config, polyfilling newer DOM APIs ([`after`](https://developer.mozilla.org/en-US/docs/Web/API/Element/after), [`append`](https://developer.mozilla.org/en-US/docs/Web/API/Element/append), [`before`](https://developer.mozilla.org/en-US/docs/Web/API/Element/before), [`prepend`](https://developer.mozilla.org/en-US/docs/Web/API/Element/prepend), [`remove`](https://developer.mozilla.org/en-US/docs/Web/API/Element/remove), [`replaceWith`](https://developer.mozilla.org/en-US/docs/Web/API/Element/replaceWith)), and adding `globalThis.customElements ??= undefined` before importing your Svelte components.
