@@ -1,8 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 
 const mappings = new Map([
-	// kit docs (kit.svelte.dev/docs/X → svelte.dev/docs/kit/X)
-	['/docs/kit/assets', '/docs/kit/images'],
 	// docs
 	['/docs/accessibility-warnings', '/docs/svelte/compiler-warnings'],
 	['/docs/basic-markup', '/docs/svelte/basic-markup'],
@@ -37,10 +35,7 @@ const mappings = new Map([
 	['/tutorial/svelte/introducing-stores', '/tutorial/svelte/stores'],
 	['/tutorial/kit/app-store', '/tutorial/kit/app-state'],
 	['/tutorial/kit/navigating-store', '/tutorial/kit/navigating-state'],
-	['/tutorial/kit/updated-store', '/tutorial/kit/updated-state'],
-
-	// sveltekit 3 redirects
-	['/docs/kit/configuration', '/docs/kit/@sveltejs-kit-vite']
+	['/tutorial/kit/updated-store', '/tutorial/kit/updated-state']
 ]);
 
 // selectively preload fonts
@@ -65,15 +60,11 @@ export function handleFetch({ event, request, fetch }) {
 /** @type {import('@sveltejs/kit/hooks').Handle} */
 export async function handle({ event, resolve }) {
 	// Best effort to redirect from Svelte 4 docs to new docs
-	// requests that prefer Markdown arrive here already redirected to the `.md` URL
-	const md = /^\/docs\/.+\.md$/.test(event.url.pathname) ? '.md' : '';
-	const pathname = md ? event.url.pathname.slice(0, -3) : event.url.pathname;
-
-	const destination = mappings.get(pathname);
+	const destination = mappings.get(event.url.pathname);
 	if (destination) {
 		// TODO: change to `dev ? 307 : 308` if no reports of incorrect redirects
 		// (update: should we ever? We would prohibit us from ever changing that structure later on)
-		redirect(307, destination.startsWith('/docs/') ? destination + md : destination);
+		redirect(307, destination);
 	}
 
 	// For REPL. For some reason, the repl/+page.server.ts file is not working, so
@@ -85,24 +76,6 @@ export async function handle({ event, resolve }) {
 	// For examples
 	if (event.url.pathname.startsWith('/examples')) {
 		redirect(307, event.url.pathname.replace('/examples', '/playground'));
-	}
-
-	// Redirect from old /docs/mcp/* to /docs/ai/*
-	if (pathname.startsWith('/docs/mcp')) {
-		redirect(308, pathname.replace('/docs/mcp', '/docs/ai') + md);
-	}
-
-	// Redirect from old ai docs paths to new paths
-	if (pathname === '/docs/ai/plugin') {
-		redirect(307, '/docs/ai/claude-plugin' + md);
-	}
-	if (pathname === '/docs/ai/opencode-subagent') {
-		redirect(307, '/docs/ai/subagent' + md);
-	}
-
-	// Redirect from renamed `sv add` add-on: mcp → ai-tools
-	if (pathname === '/docs/cli/mcp') {
-		redirect(307, '/docs/cli/ai-tools' + md);
 	}
 
 	// Best effort to redirect from Svelte 3 tutorial to new tutorial

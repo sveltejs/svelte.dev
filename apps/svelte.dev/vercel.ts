@@ -53,14 +53,19 @@ export const prefers_markdown: Array<{ has: Condition[]; missing?: Condition[] }
 	}
 ];
 
+// these go ahead of the Markdown redirect so an old URL reaches its new name first
+const renamed_docs = [
+	{ source: '/docs/mcp/:path*', destination: '/docs/ai/:path*', permanent: true },
+	...Object.entries({
+		'/docs/kit/assets': '/docs/kit/images',
+		'/docs/kit/configuration': '/docs/kit/@sveltejs-kit-vite',
+		'/docs/ai/plugin': '/docs/ai/claude-plugin',
+		'/docs/ai/opencode-subagent': '/docs/ai/subagent',
+		'/docs/cli/mcp': '/docs/cli/ai-tools'
+	}).map(([source, destination]) => ({ source, destination, permanent: false }))
+];
+
 export const config: VercelConfig = {
-	// a rewrite would lose to the prerendered HTML
-	redirects: prefers_markdown.map((conditions) => ({
-		source: docs_page,
-		destination: '/docs/:topic/:page.md',
-		permanent: false,
-		...conditions
-	})),
 	rewrites: [
 		routes.rewrite(
 			'/opencode/schema.json',
@@ -73,7 +78,15 @@ export const config: VercelConfig = {
 	],
 	redirects: [
 		// Vercel also serves static files with a trailing slash, bypassing the canonical headers
-		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true }
+		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true },
+		...renamed_docs,
+		// a rewrite would lose to the prerendered HTML
+		...prefers_markdown.map((conditions) => ({
+			source: docs_page,
+			destination: '/docs/:topic/:page.md',
+			permanent: false,
+			...conditions
+		}))
 	],
 	headers: [
 		...(process.env.VERCEL_GIT_COMMIT_REF === 'main'
