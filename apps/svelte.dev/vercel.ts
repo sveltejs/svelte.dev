@@ -33,6 +33,18 @@ export function create_llms_canonical(directory = docs_directory): HeaderRule[] 
 		.sort((a, b) => a.source.localeCompare(b.source));
 }
 
+// the hook has the same redirects because prerendering follows links to the old URLs
+const renamed_docs = [
+	{ source: '/docs/mcp/:path*', destination: '/docs/ai/:path*', permanent: true },
+	...Object.entries({
+		'/docs/kit/assets': '/docs/kit/images',
+		'/docs/kit/configuration': '/docs/kit/@sveltejs-kit-vite',
+		'/docs/ai/plugin': '/docs/ai/claude-plugin',
+		'/docs/ai/opencode-subagent': '/docs/ai/subagent',
+		'/docs/cli/mcp': '/docs/cli/ai-tools'
+	}).map(([source, destination]) => ({ source, destination, permanent: false }))
+];
+
 export const config: VercelConfig = {
 	rewrites: [
 		routes.rewrite(
@@ -46,7 +58,8 @@ export const config: VercelConfig = {
 	],
 	redirects: [
 		// Vercel also serves static files with a trailing slash, bypassing the canonical headers
-		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true }
+		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true },
+		...renamed_docs
 	],
 	headers: [
 		...(process.env.VERCEL_GIT_COMMIT_REF === 'main'
