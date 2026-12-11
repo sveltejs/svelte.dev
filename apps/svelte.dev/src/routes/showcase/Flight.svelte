@@ -136,10 +136,9 @@ instead. only where the browser can tie an animation to scrolling
 	   before it, less than none for one yet to come. worked out here, where the page's scrolling
 	   moves it along, and handed down to what it holds as the sum it comes to */
 	/* and how far on they have all gone after the last has had its turn in front, which takes
-	   them all on up the tail and away, the last with them, so nothing is left standing. quicker than they
-	   came, though not so quick as to be gone at a touch of the wheel, over most of a step of
-	   scrolling, which is as the hero lets go and goes up
-	   out of the window, so the page is on its way to what is next while they go */
+	   them all on up the tail and away, the last with them, so nothing is left standing. over
+	   a good part of a window of scrolling, by the end of which the first category has come in
+	   under them, so the window is never left empty between the two */
 	@property --gone {
 		syntax: '<number>';
 		inherits: false;
@@ -153,7 +152,7 @@ instead. only where the browser can tie an animation to scrolling
 		--opening: clamp(0, 1 - var(--flown), 1);
 		/* and how much of it is left to see as they all go off: they fade as they fly, so they
 		   are out of the way of what comes up under them before they have gone far */
-		--leaving: clamp(0, 1 - var(--gone) / 2.2, 1);
+		--leaving: clamp(0, 1 - var(--gone) / 3.2, 1);
 		position: absolute;
 		inset: 0;
 		display: block;
@@ -167,7 +166,7 @@ instead. only where the browser can tie an animation to scrolling
 		animation-timeline: scroll(root block), scroll(root block);
 		animation-range:
 			0px calc((var(--n) - 1) * var(--step)),
-			calc((var(--n) - 1) * var(--step)) calc((var(--n) - 0.2) * var(--step));
+			calc((var(--n) - 1) * var(--step)) calc((var(--n) - 1) * var(--step) + 36vh);
 	}
 
 	@keyframes flown {

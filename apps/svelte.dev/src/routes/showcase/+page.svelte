@@ -3,28 +3,20 @@
 	import { onMount } from 'svelte';
 	import { arrange } from './arrange.ts';
 	import Category from './Category.svelte';
-	import Contents from './Contents.svelte';
 	import Crowd from './Crowd.svelte';
 	import Hero from './Hero.svelte';
 	import Mosaic from './Mosaic.svelte';
 	import Outro from './Outro.svelte';
 	import PauseButton from './PauseButton.svelte';
 	import { Player, paused_class, paused_key, set_player } from './player.svelte.ts';
-	import { categories, hero, leads, members, more } from './sites.ts';
+	import { categories, hero, members, more } from './sites.ts';
 
 	const sections = categories.flatMap((category, n) => {
 		// the large ones go to those that move, on the left in one category and the right in the next
 		const tiles = arrange(members(category.id), (site) => site.clip !== undefined, n % 2 === 1);
 
-		// the one whose screenshot is on the link to the category and moves to it, picked by hand,
-		// or the first shown in it where none is
-		const lead = leads.find((site) => site.category === category.id) ?? tiles[0]?.site;
-
 		// one with nothing in it is left out, which the tests catch first
-		// and the next few after it, which stand behind it there
-		const behind = tiles.map((tile) => tile.site).filter((site) => site !== lead);
-
-		return lead ? [{ ...category, tiles, lead, stack: [lead, ...behind].slice(0, 4) }] : [];
+		return tiles.length ? [{ ...category, tiles }] : [];
 	});
 
 	/** plays the clips in the list, and says whether anything moves on its own */
@@ -42,6 +34,65 @@
 	 * buttons, so it gives way to one under the carousel
 	 */
 	let hero_seen = $state(true);
+
+	/**
+	 * holds the first category back while the hero's sites are where it will be, and lets it in
+	 * as the last of them goes. back again if the page scrolls back up to them, so the two are
+	 * never over each other. only ever hidden by this, so it is there without scripts
+	 */
+	function arrive(index: HTMLElement) {
+		const mark = index.previousElementSibling!;
+		const pin = mark.previousElementSibling?.querySelector<HTMLElement>('.pin');
+		let done: ReturnType<typeof setTimeout>;
+		let observer: IntersectionObserver | undefined;
+		/** it has come in once, which is the only time it makes an entrance of it */
+		let arrived = false;
+
+		function watch() {
+			observer?.disconnect();
+
+			// where the hero's end is in the window as it lets go: the bottom of what it holds
+			// there, which is above the nav where that is at the bottom
+			const top = pin ? parseFloat(getComputedStyle(pin).top) : NaN;
+			const held = Number.isNaN(top) ? innerHeight : top + pin!.offsetHeight;
+			// and a little way up from there, which is as soon as the last of the hero's sites has
+			// gone up out of the way, while they are all still to be seen going, so the window is
+			// never left with nothing coming
+			const line = Math.round(innerHeight - held + innerHeight * 0.09);
+
+			observer = new IntersectionObserver(
+				([entry]) => {
+					clearTimeout(done);
+
+					// the hero's end is above that, or off the top of the window
+					if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
+						if (!index.classList.contains('waiting')) return;
+						// one after another the first time, and after that just back as it went
+						const how = arrived ? 'returning' : 'arriving';
+						arrived = true;
+						index.classList.replace('waiting', how);
+						// and nothing of it left on them after, so nothing else they do waits on it
+						done = setTimeout(() => index.classList.remove(how), 1000);
+					} else {
+						index.classList.remove('arriving', 'returning');
+						index.classList.add('waiting');
+					}
+				},
+				{ rootMargin: `0px 0px -${line}px 0px` }
+			);
+			observer.observe(mark);
+		}
+
+		watch();
+		addEventListener('resize', watch);
+
+		return () => {
+			observer?.disconnect();
+			removeEventListener('resize', watch);
+			clearTimeout(done);
+			index.classList.remove('waiting', 'arriving', 'returning');
+		};
+	}
 </script>
 
 <svelte:head>
@@ -57,16 +108,17 @@
 	{@html `<script>${mark_paused}<` + `/script>`}
 </svelte:head>
 
-<div class="showcase" style:--hero-sites={hero.length}>
+<div class="showcase">
 	<!-- first, so the keyboard reaches it before anything that moves, and always there, so clips
 	     can be stopped before they start -->
 	<PauseButton where="float" tucked={hero_seen} />
 
 	<Hero sites={hero} bind:seen={hero_seen} />
 
-	<Contents {sections} />
+	<!-- where the hero ends, which the first category waits on -->
+	<div class="mark" aria-hidden="true"></div>
 
-	<div class="index">
+	<div class="index" {@attach arrive}>
 		{#each sections as section (section.id)}
 			<Category id={section.id} title={section.title}>
 				<Mosaic tiles={section.tiles} />
@@ -91,10 +143,8 @@
 		--display-font: 400 clamp(5.6rem, 1.6rem + 7.6vw, 13.6rem) / 0.95 var(--sk-font-family-heading);
 		--lede-font: 400 clamp(2rem, 1.5rem + 0.8vw, 2.8rem) / 1.4 var(--sk-font-family-body);
 
-		/* how far the page scrolls to bring on each of the hero's sites, and how far it has
-		   scrolled once the last has had its turn, which is where the contents start to land */
+		/* how far the page scrolls to bring on each of the hero's sites */
 		--hero-step: 28vh;
-		--hero-flown: calc((var(--hero-sites) - 1) * var(--hero-step));
 
 		/* for what is pressed in a little as it is clicked */
 		--quad-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -113,6 +163,88 @@
 				transform: none;
 				visibility: visible;
 			}
+
+			/* up into the hero, into the room its sites leave as the last of them flies off, so
+			   the window is not left empty between the hero and the first category */
+			:global(html:not(.showcase-paused)) .index {
+				margin-top: -40vh;
+			}
+		}
+	}
+
+	/* the first category comes in as the hero's last site leaves: its heading, then its first few
+	   sites one after another, up a little way out of nothing. by a set time rather than by how
+	   far the page has scrolled, so it is all there however fast that is */
+	.index:global(.waiting)
+		> :global(.category:first-child)
+		:global(:is(h2, .site:nth-child(-n + 4))) {
+		opacity: 0;
+		translate: 0 1.6rem;
+		/* out quicker than it comes in, as the page goes back up to the hero */
+		transition:
+			opacity 0.15s,
+			translate 0s 0.15s;
+	}
+
+	/* the heading and the large one come the furthest, the next two half as far, and the last
+	   only fades in, so they do not all move as one */
+	.index:global(.waiting) > :global(.category:first-child) :global(.site:nth-child(2)),
+	.index:global(.waiting) > :global(.category:first-child) :global(.site:nth-child(3)) {
+		translate: 0 0.8rem;
+	}
+
+	.index:global(.waiting) > :global(.category:first-child) :global(.site:nth-child(4)) {
+		translate: none;
+	}
+
+	/* nothing flies where motion is paused, so there is nothing for it to keep clear of */
+	:global(html.showcase-paused)
+		.index:global(.waiting)
+		> :global(.category:first-child)
+		:global(:is(h2, .site:nth-child(-n + 4))) {
+		opacity: 1;
+		translate: none;
+	}
+
+	.index:global(.arriving)
+		> :global(.category:first-child)
+		:global(:is(h2, .site:nth-child(-n + 4))) {
+		transition:
+			opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+			translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	/* that is the first time only. after it has been seen once it comes back as it went, at
+	   once and all together, when the page goes up to the hero and down again */
+	.index:global(.returning)
+		> :global(.category:first-child)
+		:global(:is(h2, .site:nth-child(-n + 4))) {
+		transition: opacity 0.15s;
+	}
+
+	/* the large one first after the heading, the smaller ones closer together after it */
+	.index:global(.arriving) > :global(.category:first-child) :global(.site:nth-child(1)) {
+		transition-delay: 0.09s;
+	}
+
+	.index:global(.arriving) > :global(.category:first-child) :global(.site:nth-child(2)) {
+		transition-delay: 0.19s;
+	}
+
+	.index:global(.arriving) > :global(.category:first-child) :global(.site:nth-child(3)) {
+		transition-delay: 0.26s;
+	}
+
+	.index:global(.arriving) > :global(.category:first-child) :global(.site:nth-child(4)) {
+		transition-delay: 0.32s;
+	}
+
+	/* the fade without the move for anyone who has asked for less motion */
+	@media (prefers-reduced-motion: reduce) {
+		.index:global(.waiting)
+			> :global(.category:first-child)
+			:global(:is(h2, .site:nth-child(-n + 4))) {
+			translate: none;
 		}
 	}
 

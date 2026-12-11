@@ -1005,22 +1005,6 @@ const HERO = [
 ];
 
 /**
- * the one from each category whose screenshot is on the link to it, before the page gets to the
- * categories themselves: as well known as any in it, and not one of those in the hero, which have
- * only just been shown
- */
-const LEADS = [
-	'starbucks',
-	'schneider-electric',
-	'reuters',
-	'apple-music',
-	'city-of-sydney',
-	'gradio',
-	'brave',
-	'stack-overflow-survey'
-];
-
-/**
  * every site not picked by hand for its category, shown after the categories rather than in them,
  * in rows that drift off either side of the window. the rows are cut from this in turn, as many to
  * each as the others, and each runs on into itself, so in this order no two beside each other in a
@@ -1098,7 +1082,6 @@ function pick(ids: string[]) {
 
 export const hero = pick(HERO);
 export const more = pick(MORE);
-export const leads = pick(LEADS);
 
 /** the sites of a category, other than the smaller ones shown after the categories */
 export function members(category: Category) {
