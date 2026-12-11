@@ -10,7 +10,7 @@ afterEach(() => {
 	vi.resetModules();
 });
 
-test('generates canonical headers for per-document llms routes', () => {
+test('generates canonical headers for per-document markdown routes', () => {
 	const directory = mkdtempSync(join(tmpdir(), 'svelte-dev-vercel-'));
 	mkdirSync(join(directory, 'svelte', '01-introduction'), { recursive: true });
 	mkdirSync(join(directory, 'kit', '20-core-concepts'), { recursive: true });
@@ -27,25 +27,25 @@ test('generates canonical headers for per-document llms routes', () => {
 	const canonical = create_llms_canonical(directory);
 
 	expect(canonical).toEqual([
-		routes.header('/docs/kit/remote-functions/llms.txt', [
+		routes.header('/docs/kit/remote-functions.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/kit/remote-functions>; rel="canonical"'
 			}
 		]),
-		routes.header('/docs/svelte/$host/llms.txt', [
+		routes.header('/docs/svelte/$host.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/%24host>; rel="canonical"'
 			}
 		]),
-		routes.header('/docs/svelte/getting-started/llms.txt', [
+		routes.header('/docs/svelte/getting-started.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/getting-started>; rel="canonical"'
 			}
 		]),
-		routes.header('/docs/svelte/legacy-$$slots/llms.txt', [
+		routes.header('/docs/svelte/legacy-$$slots.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/legacy-%24%24slots>; rel="canonical"'
@@ -67,6 +67,10 @@ test('preserves existing Vercel configuration and generates unique rules within 
 		routes.rewrite(
 			'/opencode/schema.json',
 			'https://raw.githubusercontent.com/sveltejs/ai-tools/refs/heads/main/packages/opencode/schema.json'
+		),
+		routes.rewrite(
+			'/pi/schema.json',
+			'https://raw.githubusercontent.com/sveltejs/ai-tools/refs/heads/main/packages/pi/schema.json'
 		)
 	]);
 
@@ -79,6 +83,10 @@ test('preserves existing Vercel configuration and generates unique rules within 
 		canonical_headers.length
 	);
 	expect(canonical_headers.some((header) => header.source === '/docs/svelte/llms.txt')).toBe(false);
+	expect(canonical_headers.some((header) => header.source === '/docs/svelte.md')).toBe(false);
+	expect(
+		canonical_headers.some((header) => header.source === '/docs/svelte/getting-started.md')
+	).toBe(true);
 });
 
 test.each(['main', 'feature'])(
