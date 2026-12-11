@@ -13,23 +13,34 @@ function escape_value(pathname: string): string {
 	return pathname.replace(/\$/g, '%24');
 }
 
-export function create_llms_canonical(directory = docs_directory): HeaderRule[] {
+export function create_docs_headers(directory = docs_directory): HeaderRule[] {
 	return readdirSync(directory, { recursive: true, withFileTypes: true })
 		.filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'index.md')
-		.map((entry) => {
+		.flatMap((entry) => {
 			const relative_path = `${entry.parentPath.slice(directory.length + 1)}/${entry.name}`;
 			const [topic, section, file, extra] = relative_path.split('/');
 
-			if (!topic || !section || !file || extra) return null;
+			if (!topic || !section || !file || extra) return [];
 
 			const page = file.replace(/^\d+-/, '').replace(/\.md$/, '');
-			const canonical = `${domain}/docs/${topic}/${page}`;
+			const pathname = `/docs/${topic}/${page}`;
+			const url = `${domain}${pathname}`;
 
-			return routes.header(`/docs/${topic}/${page}.md`, [
-				{ key: 'Link', value: `<${escape_value(canonical)}>; rel="canonical"` }
-			]);
+			return [
+				routes.header(pathname, [
+					{
+						key: 'Link',
+						value: `<${escape_value(`${url}.md`)}>; rel="alternate"; type="text/markdown"`
+					}
+				]),
+				routes.header(`${pathname}.md`, [
+					{
+						key: 'Link',
+						value: `<${escape_value(url)}>; rel="canonical"`
+					}
+				])
+			];
 		})
-		.filter((header) => header !== null)
 		.sort((a, b) => a.source.localeCompare(b.source));
 }
 
@@ -58,7 +69,7 @@ export const config: VercelConfig = {
 			{ key: 'cross-origin-embedder-policy', value: 'require-corp' },
 			{ key: 'cross-origin-resource-policy', value: 'cross-origin' }
 		]),
-		...create_llms_canonical()
+		...create_docs_headers()
 	],
 	...(process.env.VERCEL_GIT_COMMIT_REF === 'main'
 		? { git: { deploymentEnabled: { next: false } } }
