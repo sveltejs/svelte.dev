@@ -65,11 +65,15 @@ export function handleFetch({ event, request, fetch }) {
 /** @type {import('@sveltejs/kit/hooks').Handle} */
 export async function handle({ event, resolve }) {
 	// Best effort to redirect from Svelte 4 docs to new docs
-	const destination = mappings.get(event.url.pathname);
+	// requests that prefer Markdown arrive here already redirected to the `.md` URL
+	const md = /^\/docs\/.+\.md$/.test(event.url.pathname) ? '.md' : '';
+	const pathname = md ? event.url.pathname.slice(0, -3) : event.url.pathname;
+
+	const destination = mappings.get(pathname);
 	if (destination) {
 		// TODO: change to `dev ? 307 : 308` if no reports of incorrect redirects
 		// (update: should we ever? We would prohibit us from ever changing that structure later on)
-		redirect(307, destination);
+		redirect(307, destination.startsWith('/docs/') ? destination + md : destination);
 	}
 
 	// For REPL. For some reason, the repl/+page.server.ts file is not working, so
@@ -84,21 +88,21 @@ export async function handle({ event, resolve }) {
 	}
 
 	// Redirect from old /docs/mcp/* to /docs/ai/*
-	if (event.url.pathname.startsWith('/docs/mcp')) {
-		redirect(308, event.url.pathname.replace('/docs/mcp', '/docs/ai'));
+	if (pathname.startsWith('/docs/mcp')) {
+		redirect(308, pathname.replace('/docs/mcp', '/docs/ai') + md);
 	}
 
 	// Redirect from old ai docs paths to new paths
-	if (event.url.pathname === '/docs/ai/plugin') {
-		redirect(307, '/docs/ai/claude-plugin');
+	if (pathname === '/docs/ai/plugin') {
+		redirect(307, '/docs/ai/claude-plugin' + md);
 	}
-	if (event.url.pathname === '/docs/ai/opencode-subagent') {
-		redirect(307, '/docs/ai/subagent');
+	if (pathname === '/docs/ai/opencode-subagent') {
+		redirect(307, '/docs/ai/subagent' + md);
 	}
 
 	// Redirect from renamed `sv add` add-on: mcp → ai-tools
-	if (event.url.pathname === '/docs/cli/mcp') {
-		redirect(307, '/docs/cli/ai-tools');
+	if (pathname === '/docs/cli/mcp') {
+		redirect(307, '/docs/cli/ai-tools' + md);
 	}
 
 	// Best effort to redirect from Svelte 3 tutorial to new tutorial
