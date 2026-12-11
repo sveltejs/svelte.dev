@@ -55,7 +55,7 @@ export const prefers_markdown: Array<{ has: Condition[]; missing?: Condition[] }
 
 // the hook has the same redirects because prerendering follows links to the old URLs
 const renamed_docs = [
-	{ source: '/docs/mcp/:path*', destination: '/docs/ai/:path*', permanent: true },
+	{ source: '/docs/mcp/:path+', destination: '/docs/ai/:path+', permanent: true },
 	...Object.entries({
 		'/docs/kit/assets': '/docs/kit/images',
 		'/docs/kit/configuration': '/docs/kit/@sveltejs-kit-vite',
