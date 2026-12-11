@@ -25,7 +25,8 @@ export function create_llms_canonical(directory = docs_directory): HeaderRule[] 
 			const page = file.replace(/^\d+-/, '').replace(/\.md$/, '');
 			const canonical = `${domain}/docs/${topic}/${page}`;
 
-			return routes.header(`/docs/${topic}/${page}.md`, [
+			// `{/}?` also matches the trailing slash variant, which Vercel serves too
+			return routes.header(`/docs/${topic}/${page}.md{/}?`, [
 				{ key: 'Link', value: `<${escape_value(canonical)}>; rel="canonical"` }
 			]);
 		})
