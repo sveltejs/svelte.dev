@@ -35,6 +35,7 @@ export const prefers_markdown = [
 /**
  * rewrites in vercel.ts lose to the prerendered HTML so these go ahead of the filesystem
  * @param {Route[]} routes
+ * @returns {Route[]}
  */
 export function negotiate_routes(routes) {
 	// the adapter's leading `continue` routes must still run first
