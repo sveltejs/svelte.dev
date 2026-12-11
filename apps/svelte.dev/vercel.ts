@@ -53,7 +53,7 @@ export const prefers_markdown: Array<{ has: Condition[]; missing?: Condition[] }
 	}
 ];
 
-// these go ahead of the Markdown redirect so an old URL reaches its new name first
+// the hook has the same redirects because prerendering follows links to the old URLs
 const renamed_docs = [
 	{ source: '/docs/mcp/:path*', destination: '/docs/ai/:path*', permanent: true },
 	...Object.entries({
@@ -79,6 +79,7 @@ export const config: VercelConfig = {
 	redirects: [
 		// Vercel also serves static files with a trailing slash, bypassing the canonical headers
 		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true },
+		// these come first so that an old URL reaches its new name before the `.md` redirect
 		...renamed_docs,
 		// a rewrite would lose to the prerendered HTML
 		...prefers_markdown.map((conditions) => ({

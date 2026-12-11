@@ -79,11 +79,15 @@ test('preserves existing Vercel configuration and generates unique rules within 
 		destination: '/docs/:topic/:page.md',
 		permanent: true
 	});
-
 	const sources = config.redirects!.map((redirect) => redirect.source);
 	expect(sources.indexOf('/docs/kit/assets')).toBeLessThan(
 		sources.indexOf('/docs/:topic/:page((?!modules$)[^/.]+)')
 	);
+	expect(config.redirects).toContainEqual({
+		source: '/docs/kit/assets',
+		destination: '/docs/kit/images',
+		permanent: false
+	});
 
 	expect(config.git).toEqual({ deploymentEnabled: { next: false } });
 
