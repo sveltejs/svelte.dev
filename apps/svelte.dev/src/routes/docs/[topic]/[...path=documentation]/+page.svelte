@@ -63,6 +63,7 @@
 
 <svelte:head>
 	<title>{data.document.metadata.title} • {topic_title} Docs</title>
+	<link rel="alternate" type="text/markdown" href="/{data.document.slug}.md" />
 
 	<meta name="twitter:title" content="{data.document.metadata.title} • {topic_title} Docs" />
 	<meta
