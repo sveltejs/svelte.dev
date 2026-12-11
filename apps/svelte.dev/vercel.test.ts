@@ -74,6 +74,10 @@ test('preserves existing Vercel configuration and generates unique rules within 
 		)
 	]);
 
+	expect(config.redirects).toEqual([
+		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true }
+	]);
+
 	expect(config.git).toEqual({ deploymentEnabled: { next: false } });
 
 	const canonical_headers = config.headers!.slice(2);
