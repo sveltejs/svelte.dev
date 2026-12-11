@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { routes, type VercelConfig, type HeaderRule } from '@vercel/config/v1';
+import { routes, type Condition, type VercelConfig, type HeaderRule } from '@vercel/config/v1';
 
 const domain = 'https://svelte.dev';
 const project_directory = existsSync(join(process.cwd(), 'content', 'docs'))
@@ -33,7 +33,34 @@ export function create_llms_canonical(directory = docs_directory): HeaderRule[] 
 		.sort((a, b) => a.source.localeCompare(b.source));
 }
 
+// `/docs/kit/modules` is a page of links to moved docs with no `.md` version
+const docs_page = '/docs/:topic/:page((?!modules$)[^/.]+)';
+const accept = (re: string): Condition => ({ type: 'header', key: 'accept', value: { re } });
+const markdown = (params: string) => `^(.*,)?\\s*text/markdown\\s*${params}\\s*(,.*)?$`;
+
+/**
+ * each entry is a case where the `Accept` header prefers Markdown to HTML
+ * the CDN matches patterns and cannot compare two q-values
+ * which leaves `text/markdown;q=0.9, text/html;q=0.8` served as HTML
+ */
+export const prefers_markdown: Array<{ has: Condition[]; missing?: Condition[] }> = [
+	// at q=1 nothing outranks it and it wins a tie because it was named
+	{ has: [accept(markdown('(;\\s*q=1(\\.0*)?)?'))] },
+	// at a lower nonzero q it only wins when no range covers HTML
+	{
+		has: [accept(markdown(';\\s*q=0\\.\\d*[1-9]\\d*'))],
+		missing: [accept('^.*(text/html|text/\\*|\\*/\\*).*$')]
+	}
+];
+
 export const config: VercelConfig = {
+	// a rewrite would lose to the prerendered HTML
+	redirects: prefers_markdown.map((conditions) => ({
+		source: docs_page,
+		destination: '/docs/:topic/:page.md',
+		permanent: false,
+		...conditions
+	})),
 	rewrites: [
 		routes.rewrite(
 			'/opencode/schema.json',
@@ -58,7 +85,8 @@ export const config: VercelConfig = {
 			{ key: 'cross-origin-embedder-policy', value: 'require-corp' },
 			{ key: 'cross-origin-resource-policy', value: 'cross-origin' }
 		]),
-		...create_llms_canonical()
+		...create_llms_canonical(),
+		routes.header(docs_page, [{ key: 'Vary', value: 'Accept' }])
 	],
 	...(process.env.VERCEL_GIT_COMMIT_REF === 'main'
 		? { git: { deploymentEnabled: { next: false } } }
