@@ -40,6 +40,18 @@ test('generates link headers for doc pages and per-document markdown routes', ()
 				value: '<https://svelte.dev/docs/kit/remote-functions>; rel="canonical"'
 			}
 		]),
+		routes.header('/docs/svelte/%24host', [
+			{
+				key: 'Link',
+				value: '<https://svelte.dev/docs/svelte/%24host.md>; rel="alternate"; type="text/markdown"'
+			}
+		]),
+		routes.header('/docs/svelte/%24host.md', [
+			{
+				key: 'Link',
+				value: '<https://svelte.dev/docs/svelte/%24host>; rel="canonical"'
+			}
+		]),
 		routes.header('/docs/svelte/$host', [
 			{
 				key: 'Link',
@@ -63,6 +75,19 @@ test('generates link headers for doc pages and per-document markdown routes', ()
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/getting-started>; rel="canonical"'
+			}
+		]),
+		routes.header('/docs/svelte/legacy-%24%24slots', [
+			{
+				key: 'Link',
+				value:
+					'<https://svelte.dev/docs/svelte/legacy-%24%24slots.md>; rel="alternate"; type="text/markdown"'
+			}
+		]),
+		routes.header('/docs/svelte/legacy-%24%24slots.md', [
+			{
+				key: 'Link',
+				value: '<https://svelte.dev/docs/svelte/legacy-%24%24slots>; rel="canonical"'
 			}
 		]),
 		routes.header('/docs/svelte/legacy-$$slots', [

@@ -26,20 +26,23 @@ export function create_docs_headers(directory = docs_directory): HeaderRule[] {
 			const pathname = `/docs/${topic}/${page}`;
 			const url = `${domain}${pathname}`;
 
-			return [
-				routes.header(pathname, [
+			// requests can arrive with `$` percent-encoded, which the literal source doesn't match
+			const sources = pathname.includes('$') ? [pathname, escape_value(pathname)] : [pathname];
+
+			return sources.flatMap((source) => [
+				routes.header(source, [
 					{
 						key: 'Link',
 						value: `<${escape_value(`${url}.md`)}>; rel="alternate"; type="text/markdown"`
 					}
 				]),
-				routes.header(`${pathname}.md`, [
+				routes.header(`${source}.md`, [
 					{
 						key: 'Link',
 						value: `<${escape_value(url)}>; rel="canonical"`
 					}
 				])
-			];
+			]);
 		})
 		.sort((a, b) => a.source.localeCompare(b.source));
 }
