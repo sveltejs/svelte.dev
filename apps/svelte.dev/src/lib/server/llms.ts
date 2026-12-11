@@ -26,7 +26,7 @@ const defaults: MinimizeOptions = {
 };
 
 export function remove_playground_links(content: string): string {
-	return content.replaceAll(/\[([^\]]+)\]\((https:\/\/svelte\.dev)?\/playground.+\)/g, '$1');
+	return content.replaceAll(/\[([^\]]+)\]\((https:\/\/svelte\.dev)?\/playground[^)]+\)/g, '$1');
 }
 
 export function remove_llm_ignore_blocks(content: string): string {

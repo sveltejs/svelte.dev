@@ -1,15 +1,19 @@
 {
-	"name": "@sveltejs/adapter-cloudflare",
-	"npm_description": "Adapts SvelteKit applications for Cloudflare Workers or Cloudflare Pages",
-	"repo_url": "https://github.com/sveltejs/kit",
-	"authors": ["rich_harris", "svelte-admin", "conduitry"],
-	"homepage": "https://svelte.dev/docs/kit/adapter-cloudflare",
-	"version": "8.0.2",
-	"downloads": 514308,
-	"github_stars": 20836,
-	"updated": "2026-10-29T23:50:03.469Z",
-	"kit_range": "^3.0.0-next.0",
-	"typescript": true,
-	"runes": false,
-	"last_rune_check_version": "7.0.1"
+  "name": "@sveltejs/adapter-cloudflare",
+  "npm_description": "Adapts SvelteKit applications for Cloudflare Workers",
+  "repo_url": "https://github.com/sveltejs/kit",
+  "authors": [
+    "rich_harris",
+    "svelte-admin",
+    "conduitry"
+  ],
+  "homepage": "https://svelte.dev/docs/kit/adapter-cloudflare",
+  "version": "9.0.1",
+  "downloads": 629177,
+  "github_stars": 20836,
+  "updated": "2026-11-25T20:53:36.324Z",
+  "kit_range": "^3.0.0-next.0",
+  "typescript": true,
+  "runes": false,
+  "last_rune_check_version": "7.0.1"
 }
