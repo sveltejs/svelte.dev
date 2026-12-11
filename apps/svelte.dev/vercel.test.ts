@@ -27,25 +27,25 @@ test('generates canonical headers for per-document markdown routes', () => {
 	const canonical = create_llms_canonical(directory);
 
 	expect(canonical).toEqual([
-		routes.header('/docs/kit/remote-functions.md{/}?', [
+		routes.header('/docs/kit/remote-functions.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/kit/remote-functions>; rel="canonical"'
 			}
 		]),
-		routes.header('/docs/svelte/$host.md{/}?', [
+		routes.header('/docs/svelte/$host.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/%24host>; rel="canonical"'
 			}
 		]),
-		routes.header('/docs/svelte/getting-started.md{/}?', [
+		routes.header('/docs/svelte/getting-started.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/getting-started>; rel="canonical"'
 			}
 		]),
-		routes.header('/docs/svelte/legacy-$$slots.md{/}?', [
+		routes.header('/docs/svelte/legacy-$$slots.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/legacy-%24%24slots>; rel="canonical"'
@@ -74,6 +74,10 @@ test('preserves existing Vercel configuration and generates unique rules within 
 		)
 	]);
 
+	expect(config.redirects).toEqual([
+		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true }
+	]);
+
 	expect(config.git).toEqual({ deploymentEnabled: { next: false } });
 
 	const canonical_headers = config.headers!.slice(2);
@@ -83,9 +87,9 @@ test('preserves existing Vercel configuration and generates unique rules within 
 		canonical_headers.length
 	);
 	expect(canonical_headers.some((header) => header.source === '/docs/svelte/llms.txt')).toBe(false);
-	expect(canonical_headers.some((header) => header.source === '/docs/svelte.md{/}?')).toBe(false);
+	expect(canonical_headers.some((header) => header.source === '/docs/svelte.md')).toBe(false);
 	expect(
-		canonical_headers.some((header) => header.source === '/docs/svelte/getting-started.md{/}?')
+		canonical_headers.some((header) => header.source === '/docs/svelte/getting-started.md')
 	).toBe(true);
 });
 

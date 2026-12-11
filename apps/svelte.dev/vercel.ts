@@ -25,8 +25,7 @@ export function create_llms_canonical(directory = docs_directory): HeaderRule[] 
 			const page = file.replace(/^\d+-/, '').replace(/\.md$/, '');
 			const canonical = `${domain}/docs/${topic}/${page}`;
 
-			// `{/}?` also matches the trailing slash variant, which Vercel serves too
-			return routes.header(`/docs/${topic}/${page}.md{/}?`, [
+			return routes.header(`/docs/${topic}/${page}.md`, [
 				{ key: 'Link', value: `<${escape_value(canonical)}>; rel="canonical"` }
 			]);
 		})
@@ -44,6 +43,10 @@ export const config: VercelConfig = {
 			'/pi/schema.json',
 			'https://raw.githubusercontent.com/sveltejs/ai-tools/refs/heads/main/packages/pi/schema.json'
 		)
+	],
+	redirects: [
+		// Vercel also serves static files with a trailing slash, bypassing the canonical headers
+		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true }
 	],
 	headers: [
 		...(process.env.VERCEL_GIT_COMMIT_REF === 'main'
