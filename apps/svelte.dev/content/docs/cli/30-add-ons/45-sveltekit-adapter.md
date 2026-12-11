@@ -34,8 +34,6 @@ npx sv add sveltekit-adapter="adapter:node"
 
 ### cloudflare target
 
-> [!NOTE] This option was removed in `sv` 1.10, as [`@sveltejs/adapter-cloudflare`](/docs/kit/adapter-cloudflare) dropped support for Cloudflare Pages in version 9.
-
 Whether to deploy to Cloudflare Workers or Pages. Only available for `cloudflare` adapter.
 
 ```sh
