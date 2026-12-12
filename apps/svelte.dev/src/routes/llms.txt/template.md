@@ -2,6 +2,10 @@
 
 > Svelte is a UI framework that uses a compiler to let you write breathtakingly concise components that do minimal work in the browser, using languages you already know — HTML, CSS and JavaScript.
 
+## Create a project
+
+Use `npx sv create` to scaffold a new SvelteKit project. See the [`sv create` documentation](https://svelte.dev/docs/cli/sv-create) for options.
+
 ## Documentation Sets
 
 - [Abridged documentation](https://svelte.dev/llms-medium.txt): A shorter version of the Svelte and SvelteKit documentation, with examples and non-essential content removed
