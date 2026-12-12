@@ -6,10 +6,10 @@
     "ernest-general-translation"
   ],
   "homepage": "https://paraglidejs.com",
-  "version": "3.2.2",
-  "downloads": 1360881,
-  "github_stars": 776,
-  "updated": "2026-11-10T23:52:03.955Z",
+  "version": "3.5.0",
+  "downloads": 1350570,
+  "github_stars": 830,
+  "updated": "2026-12-05T05:39:52.613Z",
   "typescript": true,
   "runes": false,
   "last_rune_check_version": "2.0.11"

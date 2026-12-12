@@ -8,10 +8,10 @@
     "conduitry"
   ],
   "homepage": "https://github.com/sveltejs/vite-plugin-svelte#readme",
-  "version": "7.3.2",
-  "downloads": 5976594,
+  "version": "7.3.3",
+  "downloads": 6787146,
   "github_stars": 1041,
-  "updated": "2026-11-23T18:36:13.844Z",
+  "updated": "2026-12-03T08:24:46.402Z",
   "svelte_range": "^5.46.4",
   "typescript": true,
   "runes": false,
