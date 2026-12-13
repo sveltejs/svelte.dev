@@ -56,6 +56,7 @@ export interface BundleOptions {
 	fragments?: 'html' | 'tree';
 	async?: boolean;
 	customRenderer?: boolean;
+	scopedComponentStyles?: boolean;
 	aliases?: Record<string, string>;
 }
 

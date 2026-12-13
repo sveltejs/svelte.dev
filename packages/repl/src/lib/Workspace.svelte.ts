@@ -97,6 +97,7 @@ export interface ExposedCompilerOptions {
 	fragments: 'html' | 'tree' | undefined;
 	async: boolean;
 	customRenderer: boolean;
+	scopedComponentStyles: boolean;
 }
 
 export class Workspace {
@@ -112,7 +113,8 @@ export class Workspace {
 		// doesn't support it
 		fragments: undefined,
 		async: true,
-		customRenderer: false
+		customRenderer: true,
+		scopedComponentStyles: true
 	});
 	compiled = $state<Record<string, Compiled>>({});
 
@@ -125,6 +127,7 @@ export class Workspace {
 	#tailwind = $state(false);
 	supports_async = $state(true);
 	supports_custom_renderer = $state(false);
+	supports_scoped_component_styles = $state(false);
 
 	#handlers = {
 		hover: new Set<(pos: number | null) => void>(),
@@ -427,6 +430,7 @@ export class Workspace {
 			aliases?: Record<string, string>;
 			async?: boolean;
 			customRenderer?: boolean;
+			scopedComponentStyles?: boolean;
 		},
 		selected?: string
 	) {
@@ -436,7 +440,8 @@ export class Workspace {
 		this.#compiler_options = {
 			...this.#compiler_options,
 			async: options.async ?? true,
-			customRenderer: options.customRenderer ?? false
+			customRenderer: options.customRenderer ?? true,
+			scopedComponentStyles: options.scopedComponentStyles ?? true
 		};
 
 		const bundle = this.set(new_files, selected);
