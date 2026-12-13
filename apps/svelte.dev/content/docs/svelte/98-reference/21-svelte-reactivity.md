@@ -52,7 +52,7 @@ class MediaQuery extends ReactiveValue<boolean> {/*…*/}
 <div class="ts-block-property">
 
 ```dts
-constructor(query: string, fallback?: boolean);
+constructor(query: string, fallback?: boolean | undefined);
 ```
 
 <div class="ts-block-property-details">

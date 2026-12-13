@@ -638,9 +638,11 @@ unmount(app, { outro: true });
 ```dts
 function unmount(
 	component: Record<string, any>,
-	options?: {
-		outro?: boolean;
-	}
+	options?:
+		| {
+				outro?: boolean;
+		  }
+		| undefined
 ): Promise<void>;
 ```
 

@@ -81,10 +81,12 @@ function migrate(
 	{
 		filename,
 		use_ts
-	}?: {
-		filename?: string;
-		use_ts?: boolean;
-	}
+	}?:
+		| {
+				filename?: string;
+				use_ts?: boolean;
+		  }
+		| undefined
 ): {
 	code: string;
 };
@@ -160,9 +162,11 @@ For example, it can be used to convert a `<style lang="sass">` block into vanill
 function preprocess(
 	source: string,
 	preprocessor: PreprocessorGroup | PreprocessorGroup[],
-	options?: {
-		filename?: string;
-	}
+	options?:
+		| {
+				filename?: string;
+		  }
+		| undefined
 ): Promise<Processed>;
 ```
 
