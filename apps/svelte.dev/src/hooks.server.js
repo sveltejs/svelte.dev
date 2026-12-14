@@ -1,4 +1,5 @@
 import { redirect } from '@sveltejs/kit';
+import { create_error_response } from '#lib/server/agents.ts';
 
 const mappings = new Map([
 	// kit docs (kit.svelte.dev/docs/X → svelte.dev/docs/kit/X)
@@ -118,5 +119,5 @@ export async function handle({ event, resolve }) {
 		}
 	});
 
-	return response;
+	return create_error_response(response, event.request, event.url.pathname);
 }
