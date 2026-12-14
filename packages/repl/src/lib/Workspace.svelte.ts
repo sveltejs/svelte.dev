@@ -113,7 +113,7 @@ export class Workspace {
 		// doesn't support it
 		fragments: undefined,
 		async: true,
-		customRenderer: true,
+		customRenderer: false,
 		scopedComponentStyles: true
 	});
 	compiled = $state<Record<string, Compiled>>({});
