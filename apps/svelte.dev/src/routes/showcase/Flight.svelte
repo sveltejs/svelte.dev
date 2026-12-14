@@ -137,8 +137,8 @@ instead. only where the browser can tie an animation to scrolling
 	   moves it along, and handed down to what it holds as the sum it comes to */
 	/* and how far on they have all gone after the last has had its turn in front, which takes
 	   them all on up the tail and away, the last with them, so nothing is left standing. over
-	   a good part of a window of scrolling, by the end of which the first category has come in
-	   under them, so the window is never left empty between the two */
+	   a small part of a window of scrolling, quickly, since the first category waits for them to
+	   go before it comes in where they were */
 	@property --gone {
 		syntax: '<number>';
 		inherits: false;
@@ -166,7 +166,7 @@ instead. only where the browser can tie an animation to scrolling
 		animation-timeline: scroll(root block), scroll(root block);
 		animation-range:
 			0px calc((var(--n) - 1) * var(--step)),
-			calc((var(--n) - 1) * var(--step)) calc((var(--n) - 1) * var(--step) + 36vh);
+			calc((var(--n) - 1) * var(--step)) calc((var(--n) - 1) * var(--step) + 16vh);
 	}
 
 	@keyframes flown {

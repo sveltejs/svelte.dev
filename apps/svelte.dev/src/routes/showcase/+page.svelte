@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { arrange } from './arrange.ts';
 	import Category from './Category.svelte';
-	import Crowd from './Crowd.svelte';
+	import World from './World.svelte';
 	import Hero from './Hero.svelte';
 	import Mosaic from './Mosaic.svelte';
 	import Outro from './Outro.svelte';
@@ -55,10 +55,9 @@
 			// there, which is above the nav where that is at the bottom
 			const top = pin ? parseFloat(getComputedStyle(pin).top) : NaN;
 			const held = Number.isNaN(top) ? innerHeight : top + pin!.offsetHeight;
-			// and a little way up from there, which is as soon as the last of the hero's sites has
-			// gone up out of the way, while they are all still to be seen going, so the window is
-			// never left with nothing coming
-			const line = Math.round(innerHeight - held + innerHeight * 0.09);
+			// and a little way up from there, which is as the last of the hero's sites fade out
+			// where it will be, so it comes in as they go and the window is never left empty
+			const line = Math.round(innerHeight - held + innerHeight * 0.1);
 
 			observer = new IntersectionObserver(
 				([entry]) => {
@@ -78,7 +77,9 @@
 						index.classList.add('waiting');
 					}
 				},
-				{ rootMargin: `0px 0px -${line}px 0px` }
+				// everything above that too, however far, so a jump straight past the hero, by a link
+				// or the end key, is seen as well as scrolling through it, and the list is not left hidden
+				{ rootMargin: `1000000px 0px -${line}px 0px` }
 			);
 			observer.observe(mark);
 		}
@@ -126,7 +127,7 @@
 		{/each}
 
 		<Category id="also" title="And many more">
-			<Crowd sites={more} />
+			<World sites={more} />
 		</Category>
 
 		<Outro />
@@ -164,10 +165,15 @@
 				visibility: visible;
 			}
 
-			/* up into the hero, into the room its sites leave as the last of them flies off, so
-			   the window is not left empty between the hero and the first category */
+			/* up into the hero, to where its sites were, so that once the last of them has gone
+			   little of the window is left empty above the first category */
 			:global(html:not(.showcase-paused)) .index {
-				margin-top: -40vh;
+				margin-top: -53vh;
+
+				/* further where the window is wide, and the hero's heading takes less of it */
+				@media (min-width: 40em) {
+					margin-top: -64vh;
+				}
 			}
 		}
 	}
@@ -195,6 +201,31 @@
 
 	.index:global(.waiting) > :global(.category:first-child) :global(.site:nth-child(4)) {
 		translate: none;
+	}
+
+	/* the rest of the sites and all after them are held back too, without which the bottom of
+	   the window shows them under the hero while its sites are still flying */
+	.index:global(.waiting) > :global(.category:first-child) :global(.site:nth-child(n + 5)),
+	.index:global(.waiting) > :global(:not(.category:first-child)) {
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+
+	/* and are back at once, all together, so nothing further down is waited for by anyone
+	   scrolling straight past the hero */
+	.index:global(.arriving) > :global(.category:first-child) :global(.site:nth-child(n + 5)),
+	.index:global(.arriving) > :global(:not(.category:first-child)),
+	.index:global(.returning) > :global(.category:first-child) :global(.site:nth-child(n + 5)),
+	.index:global(.returning) > :global(:not(.category:first-child)) {
+		transition: opacity 0.15s;
+	}
+
+	:global(html.showcase-paused)
+		.index:global(.waiting)
+		> :global(.category:first-child)
+		:global(.site:nth-child(n + 5)),
+	:global(html.showcase-paused) .index:global(.waiting) > :global(:not(.category:first-child)) {
+		opacity: 1;
 	}
 
 	/* nothing flies where motion is paused, so there is nothing for it to keep clear of */
