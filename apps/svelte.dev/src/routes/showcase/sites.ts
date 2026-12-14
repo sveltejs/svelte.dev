@@ -1,6 +1,7 @@
 // check a new site uses svelte, then run pnpm sync-showcase <id> in apps/svelte.dev
-// a new site goes in MORE at the end of this file, to show in the rows after the categories. it
-// is only left out of MORE, to show in its category, when a maintainer picks it for that by hand
+// a new site goes in MORE at the end of this file, and where it is from in places.ts, to show on
+// the wall round the globe after the categories. it is only left out of MORE, to show in its
+// category, when a maintainer picks it for that by hand
 // the first in each category is shown larger, so make it well known with a good screenshot
 // the rest go from best known down by their rank on https://tranco-list.eu, unranked last
 // the rest of how to add one is in scripts/sync-showcase/README.md
@@ -1014,12 +1015,8 @@ const HERO = [
 
 /**
  * every site not picked by hand for its category, shown after the categories rather than in them,
- * in rows that drift off either side of the window. the rows are cut from this in turn, as many to
- * each as the others, and each runs on into itself, so in this order no two beside each other in a
- * row, nor its last and its first, are alike in colour: a light one sits between dark or coloured
- * ones. about half are light, so each row has its share of them, and of the dark and of the
- * colourful ones between, rather than one row being pale and the next dark. put them in order again
- * when one is added or taken away, since that moves where the rows are cut
+ * on a wall round a globe, by where in the world each is from. that is in places.ts, and one with
+ * no place there is not shown, so give a new one its place too. the order here does not matter
  */
 const MORE = [
 	'modulus',
