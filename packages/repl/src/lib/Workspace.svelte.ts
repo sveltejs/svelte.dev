@@ -440,7 +440,7 @@ export class Workspace {
 		this.#compiler_options = {
 			...this.#compiler_options,
 			async: options.async ?? true,
-			customRenderer: options.customRenderer ?? true,
+			customRenderer: options.customRenderer ?? false,
 			scopedComponentStyles: options.scopedComponentStyles ?? true
 		};
 
