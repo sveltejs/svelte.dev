@@ -18,7 +18,7 @@
 	<meta name="description" content={data.metadata.description} />
 
 	<meta name="twitter:image" content="https://svelte.dev/blog/{page.params.slug}/card.png" />
-	<meta name="og:image" content="https://svelte.dev/blog/{page.params.slug}/card.png" />
+	<meta property="og:image" content="https://svelte.dev/blog/{page.params.slug}/card.png" />
 </svelte:head>
 
 <article>
