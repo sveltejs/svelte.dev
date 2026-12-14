@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { create_error_response } from '#lib/server/agents.ts';
+import { negotiate_error_page } from '#lib/server/agents.ts';
 
 const mappings = new Map([
 	// kit docs (kit.svelte.dev/docs/X → svelte.dev/docs/kit/X)
@@ -119,5 +119,9 @@ export async function handle({ event, resolve }) {
 		}
 	});
 
-	return create_error_response(response, event.request, event.url.pathname);
+	if (response.status >= 400) {
+		return negotiate_error_page(response, event.request, event.url.pathname);
+	}
+
+	return response;
 }
