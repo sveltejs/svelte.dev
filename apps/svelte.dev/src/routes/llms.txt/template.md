@@ -4,8 +4,8 @@
 
 ## How agents should use this site
 
-- Fetch documentation as Markdown instead of scraping HTML: append `.md` to any documentation page, for example https://svelte.dev/docs/svelte/$state.md, or pick one of the documentation sets below
-- Connect to the Svelte MCP server at https://mcp.svelte.dev/mcp when writing Svelte code. Its `list-sections` and `get-documentation` tools retrieve the relevant documentation, and `svelte-autofixer` checks generated components with static analysis. See [Svelte AI documentation](https://svelte.dev/docs/ai/overview) for setup
+- Fetch documentation as Markdown instead of scraping HTML: append `.md` to any documentation page, for example https://svelte.dev/docs/svelte/$state.md
+- Connect to the Svelte MCP server at https://mcp.svelte.dev/mcp when writing Svelte code. See the [Svelte AI documentation](https://svelte.dev/docs/ai/overview) for setup and its tools
 - Search the documentation with the index at https://svelte.dev/content.json
 
 ## Documentation Sets
