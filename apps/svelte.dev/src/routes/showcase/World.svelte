@@ -43,8 +43,11 @@ northern sites in the top rows. where motion is paused or reduced it moves only 
 	const ROWS = 5;
 	const mid = (ROWS - 1) / 2;
 
-	/** how far north the globe faces. it turns east and west only, never tipped */
-	const NORTH = 30;
+	/**
+	 * how far north the globe faces, towards where most of the sites are, without the south
+	 * squeezed out of sight. it turns east and west only, never tipped
+	 */
+	const NORTH = 20;
 
 	/**
 	 * the sites that have somewhere to be, from west to east in columns down the wall, the most
