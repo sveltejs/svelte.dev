@@ -2,7 +2,6 @@
 
 > Svelte is a UI framework that uses a compiler to let you write breathtakingly concise components that do minimal work in the browser, using languages you already know — HTML, CSS and JavaScript.
 
-
 ## How agents should use this site
 
 - Fetch documentation as Markdown instead of scraping HTML: append `.md` to any documentation page, for example https://svelte.dev/docs/svelte/$state.md, or pick one of the documentation sets below
