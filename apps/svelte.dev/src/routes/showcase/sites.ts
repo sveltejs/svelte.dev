@@ -884,16 +884,6 @@ export const sites: Site[] = [
 	},
 
 	{
-		id: 'stack-overflow-survey',
-		name: 'Stack Overflow Developer Survey',
-		url: 'https://survey.stackoverflow.co/',
-		description: 'The largest survey of people who code',
-		category: 'developers',
-		// the window alone, since the rest of the page adds little, from its left, where its heading
-		// is, when it is cropped to the taller large tile
-		screenshot: { height: 900, position: 'left top' }
-	},
-	{
 		id: 'stack-overflow',
 		name: 'Stack Overflow',
 		url: 'https://stackoverflow.com/questions',
@@ -902,6 +892,15 @@ export const sites: Site[] = [
 		category: 'developers',
 		// the window alone, since the rest of the page adds little
 		screenshot: { headed: true, height: 900 }
+	},
+	{
+		id: 'stack-overflow-survey',
+		name: 'Stack Overflow Developer Survey',
+		url: 'https://survey.stackoverflow.co/',
+		description: 'The largest survey of people who code',
+		category: 'developers',
+		// the window alone, since the rest of the page adds little
+		screenshot: { height: 900 }
 	},
 	{
 		id: 'crates-io',
@@ -958,6 +957,15 @@ export const sites: Site[] = [
 		// from its clip, so the two match
 		screenshot: { from_clip: true },
 		clip: true
+	},
+	{
+		id: 'superlogical',
+		name: 'Superlogical',
+		url: 'https://www.superlogical.com/',
+		description: 'Building the multiplexer for all work.',
+		category: 'developers',
+		// the window alone, which its two panels are laid out to fill
+		screenshot: { height: 900 }
 	},
 	{
 		id: 'pocketbase',
@@ -1068,7 +1076,8 @@ const MORE = [
 	'cave-of-the-mounds',
 	'swehl',
 	'halfspace',
-	'apple-music-100-best'
+	'apple-music-100-best',
+	'stack-overflow-survey'
 ];
 
 /** the sites with the given ids, in that order, which fails the build on one that is not a site */
