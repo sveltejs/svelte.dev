@@ -23,7 +23,7 @@ function describe(status: number, pathname: string) {
 }
 
 /** Returns an HTML error page as Markdown when the client asks for it */
-export function negotiate_error_page(
+export function negotiate_error_content_type(
 	response: Response,
 	request: Request,
 	pathname: string

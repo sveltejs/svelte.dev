@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { negotiate_error_page } from './agents.ts';
+import { negotiate_error_content_type } from './agents.ts';
 
 const html = (status = 404) =>
 	new Response('<h1>Not found!</h1>', {
@@ -10,7 +10,11 @@ const html = (status = 404) =>
 const request = (accept: string) => new Request('https://svelte.dev/nope', { headers: { accept } });
 
 test('Markdown 404 explains the error and links to the docs', async () => {
-	const response = negotiate_error_page(html(), request('text/markdown, text/html, */*'), '/nope');
+	const response = negotiate_error_content_type(
+		html(),
+		request('text/markdown, text/html, */*'),
+		'/nope'
+	);
 	const body = await response.text();
 
 	expect(response.status).toBe(404);
@@ -23,7 +27,7 @@ test('Markdown 404 explains the error and links to the docs', async () => {
 });
 
 test('other statuses get their own wording', async () => {
-	const response = negotiate_error_page(html(500), request('text/markdown'), '/nope');
+	const response = negotiate_error_content_type(html(500), request('text/markdown'), '/nope');
 
 	expect(response.status).toBe(500);
 	expect(await response.text()).toMatch(/^# 500: Something went wrong\n/);
@@ -31,7 +35,7 @@ test('other statuses get their own wording', async () => {
 
 test('browsers still get the HTML error page', async () => {
 	const accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
-	const response = negotiate_error_page(html(), request(accept), '/nope');
+	const response = negotiate_error_content_type(html(), request(accept), '/nope');
 
 	expect(response.status).toBe(404);
 	expect(response.headers.get('content-type')).toBe('text/html');
@@ -42,5 +46,5 @@ test('browsers still get the HTML error page', async () => {
 
 test('non-HTML errors are untouched', () => {
 	const json = Response.json({ message: 'Not Found' }, { status: 404 });
-	expect(negotiate_error_page(json, request('text/markdown'), '/api')).toBe(json);
+	expect(negotiate_error_content_type(json, request('text/markdown'), '/api')).toBe(json);
 });
