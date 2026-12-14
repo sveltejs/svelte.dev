@@ -1,24 +1,18 @@
 function describe(status: number, pathname: string) {
 	if (status === 404) {
-		return {
-			title: 'Not found',
-			message: `There is no page at ${pathname}.`,
-			hint: 'Check the path against llms.txt, or search the documentation index.'
-		};
+		return { title: 'Not found', message: `There is no page at ${pathname}.` };
 	}
 
 	if (status >= 500) {
 		return {
 			title: 'Something went wrong',
-			message: `The server failed to render ${pathname}.`,
-			hint: 'Retry the request. If the error persists, report it at https://github.com/sveltejs/svelte.dev/issues.'
+			message: `The server failed to render ${pathname}. Retry the request, and if the error persists, report it at https://github.com/sveltejs/svelte.dev/issues.`
 		};
 	}
 
 	return {
 		title: 'Request failed',
-		message: `The request for ${pathname} could not be completed.`,
-		hint: 'Check the request against the documentation or llms.txt.'
+		message: `The request for ${pathname} could not be completed.`
 	};
 }
 
@@ -36,7 +30,7 @@ export function negotiate_error_content_type(
 	// browsers don't list Markdown, so they keep the HTML page
 	if (!request.headers.get('accept')?.toLowerCase().includes('text/markdown')) return response;
 
-	const { title, message, hint } = describe(status, pathname);
+	const { title, message } = describe(status, pathname);
 	const headers = new Headers(response.headers);
 	headers.delete('content-length');
 	headers.delete('etag');
@@ -44,7 +38,7 @@ export function negotiate_error_content_type(
 
 	const body = `# ${status}: ${title}
 
-${message} ${hint}
+${message}
 
 - [Documentation](https://svelte.dev/docs)
 - [Documentation for LLMs](https://svelte.dev/llms.txt)
