@@ -94,14 +94,12 @@ export function create_error_response(
 	if (!response.headers.get('content-type')?.startsWith('text/html')) return response;
 
 	const format = negotiate(request.headers.get('accept'));
+	response.headers.append('Vary', 'Accept');
+	if (format === 'html') return response;
+
 	const headers = new Headers(response.headers);
-	headers.append('Vary', 'Accept');
 	headers.delete('content-length');
 	headers.delete('etag');
-
-	if (format === 'html') {
-		return new Response(response.body, { status: response.status, headers });
-	}
 
 	if (format === 'markdown') {
 		headers.set('Content-Type', 'text/markdown; charset=utf-8');

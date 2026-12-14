@@ -80,6 +80,7 @@ describe('error responses', () => {
 		expect(response.status).toBe(404);
 		expect(response.headers.get('content-type')).toBe('text/html');
 		expect(response.headers.get('vary')).toBe('Accept');
+		expect(response.headers.get('content-length')).toBe('19');
 		expect(await response.text()).toBe('<h1>Not found!</h1>');
 	});
 
