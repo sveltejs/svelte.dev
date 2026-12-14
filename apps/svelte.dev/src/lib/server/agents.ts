@@ -40,7 +40,6 @@ export function negotiate_error_content_type(
 
 ${message}
 
-- [Documentation](https://svelte.dev/docs)
 - [Documentation for LLMs](https://svelte.dev/llms.txt)
 - [Search index](https://svelte.dev/content.json)
 `;
