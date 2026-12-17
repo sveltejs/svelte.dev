@@ -1,9 +1,9 @@
 <script>
 	import { Icon } from '@sveltejs/site-kit/components';
 	// @ts-expect-error
-	import MachineDesktop from './svelte-machine-desktop.png?w=1200;2000;2800;4400&format=avif;webp;png;&as=picture';
+	import MachineDesktop from './svelte-machine-desktop.png?w=1200;2000;2800;4400&format=avif;webp;png&as=picture';
 	// @ts-expect-error
-	import MachineMobile from './svelte-machine-mobile.png?w=960&format=avif;webp;png;&as=picture';
+	import MachineMobile from './svelte-machine-mobile.png?w=960&format=avif;webp;png&as=picture';
 </script>
 
 <div class="hero">
@@ -59,12 +59,32 @@
 			height: 200%;
 			left: 0;
 			top: -8rem; /* prevent cutoff on overscroll */
-			background: linear-gradient(to bottom, transparent, var(--sk-bg-1)),
+			background:
+				linear-gradient(to bottom, transparent, var(--sk-bg-1)),
 				radial-gradient(circle at 40% 30%, rgb(235, 243, 249), rgb(214, 222, 228));
 		}
 
+		:root:not(.light) &::before {
+			@media (prefers-color-scheme: dark) {
+				background:
+					linear-gradient(to bottom, transparent, var(--sk-bg-1)),
+					radial-gradient(
+						64.14% 72.25% at 47.58% 31.75%,
+						hsl(209deg 6% 47% / 52%) 0%,
+						hsla(0, 0%, 100%, 0) 100%
+					),
+					linear-gradient(
+						92.4deg,
+						hsl(210, 7%, 16%) 14.67%,
+						hsl(0deg 0% 0% / 48%) 54.37%,
+						hsla(207, 22%, 13%, 0.62) 92.49%
+					),
+					linear-gradient(0deg, hsl(204, 38%, 20%), hsl(204, 10%, 90%));
+			}
+		}
 		:root.dark &::before {
-			background: linear-gradient(to bottom, transparent, var(--sk-bg-1)),
+			background:
+				linear-gradient(to bottom, transparent, var(--sk-bg-1)),
 				radial-gradient(
 					64.14% 72.25% at 47.58% 31.75%,
 					hsl(209deg 6% 47% / 52%) 0%,
@@ -106,12 +126,17 @@
 		font-size: 2rem;
 		color: var(--sk-fg-accent);
 		text-transform: uppercase;
+		text-decoration: none;
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
+
+		&:hover {
+			text-decoration: underline;
+		}
 	}
 
-	@media (min-width: 800px) {
+	@media (min-width: 50em) {
 		.hero-content {
 			--width: clamp(60rem, 50vw, 80rem);
 			align-items: start;
@@ -128,7 +153,7 @@
 		}
 	}
 
-	@media (min-width: 1400px) {
+	@media (min-width: 87.5em) {
 		.hero {
 			height: calc(20rem + 20vw);
 			padding: 10rem 0 0 0;

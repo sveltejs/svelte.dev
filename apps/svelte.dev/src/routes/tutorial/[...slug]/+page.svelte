@@ -16,14 +16,15 @@
 	import Controls from './Controls.svelte';
 	import Editor from '@sveltejs/repl/editor';
 	import type { Snapshot, PageProps } from './$types.js';
+	import { MediaQuery } from 'svelte/reactivity';
 
 	let { data }: PageProps = $props();
 
+	// svelte-ignore state_referenced_locally
 	let path = data.exercise.path;
 	let show_editor = $state(false);
 	let show_filetree = $state(false);
 	let paused = $state(false);
-	let w = $state(1000);
 
 	let previous_files: Item[] = [];
 
@@ -166,6 +167,25 @@
 	let a = $derived(create_files(data.exercise.a));
 	let b = $derived(create_files({ ...data.exercise.a, ...data.exercise.b }));
 
+	let constraints = $derived.by(() => {
+		const can_create = new Set(data.exercise.editing_constraints.create ?? []);
+		const can_remove = new Set(data.exercise.editing_constraints.remove ?? []);
+
+		for (const key of Object.keys(a)) {
+			if (!Object.hasOwn(b, key)) {
+				can_remove.add(key);
+			}
+		}
+
+		for (const key of Object.keys(b)) {
+			if (!Object.hasOwn(a, key)) {
+				can_create.add(key);
+			}
+		}
+
+		return { can_create, can_remove };
+	});
+
 	// svelte-ignore state_referenced_locally
 	const workspace = new Workspace(Object.values(a), {
 		initial: data.exercise.focus,
@@ -181,7 +201,9 @@
 	solution.set(b);
 
 	// for the things we can't do with media queries
-	let mobile = $derived(w < 800);
+	// matches the CSS breakpoint below
+	const mobile_query = new MediaQuery('max-width: 49.9375em', false);
+	let mobile = $derived(mobile_query.current);
 
 	$effect(() => {
 		// TODO get rid of this store/effect
@@ -232,7 +254,6 @@
 </svelte:head>
 
 <svelte:window
-	bind:innerWidth={w}
 	onpopstate={(e) => {
 		const q = new URLSearchParams(location.search);
 		const file = q.get('file');
@@ -260,12 +281,13 @@
 	/>
 
 	<div class="top" class:offset={show_editor}>
-		<SplitPane id="main" type="horizontal" min="360px" max="50%" pos="33%">
+		<SplitPane id="main" type="columns" min="360px" max="50%" pos="33%">
 			{#snippet a()}
 				<section class="content">
 					<Sidebar
 						bind:sidebar
 						exercise={data.exercise}
+						related={data.related}
 						on:select={(e) => {
 							navigate_to_file(e.detail.file);
 						}}
@@ -274,14 +296,14 @@
 			{/snippet}
 
 			{#snippet b()}
-				<SplitPane type="vertical" min="100px" max="-4.1rem" pos="50%">
+				<SplitPane type="rows" min="100px" max="-4.1rem" pos="50%">
 					{#snippet a()}
 						<SplitPane
 							id="editor"
-							type={mobile ? 'vertical' : 'horizontal'}
-							min="120px"
-							max="300px"
-							pos="200px"
+							type={mobile ? 'rows' : 'columns'}
+							min={mobile ? '40px' : '120px'}
+							max={mobile ? '40px' : '300px'}
+							pos={mobile ? '40px' : '200px'}
 						>
 							{#snippet a()}
 								<section class="navigator">
@@ -293,7 +315,7 @@
 											) ?? 'Files'}
 										</button>
 									{:else}
-										<Filetree exercise={data.exercise} {workspace} />
+										<Filetree exercise={data.exercise} {workspace} {constraints} />
 									{/if}
 								</section>
 							{/snippet}
@@ -315,7 +337,7 @@
 
 									{#if mobile && show_filetree}
 										<div class="mobile-filetree">
-											<Filetree mobile exercise={data.exercise} {workspace} />
+											<Filetree mobile exercise={data.exercise} {workspace} {constraints} />
 										</div>
 									{/if}
 								</section>
@@ -362,7 +384,6 @@
 		display: flex;
 		flex-direction: column;
 		height: calc(100dvh - var(--sk-nav-height) - var(--sk-banner-height));
-		/** necessary for innerWidth to be correct, so we can determine `mobile` */
 		width: 100vw;
 		overflow: hidden;
 	}
@@ -415,16 +436,9 @@
 		background-color: var(--sk-bg-3);
 	}
 
-	.mobile .navigator {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		padding: 1rem;
-		gap: 1rem;
-	}
-
 	.mobile .navigator .file {
 		flex: 1;
+		padding: 1rem;
 		text-align: left;
 		white-space: nowrap;
 		overflow: hidden;
@@ -433,6 +447,7 @@
 		/* put ellipsis at start */
 		direction: rtl;
 		text-align: left;
+		cursor: pointer;
 	}
 
 	.mobile-filetree {
@@ -444,8 +459,9 @@
 	}
 
 	/* on mobile, override the <SplitPane> controls */
-	@media (max-width: 799px) {
+	@media (max-width: 49.9375em) {
 		:global([data-pane='main']) {
+			--min: 0px !important;
 			--pos: 50% !important;
 		}
 
@@ -458,7 +474,7 @@
 		}
 	}
 
-	@media (min-width: 800px) {
+	@media (min-width: 50em) {
 		.top {
 			width: 100vw;
 			margin: 0;

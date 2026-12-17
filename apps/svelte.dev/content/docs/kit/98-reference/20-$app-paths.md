@@ -7,7 +7,7 @@ title: $app/paths
 
 ```js
 // @noErrors
-import { asset, assets, base, resolve, resolveRoute } from '$app/paths';
+import { asset, match, resolve } from '$app/paths';
 ```
 
 ## asset
@@ -18,7 +18,7 @@ Available since 2.26
 
 </blockquote>
 
-Resolve the URL of an asset in your `static` directory, by prefixing it with [`config.kit.paths.assets`](/docs/kit/configuration#paths) if configured, or otherwise by prefixing it with the base path.
+Resolve the URL of an asset in your `static` directory, by prefixing it with [`config.paths.assets`](/docs/kit/@sveltejs-kit-vite#paths) if configured, or otherwise by prefixing it with the base path.
 
 During server rendering, the base path is relative and depends on the page currently being rendered.
 
@@ -27,61 +27,54 @@ During server rendering, the base path is relative and depends on the page curre
 	import { asset } from '$app/paths';
 </script>
 
-<img alt="a potato" src={asset('/potato.jpg')} />
+<img alt="a potato" src={asset('potato.jpg')} />
 ```
 
 <div class="ts-block">
 
 ```dts
-function asset(file: Asset): string;
-```
-
-</div>
-
-
-
-## assets
-
-<blockquote class="tag deprecated note">
-
-Use [`asset(...)`](/docs/kit/$app-paths#asset) instead
-
-</blockquote>
-
-An absolute path that matches [`config.kit.paths.assets`](/docs/kit/configuration#paths).
-
-> [!NOTE] If a value for `config.kit.paths.assets` is specified, it will be replaced with `'/_svelte_kit_assets'` during `vite dev` or `vite preview`, since the assets don't yet live at their eventual URL.
-
-<div class="ts-block">
-
-```dts
-let assets:
-	| ''
-	| `https://${string}`
-	| `http://${string}`
-	| '/_svelte_kit_assets';
+function asset(file: AssetPath): string;
 ```
 
 </div>
 
 
 
-## base
+## match
 
-<blockquote class="tag deprecated note">
+<blockquote class="since note">
 
-Use [`resolve(...)`](/docs/kit/$app-paths#resolve) instead
+Available since 2.52.0
 
 </blockquote>
 
-A string that matches [`config.kit.paths.base`](/docs/kit/configuration#paths).
+Match a path or URL to a route ID and extracts any parameters.
 
-Example usage: `<a href="{base}/your-page">Link</a>`
+```js
+// @errors: 7031
+import { match } from '$app/paths';
+
+const route = await match('blog/hello-world');
+
+if (route?.id === '/blog/[slug]') {
+	const slug = route.params.slug;
+	const response = await fetch(`/api/posts/${slug}`);
+	const post = await response.json();
+}
+```
 
 <div class="ts-block">
 
 ```dts
-let base: '' | `/${string}`;
+function match(url: URL | string): Promise<
+	| {
+			[K in RouteId]: {
+				id: K;
+				params: RouteParams<K>;
+			};
+	  }[RouteId]
+	| null
+>;
 ```
 
 </div>
@@ -97,6 +90,8 @@ Available since 2.26
 </blockquote>
 
 Resolve a pathname by prefixing it with the base path, if any, or resolve a route ID by populating dynamic segments with parameters.
+An argument that starts with `/` is resolved as a route ID, and any other argument is resolved as a pathname.
+In hash routing mode, the returned URL starts with `#`.
 
 During server rendering, the base path is relative and depends on the page currently being rendered.
 
@@ -105,7 +100,7 @@ During server rendering, the base path is relative and depends on the page curre
 import { resolve } from '$app/paths';
 
 // using a pathname
-const resolved = resolve(`/blog/hello-world`);
+const resolved = resolve(`blog/hello-world`);
 
 // using a route ID plus parameters
 const resolved = resolve('/blog/[slug]', {
@@ -116,29 +111,10 @@ const resolved = resolve('/blog/[slug]', {
 <div class="ts-block">
 
 ```dts
-function resolve<T extends RouteId | Pathname>(
-	...args: ResolveArgs<T>
-): ResolvedPathname;
-```
-
-</div>
-
-
-
-## resolveRoute
-
-<blockquote class="tag deprecated note">
-
-Use [`resolve(...)`](/docs/kit/$app-paths#resolve) instead
-
-</blockquote>
-
-<div class="ts-block">
-
-```dts
-function resolveRoute<T extends RouteId | Pathname>(
-	...args: ResolveArgs<T>
-): ResolvedPathname;
+function resolve<
+	T extends
+		RouteIdWithSearchOrHash | PathnameWithSearchOrHash
+>(...args: ResolveArgs<T>): ResolvedPathname;
 ```
 
 </div>
@@ -146,3 +122,6 @@ function resolveRoute<T extends RouteId | Pathname>(
 
 
 
+
+> [!LEGACY]
+> `base`, `assets`, and `resolveRoute` were removed in 3.0

@@ -1,0 +1,18 @@
+{
+  "name": "@magidoc/plugin-svelte-marked",
+  "npm_description": "A markdown parser library that renders to svelte components.",
+  "repo_url": "https://github.com/magidoc-org/magidoc",
+  "authors": [
+    "pelletier197"
+  ],
+  "homepage": "https://github.com/magidoc-org/magidoc#readme",
+  "version": "9.0.1",
+  "downloads": 34838,
+  "github_stars": 286,
+  "updated": "2026-11-23T15:21:07.865Z",
+  "svelte_range": "5.57.3",
+  "kit_range": "3.1.1",
+  "typescript": true,
+  "runes": false,
+  "last_rune_check_version": "6.2.0"
+}

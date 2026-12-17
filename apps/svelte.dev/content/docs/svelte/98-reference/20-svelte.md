@@ -12,13 +12,16 @@ import {
 	SvelteComponentTyped,
 	afterUpdate,
 	beforeUpdate,
+	createContext,
 	createEventDispatcher,
 	createRawSnippet,
 	flushSync,
+	fork,
 	getAbortSignal,
 	getAllContexts,
 	getContext,
 	hasContext,
+	hydratable,
 	hydrate,
 	mount,
 	onDestroy,
@@ -221,6 +224,33 @@ function beforeUpdate(fn: () => void): void;
 
 
 
+## createContext
+
+<blockquote class="since note">
+
+Available since 5.40.0
+
+</blockquote>
+
+Returns a `[get, set, has]` triplet of functions for working with context in a type-safe way.
+
+`get` will throw an error if `set` has not yet been called in the current component or any of
+its ancestors.
+
+<div class="ts-block">
+
+```dts
+function createContext<T>(): [
+	() => T,
+	(context: T) => T,
+	() => boolean
+];
+```
+
+</div>
+
+
+
 ## createEventDispatcher
 
 <blockquote class="tag deprecated note">
@@ -282,6 +312,7 @@ function createRawSnippet<Params extends unknown[]>(
 
 Synchronously flush any pending updates.
 Returns void if no callback is provided, otherwise returns the result of calling the callback.
+During guarded runtime phases, the callback runs without draining pending work.
 
 <div class="ts-block">
 
@@ -293,11 +324,43 @@ function flushSync<T = void>(fn?: (() => T) | undefined): T;
 
 
 
+## fork
+
+<blockquote class="since note">
+
+Available since 5.42
+
+</blockquote>
+
+Creates a 'fork', in which state changes are evaluated but not applied to the DOM.
+This is useful for speculatively loading data (for example) when you suspect that
+the user is about to take some action.
+
+Frameworks like SvelteKit can use this to preload data when the user touches or
+hovers over a link, making any subsequent navigation feel instantaneous.
+
+The `fn` parameter is a synchronous function that modifies some state. The
+state changes will be reverted after the fork is initialised, then reapplied
+if and when the fork is eventually committed.
+
+When it becomes clear that a fork will _not_ be committed (e.g. because the
+user navigated elsewhere), it must be discarded to avoid leaking memory.
+
+<div class="ts-block">
+
+```dts
+function fork(fn: () => void): Fork;
+```
+
+</div>
+
+
+
 ## getAbortSignal
 
 Returns an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that aborts when the current [derived](/docs/svelte/$derived) or [effect](/docs/svelte/$effect) re-runs or is destroyed.
 
-Must be called while a derived or effect is running.
+Must be called while a derived or effect is running, before anything is awaited.
 
 ```svelte
 <script>
@@ -329,9 +392,9 @@ function getAbortSignal(): AbortSignal;
 
 ## getAllContexts
 
-Retrieves the whole context map that belongs to the closest parent component.
-Must be called during component initialisation. Useful, for example, if you
-programmatically create a component and want to pass the existing context to it.
+Retrieves the whole context map that belongs to the current component, including entries
+inherited from its ancestors. Must be called during component initialisation. Useful, for
+example, if you programmatically create a component and want to pass the existing context to it.
 
 <div class="ts-block">
 
@@ -347,8 +410,12 @@ function getAllContexts<
 
 ## getContext
 
-Retrieves the context that belongs to the closest parent component with the specified `key`.
+Retrieves the context set with the specified `key` in the current component or any of its
+ancestors. If multiple components set the same key, the value from the closest one is returned.
+A `setContext` call in the current component is only visible to `getContext` calls that run after it.
 Must be called during component initialisation.
+
+[`createContext`](/docs/svelte/svelte#createContext) is a type-safe alternative.
 
 <div class="ts-block">
 
@@ -362,13 +429,25 @@ function getContext<T>(key: any): T;
 
 ## hasContext
 
-Checks whether a given `key` has been set in the context of a parent component.
-Must be called during component initialisation.
+Checks whether a given `key` has been set in the context of the current component or any of
+its ancestors. Must be called during component initialisation.
 
 <div class="ts-block">
 
 ```dts
 function hasContext(key: any): boolean;
+```
+
+</div>
+
+
+
+## hydratable
+
+<div class="ts-block">
+
+```dts
+function hydratable<T>(key: string, fn: () => T): T;
 ```
 
 </div>
@@ -384,7 +463,8 @@ Hydrates a component on the given target and returns the exports and potentially
 ```dts
 function hydrate<
 	Props extends Record<string, any>,
-	Exports extends Record<string, any>
+	Exports extends Record<string, any>,
+	Renderer = undefined
 >(
 	component:
 		| ComponentType<SvelteComponent<Props>>
@@ -397,6 +477,7 @@ function hydrate<
 				context?: Map<any, any>;
 				intro?: boolean;
 				recover?: boolean;
+				transformError?: (error: unknown) => unknown;
 			}
 		: {
 				target: Document | Element | ShadowRoot;
@@ -405,6 +486,7 @@ function hydrate<
 				context?: Map<any, any>;
 				intro?: boolean;
 				recover?: boolean;
+				transformError?: (error: unknown) => unknown;
 			}
 ): Exports;
 ```
@@ -423,12 +505,13 @@ Transitions will play during the initial render unless the `intro` option is set
 ```dts
 function mount<
 	Props extends Record<string, any>,
-	Exports extends Record<string, any>
+	Exports extends Record<string, any>,
+	Renderer = undefined
 >(
 	component:
 		| ComponentType<SvelteComponent<Props>>
 		| Component<Props, Exports, any>,
-	options: MountOptions<Props>
+	options: MountOptions<Props, Renderer>
 ): Exports;
 ```
 
@@ -469,9 +552,7 @@ it will be called when the component is unmounted.
 ```dts
 function onMount<T>(
 	fn: () =>
-		| NotFunction<T>
-		| Promise<NotFunction<T>>
-		| (() => any)
+		NotFunction<T> | Promise<NotFunction<T>> | (() => any)
 ): void;
 ```
 
@@ -482,10 +563,12 @@ function onMount<T>(
 ## setContext
 
 Associates an arbitrary `context` object with the current component and the specified `key`
-and returns that object. The context is then available to children of the component
-(including slotted content) with `getContext`.
+and returns that object. The context is then available to the component itself and all of its
+descendants (including slotted content) with `getContext`.
 
 Like lifecycle functions, this must be called during component initialisation.
+
+[`createContext`](/docs/svelte/svelte#createContext) is a type-safe alternative.
 
 <div class="ts-block">
 
@@ -556,11 +639,9 @@ unmount(app, { outro: true });
 ```dts
 function unmount(
 	component: Record<string, any>,
-	options?:
-		| {
-				outro?: boolean;
-		  }
-		| undefined
+	options?: {
+		outro?: boolean;
+	}
 ): Promise<void>;
 ```
 
@@ -596,22 +677,26 @@ function untrack<T>(fn: () => T): T;
 
 Can be used to create strongly typed Svelte components.
 
-#### Example:
+### Example:
 
-You have component library on npm called `component-library`, from which
+You have a component library on npm called `component-library`, from which
 you export a component called `MyComponent`. For Svelte+TypeScript users,
 you want to provide typings. Therefore you create a `index.d.ts`:
+
 ```ts
 import type { Component } from 'svelte';
 export declare const MyComponent: Component<{ foo: string }> {}
 ```
+
 Typing this makes it possible for IDEs like VS Code with the Svelte extension
 to provide intellisense and to use the component like this in a Svelte file
 with TypeScript:
+
 ```svelte
 <script lang="ts">
 	import { MyComponent } from "component-library";
 </script>
+
 <MyComponent foo={'bar'} />
 ```
 
@@ -621,7 +706,8 @@ with TypeScript:
 interface Component<
 	Props extends Record<string, any> = {},
 	Exports extends Record<string, any> = {},
-	Bindings extends keyof Props | '' = string
+	// Deliberately not keyof Props because it could produce giant unions and then TS throws, see https://github.com/sveltejs/language-tools/pull/3267 for more info
+	Bindings extends PropertyKey = string
 > {/*…*/}
 ```
 
@@ -780,6 +866,15 @@ $$inline?: boolean;
 ```
 
 <div class="ts-block-property-details"></div>
+</div>
+
+<div class="ts-block-property">
+
+```dts
+transformError?: (error: unknown) => unknown;
+```
+
+<div class="ts-block-property-details"></div>
 </div></div>
 
 ## ComponentEvents
@@ -911,24 +1006,69 @@ interface EventDispatcher<
 <div class="ts-block-property-details"></div>
 </div></div>
 
-## MountOptions
+## Fork
 
-Defines the options accepted by the `mount()` function.
+<blockquote class="since note">
+
+Available since 5.42
+
+</blockquote>
+
+Represents work that is happening off-screen, such as data being preloaded
+in anticipation of the user navigating
+
+<div class="ts-block">
+
+```dts
+interface Fork {/*…*/}
+```
+
+<div class="ts-block-property">
+
+```dts
+commit(): Promise<void>;
+```
+
+<div class="ts-block-property-details">
+
+Commit the fork. The promise will resolve once the state change has been applied
+
+</div>
+</div>
+
+<div class="ts-block-property">
+
+```dts
+discard(): void;
+```
+
+<div class="ts-block-property-details">
+
+Discard the fork
+
+</div>
+</div></div>
+
+## MountOptions
 
 <div class="ts-block">
 
 ```dts
 type MountOptions<
-	Props extends Record<string, any> = Record<string, any>
-> = {
-	/**
-	 * Target element where the component will be mounted.
-	 */
-	target: Document | Element | ShadowRoot;
-	/**
-	 * Optional node inside `target`. When specified, it is used to render the component immediately before it.
-	 */
-	anchor?: Node;
+	Props extends Record<string, any> = Record<string, any>,
+	Renderer = undefined
+> = (Renderer extends undefined
+	? MountDOMOptions
+	: Renderer extends MountRenderer
+		? {
+				/** Custom renderer to use instead of the DOM. */
+				renderer: Renderer;
+				/** Target node where the component will be mounted. */
+				target: MountRendererTarget<Renderer>;
+				/** Optional node inside `target`. When specified, it is used to render the component immediately before it. */
+				anchor?: MountRendererAnchor<Renderer>;
+			}
+		: MountDOMOptions) & {
 	/**
 	 * Allows the specification of events.
 	 * @deprecated Use callback props instead.
@@ -943,19 +1083,26 @@ type MountOptions<
 	 * @default true
 	 */
 	intro?: boolean;
+	/**
+	 * A function that transforms errors caught by error boundaries before they are passed to the `failed` snippet.
+	 * Defaults to the identity function.
+	 */
+	transformError?: (
+		error: unknown
+	) => unknown | Promise<unknown>;
 } & ({} extends Props
-	? {
-			/**
-			 * Component properties.
-			 */
-			props?: Props;
-		}
-	: {
-			/**
-			 * Component properties.
-			 */
-			props: Props;
-		});
+		? {
+				/**
+				 * Component properties.
+				 */
+				props?: Props;
+			}
+		: {
+				/**
+				 * Component properties.
+				 */
+				props: Props;
+			});
 ```
 
 </div>

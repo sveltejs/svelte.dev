@@ -13,7 +13,9 @@ import {
 	compileModule,
 	migrate,
 	parse,
+	parseCss,
 	preprocess,
+	print,
 	walk
 } from 'svelte/compiler';
 ```
@@ -79,12 +81,10 @@ function migrate(
 	{
 		filename,
 		use_ts
-	}?:
-		| {
-				filename?: string;
-				use_ts?: boolean;
-		  }
-		| undefined
+	}?: {
+		filename?: string;
+		use_ts?: boolean;
+	}
 ): {
 	code: string;
 };
@@ -135,6 +135,20 @@ function parse(
 
 
 
+## parseCss
+
+The parseCss function parses a CSS stylesheet, returning its abstract syntax tree.
+
+<div class="ts-block">
+
+```dts
+function parseCss(source: string): AST.CSS.StyleSheetFile;
+```
+
+</div>
+
+
+
 ## preprocess
 
 The preprocess function provides convenient hooks for arbitrarily transforming component source code.
@@ -146,12 +160,35 @@ For example, it can be used to convert a `<style lang="sass">` block into vanill
 function preprocess(
 	source: string,
 	preprocessor: PreprocessorGroup | PreprocessorGroup[],
-	options?:
-		| {
-				filename?: string;
-		  }
-		| undefined
+	options?: {
+		filename?: string;
+	}
 ): Promise<Processed>;
+```
+
+</div>
+
+
+
+## print
+
+`print` converts a Svelte AST node back into Svelte source code.
+It is primarily intended for tools that parse and transform components using the compiler’s modern AST representation.
+
+`print(ast)` requires an AST node produced by parse with modern: true, or any sub-node within that modern AST.
+The result contains the generated source and a corresponding source map.
+The output is valid Svelte, but formatting details such as whitespace or quoting may differ from the original.
+
+<div class="ts-block">
+
+```dts
+function print(
+	ast: AST.SvelteNode,
+	options?: Options | undefined
+): {
+	code: string;
+	map: any;
+};
 ```
 
 </div>
@@ -223,9 +260,11 @@ namespace AST {
 		preserveWhitespace?: boolean;
 		namespace?: Namespace;
 		css?: 'injected';
+		customRenderer?: string | null;
 		customElement?: {
 			tag?: string;
-			shadow?: 'open' | 'none';
+			shadow?:
+				'open' | 'none' | ObjectExpression | undefined;
 			props?: Record<
 				string,
 				{
@@ -292,7 +331,16 @@ namespace AST {
 		};
 	}
 
-	/** A `{@debug ...}` tag */
+	/** A `{let ...}` or `{const ...}` tag */
+	export interface DeclarationTag extends BaseNode {
+		type: 'DeclarationTag';
+		declaration: VariableDeclaration;
+	}
+
+	/**
+	 * A `{@debug ...}` tag
+	 * @deprecated Use `$inspect(...)` instead.
+	 */
 	export interface DebugTag extends BaseNode {
 		type: 'DebugTag';
 		identifiers: Identifier[];
@@ -315,7 +363,7 @@ namespace AST {
 	}
 
 	/** An `animate:` directive */
-	export interface AnimateDirective extends BaseNode {
+	export interface AnimateDirective extends BaseAttribute {
 		type: 'AnimateDirective';
 		/** The 'x' in `animate:x` */
 		name: string;
@@ -324,19 +372,17 @@ namespace AST {
 	}
 
 	/** A `bind:` directive */
-	export interface BindDirective extends BaseNode {
+	export interface BindDirective extends BaseAttribute {
 		type: 'BindDirective';
 		/** The 'x' in `bind:x` */
 		name: string;
 		/** The y in `bind:x={y}` */
 		expression:
-			| Identifier
-			| MemberExpression
-			| SequenceExpression;
+			Identifier | MemberExpression | SequenceExpression;
 	}
 
 	/** A `class:` directive */
-	export interface ClassDirective extends BaseNode {
+	export interface ClassDirective extends BaseAttribute {
 		type: 'ClassDirective';
 		/** The 'x' in `class:x` */
 		name: 'class';
@@ -345,7 +391,7 @@ namespace AST {
 	}
 
 	/** A `let:` directive */
-	export interface LetDirective extends BaseNode {
+	export interface LetDirective extends BaseAttribute {
 		type: 'LetDirective';
 		/** The 'x' in `let:x` */
 		name: string;
@@ -358,7 +404,7 @@ namespace AST {
 	}
 
 	/** An `on:` directive */
-	export interface OnDirective extends BaseNode {
+	export interface OnDirective extends BaseAttribute {
 		type: 'OnDirective';
 		/** The 'x' in `on:x` */
 		name: string;
@@ -378,21 +424,19 @@ namespace AST {
 	}
 
 	/** A `style:` directive */
-	export interface StyleDirective extends BaseNode {
+	export interface StyleDirective extends BaseAttribute {
 		type: 'StyleDirective';
 		/** The 'x' in `style:x` */
 		name: string;
 		/** The 'y' in `style:x={y}` */
 		value:
-			| true
-			| ExpressionTag
-			| Array<ExpressionTag | Text>;
+			true | ExpressionTag | Array<ExpressionTag | Text>;
 		modifiers: Array<'important'>;
 	}
 
 	// TODO have separate in/out/transition directives
 	/** A `transition:`, `in:` or `out:` directive */
-	export interface TransitionDirective extends BaseNode {
+	export interface TransitionDirective extends BaseAttribute {
 		type: 'TransitionDirective';
 		/** The 'x' in `transition:x` */
 		name: string;
@@ -406,7 +450,7 @@ namespace AST {
 	}
 
 	/** A `use:` directive */
-	export interface UseDirective extends BaseNode {
+	export interface UseDirective extends BaseAttribute {
 		type: 'UseDirective';
 		/** The 'x' in `use:x` */
 		name: string;
@@ -414,8 +458,9 @@ namespace AST {
 		expression: null | Expression;
 	}
 
-	interface BaseElement extends BaseNode {
+	export interface BaseElement extends BaseNode {
 		name: string;
+		name_loc: SourceLocation;
 		attributes: Array<
 			Attribute | SpreadAttribute | Directive | AttachTag
 		>;
@@ -542,16 +587,18 @@ namespace AST {
 		body: Fragment;
 	}
 
-	export interface Attribute extends BaseNode {
-		type: 'Attribute';
+	export interface BaseAttribute extends BaseNode {
 		name: string;
+		name_loc: SourceLocation | null;
+	}
+
+	export interface Attribute extends BaseAttribute {
+		type: 'Attribute';
 		/**
 		 * Quoted/string values are represented by an array, even if they contain a single expression like `"{x}"`
 		 */
 		value:
-			| true
-			| ExpressionTag
-			| Array<Text | ExpressionTag>;
+			true | ExpressionTag | Array<Text | ExpressionTag>;
 	}
 
 	export interface SpreadAttribute extends BaseNode {
@@ -578,9 +625,7 @@ namespace AST {
 	}
 
 	export type AttributeLike =
-		| Attribute
-		| SpreadAttribute
-		| Directive;
+		Attribute | SpreadAttribute | Directive;
 
 	export type Directive =
 		| AST.AnimateDirective
@@ -619,6 +664,7 @@ namespace AST {
 	export type Tag =
 		| AST.AttachTag
 		| AST.ConstTag
+		| AST.DeclarationTag
 		| AST.DebugTag
 		| AST.ExpressionTag
 		| AST.HtmlTag
@@ -637,11 +683,7 @@ namespace AST {
 		| Block;
 
 	export type SvelteNode =
-		| Node
-		| TemplateNode
-		| AST.Fragment
-		| _CSS.Node
-		| Script;
+		Node | TemplateNode | AST.Fragment | _CSS.Node | Script;
 
 	export type { _CSS as CSS };
 }
@@ -684,7 +726,7 @@ If unspecified, will be inferred from `filename`
 <div class="ts-block-property">
 
 ```dts
-customElement?: boolean;
+customElement?: boolean | ((options: { filename: string }) => boolean);
 ```
 
 <div class="ts-block-property-details">
@@ -696,6 +738,8 @@ customElement?: boolean;
 </div>
 
 If `true`, tells the compiler to generate a custom element constructor instead of a regular Svelte component.
+
+You can also pass a function that receives `{ filename }` and returns a boolean.
 
 </div>
 </div>
@@ -763,14 +807,22 @@ This allows it to be less conservative about checking whether values have change
 <div class="ts-block-property">
 
 ```dts
-css?: 'injected' | 'external';
+css?: 'injected' | 'external' | ((options: { filename: string }) => 'injected' | 'external');
 ```
 
 <div class="ts-block-property-details">
 
+<div class="ts-block-property-bullets">
+
+- <span class="tag">default</span> `'external'`
+
+</div>
+
 - `'injected'`: styles will be included in the `head` when using `render(...)`, and injected into the document (if not already present) when the component mounts. For components compiled as custom elements, styles are injected to the shadow root.
 - `'external'`: the CSS will only be returned in the `css` field of the compilation result. Most Svelte bundler plugins will set this to `'external'` and use the CSS that is statically generated for better performance, as it will result in smaller JavaScript bundles and the output can be served as cacheable `.css` files.
 This is always `'injected'` when compiling with `customElement` mode.
+
+You can also pass a function that receives `{ filename }` and returns either `'injected'` or `'external'`.
 
 </div>
 </div>
@@ -859,7 +911,7 @@ Which strategy to use when cloning DOM fragments:
 <div class="ts-block-property">
 
 ```dts
-runes?: boolean | undefined;
+runes?: boolean | undefined | ((options: { filename: string }) => boolean | undefined);
 ```
 
 <div class="ts-block-property-details">
@@ -895,7 +947,7 @@ discloseVersion?: boolean;
 
 </div>
 
-If `true`, exposes the Svelte major version in the browser by adding it to a `Set` stored in the global `window.__svelte.v`.
+If `true`, exposes the Svelte major version in the browser by adding it to a `Set` stored in the global `globalThis.__svelte.v`.
 
 </div>
 </div>
@@ -903,7 +955,7 @@ If `true`, exposes the Svelte major version in the browser by adding it to a `Se
 <div class="ts-block-property">
 
 ```dts
-compatibility?: {/*…*/}
+compatibility?: {/*…*/};
 ```
 
 <div class="ts-block-property-details">
@@ -1048,7 +1100,7 @@ interface CompileResult {/*…*/}
 <div class="ts-block-property">
 
 ```dts
-js: {/*…*/}
+js: {/*…*/};
 ```
 
 <div class="ts-block-property-details">
@@ -1086,19 +1138,49 @@ A source map
 <div class="ts-block-property">
 
 ```dts
-css: null | {
-	/** The generated code */
-	code: string;
-	/** A source map */
-	map: SourceMap;
-	/** Whether or not the CSS includes global rules */
-	hasGlobal: boolean;
-};
+css: null | {/*…*/};
 ```
 
 <div class="ts-block-property-details">
 
 The compiled CSS
+
+<div class="ts-block-property-children"><div class="ts-block-property">
+
+```dts
+code: string;
+```
+
+<div class="ts-block-property-details">
+
+The generated code
+
+</div>
+</div>
+<div class="ts-block-property">
+
+```dts
+map: SourceMap;
+```
+
+<div class="ts-block-property-details">
+
+A source map
+
+</div>
+</div>
+<div class="ts-block-property">
+
+```dts
+hasGlobal: boolean;
+```
+
+<div class="ts-block-property-details">
+
+Whether or not the CSS includes global rules
+
+</div>
+</div></div>
 
 </div>
 </div>
@@ -1122,7 +1204,7 @@ An array of warning objects that were generated during compilation. Each warning
 <div class="ts-block-property">
 
 ```dts
-metadata: {/*…*/}
+metadata: {/*…*/};
 ```
 
 <div class="ts-block-property-details">
@@ -1277,7 +1359,7 @@ Use this to filter out warnings. Return `true` to keep the warning, `false` to d
 <div class="ts-block-property">
 
 ```dts
-experimental?: {/*…*/}
+experimental?: {/*…*/};
 ```
 
 <div class="ts-block-property-details">
@@ -1305,6 +1387,24 @@ async?: boolean;
 </div>
 
 Allow `await` keyword in deriveds, template expressions, and the top level of components
+
+</div>
+</div>
+<div class="ts-block-property">
+
+```dts
+customRenderer?: true | string | ((options: { filename: string }) => string | null);
+```
+
+<div class="ts-block-property-details">
+
+Enables custom renderers to be specified with `<svelte:options customRenderer="path/to/renderer/module" />`. Can be:
+
+- `true`, allowing components to individually opt in
+- a string that points to a default custom renderer module: a package name, an alias or an absolute path (not a relative path, since every component imports it). Individual components can override the default, or opt out with `<svelte:options customRenderer={null} />`
+- a function that receives a `{ filename }` object and returns a custom renderer module path (resolved relative to that component, if relative), or `null` if the component should use the DOM
+
+A custom renderer module's default export must be an object created with `createRenderer`.
 
 </div>
 </div></div>

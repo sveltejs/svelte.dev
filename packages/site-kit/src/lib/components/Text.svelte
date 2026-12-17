@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { code_preference } from '../state/code_preference';
 	import { fix_position } from '../actions/utils';
+	import { elasticIn } from 'svelte/easing';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -18,7 +19,7 @@
 		}
 	}
 
-	function toggle(e: Event) {
+	function onchangecapture(e: Event) {
 		if ((e.target as HTMLElement).classList.contains('ts-toggle')) {
 			const input = e.target as HTMLInputElement;
 			code_preference.current = input.checked ? 'typescript' : 'javascript';
@@ -26,16 +27,71 @@
 		}
 	}
 
-	async function copy(e: Event) {
-		if ((e.target as HTMLButtonElement).classList.contains('copy-to-clipboard')) {
-			const parent = e
-				.composedPath()
-				.find((node) => (node as HTMLElement).classList.contains('code-block')) as HTMLElement;
+	function onclickcapture(e: Event) {
+		const path = e.composedPath();
 
-			const ts = !!parent.querySelector('.ts-toggle:checked');
-			const query = ts ? `pre[data-language="ts"] code` : 'pre code';
-			const code = parent.querySelector(query) as HTMLElement;
-			navigator.clipboard.writeText(get_text(code));
+		let i = path.length;
+		while (i--) {
+			const target = path[i];
+
+			if (target instanceof HTMLButtonElement) {
+				const parent = path.find((node) =>
+					(node as HTMLElement).classList.contains('code-block')
+				) as HTMLElement;
+
+				// copy to clipboard
+				if (target.classList.contains('copy-to-clipboard')) {
+					const visible = Array.from(parent.querySelectorAll('code')).find(
+						(code) => code.offsetParent !== null
+					) as HTMLElement;
+
+					const text = get_text(visible);
+					navigator.clipboard.writeText(text);
+
+					return;
+				}
+
+				// navigate tabs
+				if (target.role === 'tab') {
+					if (target.getAttribute('aria-selected') === 'true') {
+						return;
+					}
+
+					// clear existing selection
+					parent.querySelector('[aria-selected="true"]')!.setAttribute('tabindex', '-1');
+					parent.querySelector('[aria-selected="true"]')!.setAttribute('aria-selected', 'false');
+					parent.querySelector('[data-visible="true"]')!.setAttribute('data-visible', 'false');
+
+					const panel = target.ariaControlsElements![0];
+
+					target.setAttribute('tabindex', '0');
+					target.setAttribute('aria-selected', 'true');
+					panel.setAttribute('data-visible', 'true');
+
+					return;
+				}
+			}
+		}
+	}
+
+	function onkeydowncapture(e: KeyboardEvent) {
+		if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+			const path = e.composedPath() as HTMLElement[];
+
+			const tablist = path.find((element) => element.role === 'tablist');
+			if (tablist) {
+				const tabs = Array.from(tablist.querySelectorAll('button'));
+				const current = document.activeElement as HTMLButtonElement;
+				const index = tabs.indexOf(current);
+
+				if (index === -1) return; // should be impossible
+
+				const d = e.key === 'ArrowLeft' ? -1 : 1;
+				const next = tabs[(index + tabs.length + d) % tabs.length];
+
+				next.click();
+				next.focus();
+			}
 		}
 	}
 
@@ -50,7 +106,11 @@
 			if (child.nodeType === 1) {
 				const classes = (child as HTMLElement).classList;
 
-				if (classes.contains('deleted') || classes.contains('twoslash-popup-container')) {
+				if (
+					classes.contains('deleted') ||
+					classes.contains('twoslash-completion') ||
+					classes.contains('twoslash-popover')
+				) {
 					continue;
 				}
 
@@ -66,7 +126,7 @@
 	}
 </script>
 
-<div onclickcapture={copy} onchangecapture={toggle} bind:this={container} class="text">
+<div {onclickcapture} {onchangecapture} {onkeydowncapture} bind:this={container} class="text">
 	{@render children()}
 </div>
 
@@ -77,7 +137,7 @@
 			max-width: 100%;
 			padding: 0 2.4rem 0 0;
 
-			@media (min-width: 768px) {
+			@media (min-width: 48em) {
 				margin: 0 0 0 -4.8rem;
 				padding: 0 2.4rem 0 4.8rem;
 			}
@@ -89,6 +149,11 @@
 				overflow: hidden;
 				text-overflow: ellipsis;
 			}
+		}
+
+		img {
+			max-width: 100%;
+			object-fit: contain;
 		}
 
 		h2 {
@@ -116,8 +181,9 @@
 			overflow: hidden;
 			margin: calc(0.5 * var(--sk-line-height-body)) 0;
 			/* background: var(--sk-bg-3); */
+			container-type: inline-size;
 
-			@media (min-width: 767px) {
+			@media (min-width: 47.9375em) {
 				margin: var(--sk-line-height-body) 0;
 			}
 
@@ -129,7 +195,7 @@
 				top: 0;
 				right: 0;
 				height: var(--height);
-				padding: 0.3rem 0.5rem;
+				padding: 0 0.5rem;
 				gap: 0.5rem;
 				z-index: 2;
 				justify-content: end;
@@ -138,11 +204,35 @@
 				&:has(.filename) {
 					position: relative;
 					background: var(--sk-bg-3);
-					padding-left: 1rem;
+
+					&:not(:has(.tabs)) {
+						padding-left: 1rem;
+					}
 				}
 
 				&:not(:has(.filename)) {
 					background: inherit;
+				}
+
+				.tabs {
+					display: flex;
+
+					button {
+						position: relative;
+						height: calc(var(--height) - 1rem);
+						padding: 0 0.5rem;
+					}
+
+					button[aria-selected='true']::after {
+						content: '';
+						position: absolute;
+						left: 0;
+						right: 0;
+						height: 1px;
+						bottom: -0.4rem;
+						background: var(--sk-fg-4);
+						z-index: 2;
+					}
 				}
 
 				.filename {
@@ -168,6 +258,24 @@
 					}
 				}
 
+				.open-in-playground {
+					container-type: inline-size;
+					flex: 1;
+					display: flex;
+					justify-content: end;
+					min-width: 5rem;
+
+					a {
+						font: var(--sk-font-ui-small);
+
+						@container (width < 12rem) {
+							span {
+								display: none;
+							}
+						}
+					}
+				}
+
 				.ts-toggle {
 					appearance: none;
 					display: flex;
@@ -175,6 +283,7 @@
 					height: calc(var(--height) - 1rem);
 					outline-offset: 0;
 					padding: 0 0.6rem;
+					width: fit-content;
 
 					&::before,
 					&::after {
@@ -185,25 +294,29 @@
 						font-size: 1.2rem;
 						font-family: var(--sk-font-family-mono);
 						color: inherit;
+						text-underline-offset: 0.15em;
 					}
 
 					&::before {
 						content: 'JS';
+						text-decoration: underline;
 					}
 
 					&::after {
 						content: 'TS';
 						border-left: none;
-						opacity: 0.3;
+						opacity: 0.6;
 					}
 
 					&:checked {
 						&::before {
-							opacity: 0.3;
+							opacity: 0.6;
+							text-decoration: none;
 						}
 
 						&::after {
 							opacity: 1;
+							text-decoration: underline;
 						}
 					}
 				}
@@ -254,12 +367,26 @@
 				}
 			}
 
-			&:has(.ts-toggle:checked) pre:first-of-type {
+			[data-visible='false'] {
 				display: none;
 			}
 
-			&:has(.ts-toggle:not(:checked)) pre:last-of-type {
-				display: none;
+			&:has(.ts-toggle) {
+				pre {
+					display: none;
+				}
+
+				&:has(.ts-toggle:checked) [data-ts] {
+					display: block;
+				}
+
+				&:has(.ts-toggle:checked) [data-ts] {
+					display: block;
+				}
+			}
+
+			&:has(.ts-toggle:not(:checked)) [data-js] {
+				display: block;
 			}
 
 			pre {
@@ -272,6 +399,84 @@
 				border-radius: var(--sk-border-radius);
 				overflow-x: auto;
 
+				&.twinkleplop {
+					color: var(--twp-text);
+
+					.comment {
+						color: var(--twp-comment);
+					}
+
+					.keyword,
+					.boolean,
+					.operator,
+					.svelte_block,
+					.svelte_directive,
+					.code_language,
+					.unit {
+						color: var(--twp-keyword);
+					}
+
+					.string,
+					.string_escape,
+					.template,
+					.regex,
+					.url,
+					.url_link,
+					.url_title,
+					.tag_name,
+					.attribute {
+						color: var(--twp-string);
+					}
+
+					.function,
+					.type,
+					.class_name,
+					.attr_name,
+					.decorator,
+					.selector_class,
+					.selector_id {
+						color: var(--twp-function);
+					}
+
+					.parameter {
+						color: var(--twp-parameter);
+					}
+
+					.property,
+					.identifier,
+					.namespace,
+					.constant,
+					.punctuation,
+					.expression {
+						color: var(--twp-text);
+					}
+
+					.autolink,
+					.link_text {
+						color: var(--twp-link);
+					}
+
+					&[data-language='tree'] {
+						.punctuation {
+							color: color-mix(in oklch, var(--sk-fg-4) 82%, var(--sk-fg-accent));
+						}
+
+						.namespace {
+							color: var(--twp-function);
+						}
+
+						.string {
+							color: var(--twp-text);
+						}
+
+						.parameter,
+						.type {
+							color: var(--twp-string);
+							font-weight: 600;
+						}
+					}
+				}
+
 				code {
 					display: block;
 					padding: 0;
@@ -279,11 +484,6 @@
 					top: 0;
 					width: 100%;
 					background: transparent;
-				}
-
-				a:hover {
-					border-bottom: 1px solid var(--sk-fg-accent);
-					text-decoration: none;
 				}
 
 				.highlight {
@@ -299,6 +499,11 @@
 					&.remove {
 						--color: rgba(255, 0, 0, 0.1);
 
+						:root:not(.light) & {
+							@media (prefers-color-scheme: dark) {
+								--color: rgba(255, 0, 0, 0.27);
+							}
+						}
 						:root.dark & {
 							--color: rgba(255, 0, 0, 0.27);
 						}
@@ -316,7 +521,7 @@
 
 		a:not(.permalink) {
 			color: inherit;
-			text-decoration: underline;
+			text-decoration-line: underline;
 			transition: box-shadow 0.1s ease-in-out;
 		}
 
@@ -328,6 +533,7 @@
 		a.permalink {
 			position: absolute !important;
 			display: block;
+			text-decoration: none;
 			background: var(--sk-fg-1);
 			mask: url(icons/hash) 50% 50% no-repeat;
 			mask-size: 2.4rem 2.4rem;
@@ -335,12 +541,12 @@
 			height: 2.2rem;
 			top: calc(50% - 1rem);
 
-			@media (max-width: 767px) {
+			@media (max-width: 47.9375em) {
 				right: 0;
 				scale: 0.8;
 			}
 
-			@media (min-width: 768px) {
+			@media (min-width: 48em) {
 				left: 1.6rem;
 				opacity: 0;
 				transition: opacity 0.2s;
@@ -389,7 +595,13 @@
 		}
 
 		table {
+			border-collapse: collapse;
 			margin: 1em 0;
+
+			th {
+				font: var(--sk-font-h3);
+				font-size: var(--sk-font-size-body);
+			}
 		}
 
 		small {
@@ -445,7 +657,7 @@
 				color: var(--sk-fg-4);
 			}
 
-			@media (max-width: 767px) {
+			@media (max-width: 47.9375em) {
 				* {
 					word-break: break-word;
 				}

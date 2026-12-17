@@ -1,4 +1,5 @@
 name: Sync docs
+run-name: 'Sync docs (${{ inputs.repo }})'
 
 on:
   workflow_dispatch:
@@ -6,7 +7,12 @@ on:
       repo:
         description: 'Repository name (not fully-qualified, eg. `svelte` or `kit`)'
         required: true
-        type: string
+        type: choice
+        options:
+          - svelte
+          - kit
+          - cli
+          - ai-tools
 
 permissions:
   contents: write
@@ -16,19 +22,16 @@ jobs:
   Sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache: true
 
       - name: Sync
-        run: cd apps/svelte.dev && pnpm sync-docs -p ${{ inputs.repo }}
+        run: cd apps/svelte.dev && pnpm sync-docs -p "${{ inputs.repo }}#${{ inputs.repo }}#main"
 
       - name: Create or update pull request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
         with:
           commit-message: sync ${{ inputs.repo }} docs
           title: Sync `${{ inputs.repo }}` docs

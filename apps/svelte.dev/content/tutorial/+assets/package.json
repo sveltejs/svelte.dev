@@ -7,11 +7,15 @@
 		"preview": "./node_modules/vite/bin/vite.js preview"
 	},
 	"devDependencies": {
-		"@rollup/wasm-node": "^4.25.0",
-		"@sveltejs/kit": "^2.20.0",
-		"esbuild-wasm": "^0.21.5",
-		"svelte": "^5.0.0",
-		"vite": "^6"
+		"@rollup/wasm-node": "^4.59.0",
+		"@sveltejs/kit": "^3.0.0-next.25",
+		"esbuild-wasm": "^0.27.3",
+		"svelte": "^5.57.1",
+		"vite": "^8.0.12"
 	},
-	"type": "module"
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	}
 }

@@ -34,8 +34,8 @@
 					</p>
 					<p>
 						If you have 'Delete cookies and site data when Firefox is closed' enabled in
-						<code>about:preferences#privacy</code>, make sure <code>svelte.dev</code> is included as
-						an exception.
+						<code>about:preferences#privacy</code>, make sure <code>svelte.dev</code> is included as an
+						exception.
 					</p>
 				{:else if /chrome/i.test(navigator.userAgent) && !/edg/i.test(navigator.userAgent)}
 					<p>
@@ -70,8 +70,10 @@
 								error = null;
 								load_webcontainer(true);
 								onreset?.();
-							}}>clicking here</button
-						>.
+							}}
+						>
+							clicking here
+						</button>.
 					</p>
 				{:else}
 					<p>
@@ -157,13 +159,10 @@
 	}
 
 	button {
+		text-decoration: underline;
 		color: var(--sk-fg-accent);
 		padding: 0 0 1px;
 		position: relative;
-	}
-
-	button:hover {
-		text-decoration: underline;
 	}
 
 	small {
@@ -179,6 +178,14 @@
 	svg {
 		width: 10rem;
 		height: 10rem;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.loading {
+			--faded: #444;
+			--progress: #555;
+			--cutout: var(--sk-bg-2);
+		}
 	}
 
 	:global(.dark) .loading {

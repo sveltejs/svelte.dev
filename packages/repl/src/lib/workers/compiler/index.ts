@@ -24,7 +24,7 @@ addEventListener('message', async (event) => {
 	cache[version].catch(() => {
 		delete cache[version];
 	});
-	const { can_use_experimental_async, svelte } = await cache[version];
+	const { can_use_experimental_async, can_use_custom_renderer, svelte } = await cache[version];
 
 	if (!file.name.endsWith('.svelte') && !svelte.compileModule) {
 		// .svelte.js file compiled with Svelte 3/4 compiler
@@ -74,6 +74,11 @@ addEventListener('message', async (event) => {
 				compilerOptions.experimental = { async: true };
 			}
 
+			if (can_use_custom_renderer && options.customRenderer) {
+				// only set when enabled, since the mere presence of the option changes the output
+				compilerOptions.experimental = { ...compilerOptions.experimental, customRenderer: true };
+			}
+
 			if (compilerOptions.fragments == null) {
 				// if fragments is not set it probably means we are using
 				// a version that doesn't support it, so we need to remove it
@@ -102,22 +107,31 @@ addEventListener('message', async (event) => {
 			payload: {
 				error: null,
 				result: {
+					// @ts-expect-error
 					metadata: { runes: false },
 					...result,
 					warnings: result.warnings.map((w) => {
+						// @ts-expect-error
 						delete w.toString;
+						// @ts-expect-error
 						return { message: w.message, ...w };
 					})
 				},
 				migration
 			}
 		});
-	} catch (e) {
+	} catch (error) {
+		const e = error as any;
+
 		if (!e.position && e.loc) {
 			// this came from tsBlankSpace. Workspace expects a
 			// `position` property from a Svelte compile error;
 			// this is a hacky but pragmatic way to solve it
 			e.position = [e.pos, e.raisedAt];
+		} else if (!e.position && e.start?.character != null) {
+			// legacy (Svelte 3/4) errors expose `start`/`end` loc objects
+			// instead of a `position` range
+			e.position = [e.start.character, e.end?.character ?? e.start.character];
 		}
 
 		postMessage({

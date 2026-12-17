@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { open } from './ContextMenu.svelte';
-	import type { MenuItem } from '$lib/tutorial';
+	import type { MenuItem } from '#lib/tutorial/index.d.ts';
 	import { forcefocus } from '@sveltejs/site-kit/actions';
 
 	interface Props {
@@ -124,11 +124,19 @@
 		background-size: 1.2rem;
 	}
 
+	li:hover {
+		--bg: var(--sk-bg-4);
+	}
+
 	button,
 	input {
 		background-size: 1.2rem 1.2rem;
 		background-position: 0 45%;
 		background-repeat: no-repeat;
+	}
+
+	button {
+		cursor: pointer;
 	}
 
 	:focus-visible {
@@ -196,6 +204,7 @@
 
 	[aria-current='true'] {
 		color: var(--sk-fg-accent);
+		box-shadow: inset 0.3rem 0 0 var(--sk-fg-accent);
 	}
 
 	[aria-current='true']:has(:focus-visible)::after,

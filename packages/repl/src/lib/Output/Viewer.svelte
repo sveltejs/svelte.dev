@@ -30,7 +30,7 @@
 		theme: 'light' | 'dark';
 		/** The current bundler. Takes precedence over REPL context, if set */
 		bundler?: Bundler;
-		/** Called everytime a log is pushed. If this is set, the built-in console coming with the Viewer isn't shown */
+		/** Called every time a log is pushed. If this is set, the built-in console coming with the Viewer isn't shown */
 		onLog?: ((logs: Log[]) => void) | undefined;
 	}
 
@@ -56,7 +56,6 @@
 	let last_console_event: Log;
 
 	let iframe = $state.raw<HTMLIFrameElement>();
-	let iframe_key = $state(1);
 	let pending_imports = $state(0);
 	let pending = false;
 
@@ -106,17 +105,14 @@
 			}
 		});
 
-		return () => {
-			proxy?.destroy();
-		};
-	});
-
-	$effect(() => {
-		proxy!.iframe = iframe!;
 		iframe!.addEventListener('load', () => {
 			proxy?.handle_links();
 			ready = true;
 		});
+
+		return () => {
+			proxy?.destroy();
+		};
 	});
 
 	$effect(() => {
@@ -293,12 +289,6 @@
 		}
 	});
 
-	export const reset = () => {
-		if (!ready || !bundle || bundle.error || error || status) return;
-		ready = false;
-		iframe_key += 1;
-	};
-
 	$effect(() => {
 		if (injectedCSS && proxy && ready) {
 			proxy.eval(
@@ -361,35 +351,25 @@
 		current_log_group = logs = [];
 		onLog?.(logs);
 	}
-
-	function no_blink(_params: object) {
-		return {
-			duration: 50,
-			css: () => `position: absolute; top: 0; left: 0;`
-		};
-	}
 </script>
 
 {#snippet main()}
-	{#key iframe_key}
-		<iframe
-			title="Result"
-			class:inited
-			bind:this={iframe}
-			sandbox={[
-				'allow-scripts',
-				'allow-popups',
-				'allow-forms',
-				'allow-pointer-lock',
-				'allow-modals',
-				can_escape ? 'allow-popups-to-escape-sandbox' : '',
-				relaxed ? 'allow-same-origin' : ''
-			].join(' ')}
-			class={error || pending || pending_imports ? 'greyed-out' : ''}
-			srcdoc={BROWSER ? srcdoc : ''}
-			out:no_blink
-		></iframe>
-	{/key}
+	<iframe
+		title="Result"
+		class:inited
+		bind:this={iframe}
+		sandbox={[
+			'allow-scripts',
+			'allow-popups',
+			'allow-forms',
+			'allow-pointer-lock',
+			'allow-modals',
+			can_escape ? 'allow-popups-to-escape-sandbox' : '',
+			relaxed ? 'allow-same-origin' : ''
+		].join(' ')}
+		class={error || pending || pending_imports ? 'greyed-out' : ''}
+		srcdoc={BROWSER ? srcdoc : ''}
+	></iframe>
 
 	<div class="overlay">
 		{#if bundle?.error}

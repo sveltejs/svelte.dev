@@ -2,7 +2,13 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-	plugins: [sveltekit()],
+	plugins: [
+		sveltekit({
+			output: {
+				bundleStrategy: 'single'
+			}
+		})
+	],
 	ssr: {
 		noExternal: ['@sveltejs/site-kit', '@sveltejs/repl']
 	},

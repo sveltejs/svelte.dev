@@ -66,8 +66,6 @@
 
 	let current = $derived(workspace.current_compiled);
 
-	let resultTab: Viewer;
-
 	// TODO this effect is a bit of a code smell
 	$effect(() => {
 		if (current?.error) {
@@ -188,18 +186,9 @@
 {#if embedded !== 'output-only'}
 	<div class="view-toggle">
 		{#if workspace.current.name.endsWith('.md')}
-			<button class="active">Markdown</button>
+			<button aria-current="true">Markdown</button>
 		{:else}
 			<button aria-current={view === 'result'} onclick={() => (view = 'result')}>Result</button>
-			<button
-				aria-current={view === 'result'}
-				aria-label="Reset result"
-				class="reset-result"
-				onclick={() => {
-					view = 'result';
-					resultTab.reset();
-				}}><span class="icon"></span></button
-			>
 			<button aria-current={view === 'js'} onclick={() => (view = 'js')}>JS output</button>
 			<button aria-current={view === 'css'} onclick={() => (view = 'css')}>CSS output</button>
 			<button aria-current={view === 'ast'} onclick={() => (view = 'ast')}>AST output</button>
@@ -210,7 +199,6 @@
 <!-- component viewer -->
 <div class="tab-content" class:visible={!is_markdown && view === 'result'}>
 	<Viewer
-		bind:this={resultTab}
 		bind:error={runtimeError}
 		{status}
 		{relaxed}
@@ -283,24 +271,16 @@
 		position: relative;
 		font: var(--sk-font-ui-small); /* TODO should probably be a global button style */
 		border: none;
-		border-bottom: 1px solid transparent;
+		border-bottom: 2px solid transparent;
 		padding: 0 1rem;
 		border-radius: 0;
 
 		&[aria-current='true'] {
-			border-bottom: 1px solid var(--sk-fg-accent);
+			border-bottom-color: var(--sk-fg-accent);
 		}
 
-		&.reset-result {
-			height: 100%;
-			vertical-align: bottom;
-			margin-left: -1em;
-			cursor: pointer;
-
-			.icon {
-				background: currentColor;
-				mask: url(icons/refresh) 50% / 1.2em no-repeat;
-			}
+		&:focus-visible {
+			outline-offset: -2px;
 		}
 	}
 

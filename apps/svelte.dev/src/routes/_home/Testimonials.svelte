@@ -34,16 +34,11 @@
 			></enhanced:img>
 		</a>
 
-		<a href="https://2024.stateofjs.com/en-US/libraries/front-end-frameworks/">
+		<a href="https://2025.stateofjs.com/en-US/libraries/front-end-frameworks/">
 			<enhanced:img
 				class="screenshot"
-				alt="State of JavaScript 2024"
+				alt="State of JavaScript 2025"
 				src="./state-of-js-chart.png?w=1000,1400"
-			></enhanced:img>
-		</a>
-
-		<a href="https://x.com/flaviocopes/status/1730895911864189299">
-			<enhanced:img class="screenshot" alt="Tweet from @flaviocopes" src="./flavio-light.png?w=800"
 			></enhanced:img>
 		</a>
 	</div>
@@ -97,6 +92,7 @@
 			transition-duration: 0.2s;
 			user-select: none;
 			will-change: filter, transform;
+			text-decoration: none;
 
 			&:nth-child(1) {
 				top: 0%;
@@ -109,13 +105,6 @@
 				left: 22%;
 				top: 32%;
 				rotate: -0.7deg;
-			}
-
-			&:nth-child(3) {
-				top: 51%;
-				left: 5%;
-				width: 50%;
-				rotate: 1.5deg;
 			}
 
 			@media all and not (hover: none) {
@@ -180,7 +169,7 @@
 		}
 	}
 
-	@media (min-width: 800px) {
+	@media (min-width: 50em) {
 		.definition {
 			align-items: baseline;
 			justify-content: start;
@@ -201,7 +190,7 @@
 		}
 	}
 
-	@media (min-width: 960px) {
+	@media (min-width: 60em) {
 		.outer {
 			display: grid;
 			margin: 4em auto;
@@ -217,7 +206,7 @@
 		}
 	}
 
-	@media (min-width: 1140px) {
+	@media (min-width: 71.25em) {
 		.screenshots {
 			top: -7em;
 		}

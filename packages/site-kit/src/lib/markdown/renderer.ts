@@ -5,11 +5,36 @@ import process from 'node:process';
 import path from 'node:path';
 import ts from 'typescript';
 import * as marked from 'marked';
-import { createHighlighterCore } from 'shiki/core';
-import { createOnigurumaEngine } from 'shiki/engine/oniguruma';
-import { createCssVariablesTheme } from 'shiki';
-import { transformerTwoslash } from '@shikijs/twoslash';
-import { SHIKI_LANGUAGE_MAP, slugify, smart_quotes, transform } from './utils';
+import { language as create_bash_highlighter } from '@twinkleplop/bash';
+import { language as create_css_highlighter } from '@twinkleplop/css';
+import { language as create_dotenv_highlighter } from '@twinkleplop/dotenv';
+import { language as create_html_highlighter } from '@twinkleplop/html';
+import { language as create_http_highlighter } from '@twinkleplop/http';
+import { language as create_ini_highlighter } from '@twinkleplop/ini';
+import { language as create_javascript_highlighter } from '@twinkleplop/javascript';
+import { language as create_json_highlighter } from '@twinkleplop/json';
+import { language as create_jsonc_highlighter } from '@twinkleplop/jsonc';
+import { language as create_markdown_highlighter } from '@twinkleplop/markdown';
+import { language as create_shellsession_highlighter } from '@twinkleplop/shellsession';
+import { language as create_svelte_highlighter } from '@twinkleplop/svelte';
+import { language as create_toml_highlighter } from '@twinkleplop/toml';
+import { language as create_tsx_highlighter } from '@twinkleplop/tsx';
+import { create_highlighter as create_twoslash_highlighter } from '@twinkleplop/twoslash';
+import { language as create_typescript_highlighter } from '@twinkleplop/typescript';
+import { language as create_yaml_highlighter } from '@twinkleplop/yaml';
+import { compress_and_encode_text } from 'gzip';
+import { create_tree_highlighter } from './tree.ts';
+import { link_references, type DocumentationReferences } from './references.ts';
+// Keep this import on one line so hash_graph includes it in the snippet cache key.
+import { indent_multiline_comments } from './utils.ts';
+import {
+	decode_html_entities,
+	escape_html,
+	TWINKLEPLOP_LANGUAGE_MAP,
+	slugify,
+	smart_quotes,
+	transform
+} from './utils.ts';
 
 interface SnippetOptions {
 	file: string | null;
@@ -23,10 +48,113 @@ type TwoslashBanner = (filename: string, content: string) => string;
 const METADATA_REGEX =
 	/(?:<!---\s*|\/\/\/\s*|###\s*)(?<key>file|link|copy):\s*(?<value>.*?)(?:\s*--->|$)\n/gm;
 
-const theme = createCssVariablesTheme({
-	name: 'css-variables',
-	variablePrefix: '--shiki-'
+type Highlighter = ReturnType<typeof create_typescript_highlighter>;
+
+const highlighters: Record<string, Highlighter> = {
+	bash: create_bash_highlighter(),
+	css: create_css_highlighter(),
+	dotenv: create_dotenv_highlighter(),
+	html: create_html_highlighter(),
+	http: create_http_highlighter(),
+	ini: create_ini_highlighter(),
+	javascript: create_javascript_highlighter(),
+	json: create_json_highlighter(),
+	jsonc: create_jsonc_highlighter(),
+	markdown: create_markdown_highlighter(),
+	shellsession: create_shellsession_highlighter(),
+	svelte: create_svelte_highlighter(),
+	toml: create_toml_highlighter(),
+	tree: create_tree_highlighter(),
+	typescript: create_typescript_highlighter(),
+	yaml: create_yaml_highlighter(),
+	tsx: create_tsx_highlighter()
+};
+
+const twoslash_highlighters = new Map<string, (code: string) => string>();
+
+function highlight_source(source: string, language: string) {
+	const mapped =
+		TWINKLEPLOP_LANGUAGE_MAP[language as keyof typeof TWINKLEPLOP_LANGUAGE_MAP] ?? language;
+	const highlight = highlighters[mapped];
+
+	return highlight
+		? highlight(source)
+		: `<pre class="twinkleplop plaintext"><code>${escape_html(source)}</code></pre>`;
+}
+
+/** Turns `> [!NOTE]`, `> [!LEGACY]` and `> [!DETAILS]` blockquotes into notes */
+function blockquote(this: marked.Renderer, token: marked.Tokens.Blockquote) {
+	let content = this.parser?.parse(token.tokens) ?? '';
+
+	if (content.includes('[!LEGACY]')) {
+		content = `<details class="legacy"><summary>Legacy mode</summary>${content.replace('[!LEGACY]', '')}</details>`;
+	}
+
+	if (content.includes('[!DETAILS]')) {
+		const regex = /\[!DETAILS\] (.+)/;
+		const match = regex.exec(content)!;
+		content = `<details><summary>${match[1]}</summary>${content.replace(regex, '')}</details>`;
+		return `<blockquote class="note">${content}</blockquote>`;
+	}
+
+	if (content.includes('[!NOTE]')) {
+		return `<blockquote class="note">${content.replace('[!NOTE]', '')}</blockquote>`;
+	}
+
+	return `<blockquote>${content}</blockquote>`;
+}
+
+// TODO: replace with marked.parseInline once twinkleplop is fixed
+// see https://github.com/pngwn/twinkleplop/issues/107
+const docs_markdown = new marked.Marked({
+	renderer: {
+		blockquote,
+		code({ text, lang = '' }) {
+			const { source, options } = parse_options(text, lang);
+			const { name, ext } = split_filename(options.file);
+
+			let controls = '';
+
+			if (name) {
+				controls += `<span class="filename" data-ext="${ext}">${name}</span>`;
+			}
+
+			if (options.copy) {
+				controls += `<button class="copy-to-clipboard raised" title="Copy to clipboard" aria-label="Copy to clipboard"></button>`;
+			}
+
+			if (controls) controls = `<div class="controls">${controls}</div>`;
+
+			return `<div class="code-block">${controls}${highlight_source(source, lang)}</div>`;
+		}
+	}
 });
+
+function get_twoslash_highlighter(language: 'js' | 'ts', twoslashRoot?: string) {
+	const key = `${language}:${twoslashRoot ?? ''}`;
+	let highlight = twoslash_highlighters.get(key);
+
+	if (!highlight) {
+		highlight = create_twoslash_highlighter({
+			lang: language,
+			render_docs: (markdown) => docs_markdown.parse(markdown, { async: false }),
+			process_type: (type) => type.replace(/import\(".*?"\)\./g, ''),
+			twoslash: {
+				...(twoslashRoot ? { vfsRoot: twoslashRoot } : {}),
+				compilerOptions: {
+					allowJs: true,
+					checkJs: true,
+					module: ts.ModuleKind.ESNext,
+					moduleResolution: ts.ModuleResolutionKind.Bundler,
+					types: ['svelte', '@sveltejs/kit', 'sv', '@sveltejs/sv-utils']
+				}
+			}
+		});
+		twoslash_highlighters.set(key, highlight);
+	}
+
+	return highlight;
+}
 
 // Hash the contents of this file and its dependencies so that we get a new cache in case we have changed
 // how the markdown is rendered (whose logic live here). This is to avoid serving stale code snippets.
@@ -45,20 +173,6 @@ if (!fs.existsSync(original_file)) {
 hash_graph(hash, original_file);
 const digest = hash.digest().toString('base64').replace(/\//g, '-');
 
-const highlighter = await createHighlighterCore({
-	themes: [],
-	langs: [
-		import('@shikijs/langs/javascript'),
-		import('@shikijs/langs/typescript'),
-		import('@shikijs/langs/html'),
-		import('@shikijs/langs/css'),
-		import('@shikijs/langs/bash'),
-		import('@shikijs/langs/yaml'),
-		import('@shikijs/langs/svelte')
-	],
-	engine: createOnigurumaEngine(import('shiki/wasm'))
-});
-
 /**
  * Utility function to work with code snippet caching.
  *
@@ -74,7 +188,7 @@ const highlighter = await createHighlighterCore({
  * ```
  */
 async function create_snippet_cache() {
-	const cache = new Map();
+	const cache = new Map<string, string[]>();
 	const directory = find_nearest_node_modules(import.meta.url) + '/.snippets';
 	const current = `${directory}/${digest}`;
 
@@ -97,7 +211,7 @@ async function create_snippet_cache() {
 		hash.update(source);
 		const digest = hash.digest().toString('base64').replace(/\//g, '-');
 
-		return `${current}/${digest}.html`;
+		return `${current}/${digest}.json`;
 	}
 
 	return {
@@ -108,32 +222,47 @@ async function create_snippet_cache() {
 				const file = get_file(source);
 
 				if (fs.existsSync(file)) {
-					snippet = fs.readFileSync(file, 'utf-8');
+					const json = fs.readFileSync(file, 'utf-8');
+					snippet = JSON.parse(json) as string[];
 					cache.set(source, snippet);
 				}
 			}
 
 			return snippet;
 		},
-		save(source: string, html: string) {
-			cache.set(source, html);
+		save(source: string, data: string[]) {
+			cache.set(source, data);
 
 			try {
 				fs.mkdirSync(directory);
 			} catch {}
 
-			fs.writeFileSync(get_file(source), html);
+			fs.writeFileSync(get_file(source), JSON.stringify(data));
 		}
 	};
 }
 
 const snippets = await create_snippet_cache();
 
+const reference_hashes = new WeakMap<DocumentationReferences, string>();
+
+/** Hashes a references map once, since every page usually shares the same object. */
+function hash_references(references: DocumentationReferences) {
+	let hash = reference_hashes.get(references);
+
+	if (hash === undefined) {
+		hash = createHash('sha256').update(JSON.stringify(references)).digest('base64');
+		reference_hashes.set(references, hash);
+	}
+
+	return hash;
+}
+
 /**
  * A super markdown renderer function. Renders svelte and kit docs specific specific markdown code to html.
  *
- * - Syntax Highlighting -> shikiJS with `css-variables` theme.
- * - TS hover snippets -> shiki-twoslash. JS and TS code snippets(other than d.ts) are run through twoslash.
+ * - Syntax Highlighting -> Twinkleplop language renderers.
+ * - TS hover snippets -> Twinkleplop Twoslash. JS and TS code snippets (other than d.ts) are run through Twoslash.
  * - JS -> TS conversion -> JS snippets starting with `/// file: some_file.js` are converted to TS if possible. Same for Svelte snippets starting with `<!--- file: some_file.svelte --->`. Notice there's an additional dash(-) to the opening and closing comment tag.
  * - Type links -> Type names are converted to links to the type's documentation page.
  * - Snippet caching -> To avoid slowing down initial page render time, code snippets are cached in the nearest `node_modules/.snippets` folder. This is done by hashing the code snippet with SHA256 algo and storing the final rendered output in a file named the hash.
@@ -172,7 +301,8 @@ const snippets = await create_snippet_cache();
  *
  * Provided at the top. Should be under `file:` if present.
  *
- * This doesn't allow the imported members from `svelte/*` or `@sveltejs/kit` to be linked, as in they are not wrapped with an `<a href="#type-onmount"></a>`.
+ * Documented types and imported functions are linked automatically in visible code.
+ * Set `link: false` to disable these documentation links for a snippet.
  *
  * ````md
  * ```js
@@ -208,27 +338,163 @@ const snippets = await create_snippet_cache();
  * @param {string} body
  * @param {object} options
  * @param {TwoslashBanner} [options.twoslashBanner] - A function that returns a string to be prepended to the code snippet before running the code with twoslash. Helps in adding imports from svelte or sveltekit or whichever modules are being globally referenced in all or most code snippets.
+ * @param {DocumentationReferences} [options.references] - Module-wide documentation URLs or destinations indexed by exported symbol.
+ * @param {string} [options.referenceModule] - Module documented by the current API page, for unqualified declaration type references.
+ * @param {(href: string) => string} [options.transformLink] - Transforms Markdown link destinations before rendering.
  */
+
+function find_closing_span(html: string, open_index: number) {
+	let depth = 1;
+	let position = html.indexOf('>', open_index) + 1;
+
+	while (depth > 0 && position < html.length) {
+		const next_open = html.indexOf('<span', position);
+		const next_close = html.indexOf('</span>', position);
+
+		if (next_close === -1) return -1;
+
+		if (next_open !== -1 && next_open < next_close) {
+			depth += 1;
+			position = next_open + 5;
+		} else {
+			depth -= 1;
+			if (depth === 0) return next_close;
+			position = next_close + 7;
+		}
+	}
+
+	return -1;
+}
+
 export async function render_content_markdown(
 	filename: string,
 	body: string,
-	options?: { check?: boolean },
+	options?: {
+		check?: boolean;
+		references?: DocumentationReferences;
+		referenceModule?: string;
+		transformLink?: (href: string) => string;
+		twoslashRoot?: string;
+	},
 	twoslashBanner?: TwoslashBanner
 ) {
 	const headings: string[] = [];
-	const { check = true } = options ?? {};
+	const { check = true, references, referenceModule, transformLink, twoslashRoot } = options ?? {};
 
-	return await transform(body, {
+	interface CodeBlockFile {
+		selected: boolean;
+		tab_id: string;
+		panel_id: string;
+		name: string | null;
+		ext: string | null;
+		content: string;
+		rendered: string[];
+		can_copy: boolean;
+	}
+
+	interface CodeBlock {
+		id: number;
+		title: string | null;
+		selected: string | null;
+		files: CodeBlockFile[];
+		converted: boolean;
+		hash: string | null;
+	}
+
+	const codeblocks: CodeBlock[] = [];
+	let current_block: CodeBlock | null = null;
+
+	let transformed = await transform(body, {
 		async walkTokens(token) {
+			if (token.type === 'link' && transformLink) {
+				token.href = transformLink(token.href);
+			}
+
+			if (token.type === 'html') {
+				if (token.text.startsWith('<!-- codeblock:start')) {
+					if (current_block !== null) {
+						throw new Error('Cannot nest codeblocks');
+					}
+
+					const match = /<!-- codeblock:start ({.+}) -->/.exec(token.text);
+					const { title = 'Demo (from docs)', selected = 'App.svelte' } = match
+						? JSON.parse(match[1])
+						: {};
+
+					current_block = {
+						id: codeblocks.length,
+						title,
+						selected,
+						files: [],
+						converted: false,
+						hash: null
+					};
+
+					return;
+				}
+
+				if (token.text.trim() === '<!-- codeblock:end -->') {
+					const block = current_block!;
+
+					const playground = {
+						name: block.title,
+						files: block.files.map((file) => {
+							const name = file.name! + file.ext!;
+
+							return {
+								basename: name,
+								contents: file.content,
+								name,
+								text: true,
+								type: 'file'
+							};
+						}),
+						tailwind: false
+					};
+
+					codeblocks.push(block);
+					current_block = null;
+
+					const json = JSON.stringify(playground);
+					block.hash = await compress_and_encode_text(json);
+
+					return;
+				}
+			}
+
 			if (token.type === 'code') {
-				if (snippets.get(token.text)) return;
+				let codeblock = current_block;
+
+				if (codeblock === null) {
+					// create a one-file codeblock
+					codeblock = {
+						id: codeblocks.length,
+						title: null,
+						selected: null,
+						files: [],
+						converted: false,
+						hash: null
+					};
+
+					codeblocks.push(codeblock);
+				}
+
+				const decodedText = decode_html_entities(token.text);
 
 				if (token.lang === 'diff') {
 					throw new Error('Use +++ and --- annotations instead of diff blocks');
 				}
 
-				let { source, options } = parse_options(token.text, token.lang);
+				let { source, options } = parse_options(decodedText, token.lang);
+				const leading_frontmatter_delimiters = get_leading_frontmatter_delimiters(
+					source,
+					token.lang
+				);
 				source = adjust_tab_indentation(source, token.lang);
+
+				if (options.file && !options.file.includes('.')) {
+					throw new Error(`Missing file extension: ${options.file}`);
+				}
 
 				let prelude = '';
 
@@ -237,64 +503,104 @@ export async function render_content_markdown(
 					[, prelude = '// ---cut---\n', source] = match;
 
 					const banner = twoslashBanner?.(filename, source);
-					if (banner) prelude = '// @filename: injected.d.ts\n' + banner + '\n' + prelude;
+					if (banner)
+						prelude =
+							'// @filename: injected.d.ts\n' +
+							banner +
+							(options.file ? `\n// @filename: ${options.file.split('/').pop()}\n` : '\n') +
+							prelude;
 				}
 
 				source = source.replace(
 					/(\+\+\+|---|:::)/g,
-					(_, delimiter: keyof typeof delimiter_substitutes) => {
+					(match, delimiter: keyof typeof delimiter_substitutes, offset) => {
+						if (match === '---' && leading_frontmatter_delimiters.has(offset)) {
+							return match;
+						}
+
 						return delimiter_substitutes[delimiter];
 					}
 				);
 
-				const converted =
-					token.lang === 'js' || token.lang === 'svelte'
-						? await generate_ts_from_js(source, token.lang, options)
-						: undefined;
+				const { name, ext } = split_filename(options.file);
 
-				let html = '<div class="code-block">';
+				const file: CodeBlockFile = {
+					selected: options.file === codeblock.selected,
+					tab_id: `playground-tab-${codeblock.id}-${codeblock.files.length}`,
+					panel_id: `playground-tabpanel-${codeblock.id}-${codeblock.files.length}`,
+					name,
+					ext,
+					content: source
+						.replace(delimiter_patterns['---'], '$1')
+						.replace(delimiter_patterns['+++'], '$1')
+						.replace(delimiter_patterns[':::'], '$1'),
+					rendered: [],
+					can_copy: options.copy
+				};
 
-				const needs_controls = options.link || options.copy || converted;
+				codeblock.files.push(file);
 
-				if (needs_controls) {
-					html += '<div class="controls">';
-				}
+				const link = options.link && references ? references : undefined;
+				const link_html = (html: string) =>
+					link ? link_references(html, link, referenceModule, prelude) : html;
 
-				if (options.file) {
-					const ext = options.file.slice(options.file.lastIndexOf('.'));
-					if (!ext) throw new Error(`Missing file extension: ${options.file}`);
+				const cache_key = JSON.stringify([
+					decodedText,
+					token.lang,
+					check,
+					twoslashRoot,
+					prelude,
+					link ? [hash_references(link), referenceModule] : null
+				]);
+				let cached = snippets.get(cache_key);
 
-					html += `<span class="filename" data-ext="${ext}">${options.file.slice(0, -ext.length)}</span>`;
-				}
+				if (!cached) {
+					cached = [];
 
-				if (converted) {
-					html += `<input class="ts-toggle raised" checked title="Toggle language" type="checkbox" aria-label="Toggle JS/TS">`;
-				}
+					const converted =
+						token.lang === 'js' || token.lang === 'svelte'
+							? await generate_ts_from_js(source, token.lang, options)
+							: undefined;
 
-				if (options.copy) {
-					html += `<button class="copy-to-clipboard raised" title="Copy to clipboard" aria-label="Copy to clipboard"></button>`;
-				}
+					let highlighted = await syntax_highlight({
+						filename,
+						language: token.lang,
+						prelude,
+						source,
+						check,
+						twoslashRoot
+					});
 
-				if (needs_controls) {
-					html += '</div>';
-				}
+					cached.push(
+						link_html(
+							highlighted.replace('<pre', converted ? '<pre data-js' : '<pre data-js data-ts')
+						)
+					);
 
-				html += await syntax_highlight({ filename, language: token.lang, prelude, source, check });
+					if (converted) {
+						const language = token.lang === 'js' ? 'ts' : token.lang;
 
-				if (converted) {
-					const language = token.lang === 'js' ? 'ts' : token.lang;
+						if (language === 'ts') {
+							prelude = prelude.replace(/(\/\/ @filename: .+)\.js$/gm, '$1.ts');
+						}
 
-					if (language === 'ts') {
-						prelude = prelude.replace(/(\/\/ @filename: .+)\.js$/gm, '$1.ts');
+						highlighted = await syntax_highlight({
+							filename,
+							language,
+							prelude,
+							source: converted,
+							check,
+							twoslashRoot
+						});
+
+						cached.push(link_html(highlighted.replace('<pre', '<pre data-ts')));
 					}
 
-					html += await syntax_highlight({ filename, language, prelude, source: converted, check });
+					snippets.save(cache_key, cached);
 				}
 
-				html += '</div>';
-
-				// Save everything locally now
-				snippets.save(token.text, html);
+				file.rendered.push(...cached);
+				codeblock.converted ||= cached.length > 1;
 			}
 
 			const tokens = 'tokens' in token ? token.tokens : undefined;
@@ -320,10 +626,41 @@ export async function render_content_markdown(
 					const token = tokens[i];
 
 					if (token.type === 'text') {
-						token.text = smart_quotes(token.text, { first: i === 0, html: true });
+						token.text = smart_quotes(token.text, { first: i === 0 });
 					}
 				}
 			}
+		},
+		html({ text }) {
+			if (text.startsWith('<!-- codeblock:start')) {
+				current_block = codeblocks.shift()!;
+
+				const buttons: string[] = current_block.files.map((file) => {
+					if (!file.name) {
+						throw new Error('Files in a codeblock must have a name');
+					}
+
+					return `
+						<button id="${file.tab_id}" aria-controls="${file.panel_id}" role="tab" aria-selected="${file.selected}" tabindex="${file.selected ? 0 : -1}">
+							<span class="filename" data-ext="${file.ext}">${file.name}</span>
+						</button>
+					`;
+				});
+
+				return `
+					<div class="code-block">
+						<div class="controls">
+							<div class="tabs" role="tablist" aria-label="Files">${buttons.join('')}</div>
+							<div class="open-in-playground"><a href="/playground/untitled#${current_block.hash}">Open <span class="if-large">in playground</span></a></div>
+							${current_block.converted ? `<input class="ts-toggle raised" checked title="Toggle language" type="checkbox" aria-label="Toggle JS/TS">` : ``}
+							<button class="copy-to-clipboard raised" title="Copy to clipboard" aria-label="Copy to clipboard"></button>
+						</div>`;
+			} else if (text.trim() === '<!-- codeblock:end -->') {
+				current_block = null;
+				return '</div>';
+			}
+
+			return text;
 		},
 		heading({ tokens, depth }) {
 			const text = this.parser!.parseInline(tokens);
@@ -335,30 +672,50 @@ export async function render_content_markdown(
 
 			return `<h${depth} id="${slug}"><span>${html}</span><a href="#${slug}" class="permalink" aria-label="permalink"></a></h${depth}>`;
 		},
-		code({ text }) {
-			return snippets.get(text);
+		code() {
+			const block = current_block ?? codeblocks.shift()!;
+			const file = block.files.shift()!;
+
+			let html = '';
+
+			if (current_block) {
+				// tabs
+				html = `<div id="${file.panel_id}" aria-labelledby="${file.tab_id}" role="tabpanel" data-visible="${file.selected}">`;
+			} else {
+				// single file
+				html = `<div class="code-block">`;
+
+				const needs_controls = file.name !== null || file.can_copy || file.rendered.length > 1;
+
+				if (needs_controls) {
+					html += '<div class="controls">';
+
+					if (file.name) {
+						html += `<span class="filename" data-ext="${file.ext}">${file.name}</span>`;
+					}
+
+					if (file.rendered.length > 1) {
+						html += `<input class="ts-toggle raised" checked title="Toggle language" type="checkbox" aria-label="Toggle JS/TS">`;
+					}
+
+					if (file.can_copy) {
+						html += `<button class="copy-to-clipboard raised" title="Copy to clipboard" aria-label="Copy to clipboard"></button>`;
+					}
+
+					html += '</div>';
+				}
+			}
+
+			html += file.rendered.join('');
+
+			html += '</div>';
+
+			return html;
 		},
-		blockquote(token) {
-			let content = this.parser?.parse(token.tokens) ?? '';
-
-			if (content.includes('[!LEGACY]')) {
-				content = `<details class="legacy"><summary>Legacy mode</summary>${content.replace('[!LEGACY]', '')}</details>`;
-			}
-
-			if (content.includes('[!DETAILS]')) {
-				const regex = /\[!DETAILS\] (.+)/;
-				const match = regex.exec(content)!;
-				content = `<details><summary>${match[1]}</summary>${content.replace(regex, '')}</details>`;
-				return `<blockquote class="note">${content}</blockquote>`;
-			}
-
-			if (content.includes('[!NOTE]')) {
-				return `<blockquote class="note">${content.replace('[!NOTE]', '')}</blockquote>`;
-			}
-
-			return `<blockquote>${content}</blockquote>`;
-		}
+		blockquote
 	});
+
+	return transformed;
 }
 
 /**
@@ -674,7 +1031,7 @@ function parse_options(source: string, language: string) {
 
 	const options: SnippetOptions = {
 		file: null,
-		link: false,
+		link: true,
 		copy: language !== '' && language !== 'dts'
 	};
 
@@ -685,7 +1042,8 @@ function parse_options(source: string, language: string) {
 				break;
 
 			case 'link':
-				options.link = value === 'true';
+				options.link = value !== 'false';
+				break;
 
 			case 'copy':
 				options.copy = value === 'true';
@@ -702,6 +1060,20 @@ function parse_options(source: string, language: string) {
 }
 
 /**
+ * @example
+ * split_filename('src/hooks.server.js'); // { name: 'src/hooks.server', ext: '.js' }
+ * split_filename('.env'); // { name: '.env', ext: '' }
+ */
+function split_filename(file: string | null) {
+	if (!file) return { name: null, ext: null };
+
+	const ext = file.slice(file.lastIndexOf('.'));
+	if (ext === file) return { name: file, ext: '' };
+
+	return { name: file.slice(0, -ext.length), ext };
+}
+
+/**
  * `marked` replaces tabs with four spaces, which is unhelpful.
  * This function turns them back into tabs (plus leftover spaces for e.g. `\t * some JSDoc`)
  */
@@ -713,22 +1085,74 @@ function adjust_tab_indentation(source: string, language: string) {
 	});
 }
 
-function replace_blank_lines(html: string) {
-	// preserve blank lines in output (maybe there's a more correct way to do this?)
-	return html.replaceAll(/<div class='line'>(&nbsp;)?<\/div>/g, '<div class="line">\n</div>');
+function get_leading_frontmatter_delimiters(source: string, language: string) {
+	const delimiters = new Set<number>();
+
+	if (!/^(markdown|md|yaml|yml)$/.test(language)) {
+		return delimiters;
+	}
+
+	const opening = /^---(?=[ \t]*(?:\r?\n|$))/.exec(source);
+
+	if (!opening) {
+		return delimiters;
+	}
+
+	const closing = /^---(?=[ \t]*(?:\r?$))/m.exec(source.slice(opening[0].length));
+
+	if (!closing) {
+		return delimiters;
+	}
+
+	delimiters.add(opening.index);
+	delimiters.add(opening[0].length + closing.index);
+
+	return delimiters;
 }
 
 const delimiter_substitutes = {
-	'---': '             ',
-	'+++': '           ',
-	':::': '         '
+	'---': '                                           ',
+	'+++': '                                         ',
+	':::': '                                       '
 };
 
-function highlight_spans(content: string, classname: string) {
-	return content
-		.split('\n')
-		.map((line) => `<span class="${classname}">${line}</span>`)
-		.join('\n');
+const delimiter_patterns = Object.fromEntries(
+	Object.entries(delimiter_substitutes).map(([key, substitute]) => [
+		key,
+		new RegExp(`${substitute}([^ ]|[^ ][^]+?[^ ])${substitute}`, 'g')
+	])
+);
+
+function highlight_all_spans(html: string, pattern: RegExp, classname: string) {
+	const open = `<span class="${classname}">`;
+
+	return html.replace(pattern, (_, content, index) => {
+		let a = content.indexOf('<span');
+		let b = content.indexOf('</span');
+		let c = content.lastIndexOf('<span');
+		let d = content.lastIndexOf('</span');
+
+		let adjusted: string = content;
+
+		if (b !== -1 && (a === -1 || b < a)) {
+			// starts inside a <span>
+			const tag_start = html.lastIndexOf('<span', index);
+			const tag = html.slice(tag_start, html.indexOf('>', tag_start) + 1);
+			adjusted = `</span>${open}${tag}${adjusted}`;
+		} else {
+			adjusted = `${open}${adjusted}`;
+		}
+
+		if (c !== -1 && (d === -1 || c > d)) {
+			// ends inside a <span>
+			const tag = content.slice(c, content.indexOf('>', c) + 1);
+			adjusted = `${adjusted}</span></span>${tag}`;
+		} else {
+			adjusted = `${adjusted}</span>`;
+		}
+
+		return adjusted.replace(/\n/g, `</span>\n${open}`);
+	});
 }
 
 async function syntax_highlight({
@@ -736,138 +1160,58 @@ async function syntax_highlight({
 	source,
 	filename,
 	language,
-	check
+	check,
+	twoslashRoot
 }: {
 	prelude: string;
 	source: string;
 	filename: string;
 	language: string;
 	check: boolean;
+	twoslashRoot?: string;
 }) {
 	let html = '';
 
-	if (/^(dts|yaml|yml)/.test(language)) {
-		html = replace_blank_lines(
-			highlighter.codeToHtml(source, {
-				lang: language === 'dts' ? 'ts' : language,
-				theme
-			})
-		);
-	} else if (language === 'js' || language === 'ts') {
-		/** We need to stash code wrapped in `---` highlights, because otherwise TS will error on e.g. bad syntax, duplicate declarations */
-		const redactions: string[] = [];
-
-		const redacted = source.replace(/( {13}(?:[^ ][^]+?) {13})/g, (_, content) => {
-			redactions.push(content);
-			return ' '.repeat(content.length);
+	if (language === 'js' || language === 'ts') {
+		/** We need to stash code wrapped in `---` highlights, because otherwise TS will error on e.g. bad syntax or duplicate declarations. */
+		const redactions: Array<{ content: string; placeholder: string }> = [];
+		const substitute = delimiter_substitutes['---'];
+		const pattern = new RegExp(`${substitute}([^ ]|[^ ][^]+?[^ ])${substitute}`, 'g');
+		const redacted = source.replace(pattern, (_, content) => {
+			const placeholder = '\f'.repeat(content.length);
+			redactions.push({ content, placeholder });
+			return placeholder;
 		});
 
 		try {
-			html = highlighter.codeToHtml(prelude + redacted, {
-				lang: language,
-				theme,
-				transformers: check
-					? [
-							transformerTwoslash({
-								twoslashOptions: {
-									compilerOptions: {
-										allowJs: true,
-										checkJs: true,
-										types: ['svelte', '@sveltejs/kit']
-									}
-								},
-								// by default, twoslash does not run on .js files, change that through this option
-								filter: () => true
-							})
-						]
-					: []
-			});
+			html = check
+				? get_twoslash_highlighter(language, twoslashRoot)(prelude + redacted)
+				: highlight_source(redacted, language);
 
-			html = html.replace(/ {27,}/g, () => redactions.shift()!);
+			for (const { content, placeholder } of redactions) {
+				html = html.replace(
+					placeholder,
+					`<span class="highlight remove">${escape_html(content)}</span>`
+				);
+			}
 
 			if (check) {
-				// munge the twoslash output so that it renders sensibly. the order of operations
-				// here is important — we need to work backwards, to avoid corrupting the offsets
-
-				// first, strip out unwanted error lines
-				html = html.replace(
-					/<div class="twoslash-meta-line twoslash-error-line">[^]+?<\/div>/g,
-					'\n'
-				);
-
-				const replacements: Array<{ start: number; end: number; content: string }> = [];
-
-				for (const match of html.matchAll(/<div class="twoslash-popup-docs">([^]+?)<\/div>/g)) {
-					const content = await render_content_markdown('<twoslash>', match[1], { check: false });
-
-					replacements.push({
-						start: match.index,
-						end: match.index + match[0].length,
-						content: '<div class="twoslash-popup-docs">' + content + '</div>'
-					});
-				}
-
-				while (replacements.length > 0) {
-					const { start, end, content } = replacements.pop()!;
-					html = html.slice(0, start) + content + html.slice(end);
-				}
-
-				for (const match of html.matchAll(
-					/<span class="twoslash-popup-docs-tag"><span class="twoslash-popup-docs-tag-name">([^]+?)<\/span><span class="twoslash-popup-docs-tag-value">([^]+?)<\/span><\/span>/g
-				)) {
-					const tag = match[1];
-					let value = match[2];
-
-					let content = `<span class="tag">${tag}</span><span class="value">`;
-
-					if (tag === '@param' || tag === '@throws') {
-						const words = value.split(' ');
-						let param = words.shift()!;
-						value = words.join(' ');
-
-						if (tag === '@throws') {
-							if (param[0] !== '{' || param[param.length - 1] !== '}') {
-								throw new Error('TODO robustify @throws handling');
-							}
-
-							param = param.slice(1, -1);
-						}
-
-						content += `<span class="param">${param}</span> `;
-					}
-
-					content += marked.parseInline(value);
-					content += '</span>';
-
-					replacements.push({
-						start: match.index,
-						end: match.index + match[0].length,
-						content: '<div class="tags">' + content + '</div>'
-					});
-				}
-
-				while (replacements.length > 0) {
-					const { start, end, content } = replacements.pop()!;
-					html = html.slice(0, start) + content + html.slice(end);
-				}
+				html = html.replace(/<span class="twoslash-error-line"[^>]*>[^]*?<\/span>/g, '');
 			}
 		} catch (e) {
 			console.error((e as Error).message);
 			console.warn(prelude + redacted);
 			throw new Error(`Error compiling snippet in ${filename}`);
 		}
-
-		html = replace_blank_lines(html);
 	} else {
-		const highlighted = highlighter.codeToHtml(source, {
-			lang: SHIKI_LANGUAGE_MAP[language as keyof typeof SHIKI_LANGUAGE_MAP],
-			theme
-		});
-
-		html = replace_blank_lines(highlighted);
+		html = highlight_source(source, language);
 	}
 
-	// munge shiki output
+	// Stash popovers so that the post-processing below doesn't mangle their (multiline) contents
+	const popovers: string[] = [];
+	html = stash_popovers(html, popovers);
+
+	// Normalize Twinkleplop output for the existing code-block annotations.
 	html = html
 		// put whitespace outside `<span>` elements, so that
 		// highlight delimiters fall outside tokens
@@ -877,38 +1221,33 @@ async function syntax_highlight({
 		// remove tabindex
 		.replace(' tabindex="0"', '');
 
-	html = html
-		.replace(/ {13}([^ ][^]+?) {13}/g, (_, content) => {
-			return highlight_spans(content, 'highlight remove');
-		})
-		.replace(/ {11}([^ ][^]+?) {11}/g, (_, content) => {
-			return highlight_spans(content, 'highlight add');
-		})
-		.replace(/ {9}([^ ][^]+?) {9}/g, (_, content) => {
-			return highlight_spans(content, 'highlight');
-		});
+	html = highlight_all_spans(html, delimiter_patterns['---'], 'highlight remove');
+	html = highlight_all_spans(html, delimiter_patterns['+++'], 'highlight add');
+	html = highlight_all_spans(html, delimiter_patterns[':::'], 'highlight');
 
-	return indent_multiline_comments(html)
+	html = indent_multiline_comments(html)
 		.replace(/\/\*…\*\//g, '…')
 		.replace('<pre', `<pre data-language="${language}"`);
+
+	return html.replace(/\uE000(\d+)\uE001/g, (_, index) => popovers[+index]);
 }
 
-function indent_multiline_comments(str: string) {
-	return str.replace(
-		/^(\s+)<span class="token comment">([\s\S]+?)<\/span>\n/gm,
-		(_, intro_whitespace, content) => {
-			// we use some CSS trickery to make comments break onto multiple lines while preserving indentation
-			const lines = (intro_whitespace + content + '').split('\n');
-			return lines
-				.map((line) => {
-					const match = /^(\s*)(.*)/.exec(line);
-					const indent = (match?.[1] ?? '').replace(/\t/g, '  ').length;
+function stash_popovers(html: string, popovers: string[]) {
+	let result = '';
+	let position = 0;
 
-					return `<span class="token comment wrapped" style="--indent: ${indent}ch">${
-						line ?? ''
-					}</span>`;
-				})
-				.join('');
-		}
-	);
+	while (true) {
+		const start = html.indexOf('<span class="twoslash-popover"', position);
+		if (start === -1) break;
+
+		const end = find_closing_span(html, start);
+		if (end === -1) break;
+
+		const close = end + '</span>'.length;
+		result += html.slice(position, start) + `\uE000${popovers.length}\uE001`;
+		popovers.push(html.slice(start, close));
+		position = close;
+	}
+
+	return result + html.slice(position);
 }

@@ -22,6 +22,7 @@
 		injectedJS?: string;
 		injectedCSS?: string;
 		previewTheme?: 'light' | 'dark';
+		showOutput?: boolean;
 		onversion?: (version: string) => void;
 		onchange?: () => void;
 		download?: () => void;
@@ -42,6 +43,7 @@
 		injectedJS = '',
 		injectedCSS = '',
 		previewTheme = 'light',
+		showOutput = true,
 		onversion,
 		onchange = () => {},
 		download,
@@ -59,6 +61,7 @@
 
 	const workspace: Workspace = new Workspace([dummy], {
 		initial: 'App.svelte',
+		// svelte-ignore state_referenced_locally
 		svelte_version: svelteVersion,
 		onupdate() {
 			rebundle();
@@ -74,9 +77,11 @@
 	export function toJSON() {
 		return {
 			imports: bundler!.result?.imports ?? [],
-			files: workspace.files,
+			files: workspace.file_nodes,
 			tailwind: workspace.tailwind,
-			aliases: workspace.aliases
+			aliases: workspace.aliases,
+			async: workspace.compiler_options.async,
+			customRenderer: workspace.compiler_options.customRenderer
 		};
 	}
 
@@ -85,11 +90,18 @@
 		files: File[];
 		tailwind?: boolean;
 		aliases?: Record<string, string>;
+		async?: boolean;
+		customRenderer?: boolean;
 	}) {
 		// Await promise so that users (v0 in this case) can know when the bundling is done
 		await workspace.reset(
 			data.files,
-			{ tailwind: data.tailwind ?? false, aliases: data.aliases },
+			{
+				tailwind: data.tailwind ?? false,
+				aliases: data.aliases,
+				async: data.async,
+				customRenderer: data.customRenderer
+			},
 			'App.svelte'
 		);
 	}
@@ -116,6 +128,8 @@
 			svelte_version: workspace.svelte_version,
 			tailwind: workspace.tailwind,
 			fragments: workspace.compiler_options.fragments,
+			async: workspace.compiler_options.async,
+			customRenderer: workspace.compiler_options.customRenderer,
 			aliases: workspace.aliases
 		});
 	}
@@ -130,7 +144,7 @@
 	}
 
 	let width = $state(0);
-	let show_output = $state(false);
+	let toggled = $state(false);
 	let status: string | null = $state(null);
 	let runtime_error: Error | null = $state(null);
 	let status_visible = $state(false);
@@ -138,9 +152,18 @@
 
 	const bundler = BROWSER
 		? new Bundler({
+				// svelte-ignore state_referenced_locally
 				svelte_version: svelteVersion,
-				onversion: (version) => {
+				onversion: (version, supports_async, supports_custom_renderer) => {
 					workspace.set_svelte_version(version);
+					workspace.supports_async = supports_async;
+					workspace.supports_custom_renderer = supports_custom_renderer;
+					if (!supports_async && workspace.compiler_options.async) {
+						workspace.update_compiler_options({ async: false });
+					}
+					if (!supports_custom_renderer && workspace.compiler_options.customRenderer) {
+						workspace.update_compiler_options({ customRenderer: false });
+					}
 					onversion?.(version);
 				},
 				onstatus: (message) => {
@@ -182,7 +205,11 @@
 			event.returnValue = '';
 		}
 	}
-	let mobile = $derived(width < 540);
+	// 54rem so the breakpoint scales with the font size
+	const root_font_size = BROWSER
+		? parseFloat(getComputedStyle(document.documentElement).fontSize)
+		: 10;
+	let mobile = $derived(width < 54 * root_font_size);
 
 	$effect(() => {
 		$toggleable = mobile && orientation === 'columns' && embedded !== 'output-only';
@@ -217,10 +244,10 @@
 	class:toggleable={$toggleable}
 	bind:clientWidth={width}
 >
-	<div class="viewport" class:output={show_output}>
+	<div class="viewport" class:output={showOutput} class:transition={toggled}>
 		<SplitPane
 			id="main"
-			type={orientation === 'rows' ? 'vertical' : 'horizontal'}
+			type={orientation}
 			pos="{embedded === 'output-only'
 				? 0
 				: mobile || fixed
@@ -258,7 +285,15 @@
 	</div>
 
 	{#if $toggleable}
-		<ScreenToggle bind:checked={show_output} />
+		<ScreenToggle
+			bind:checked={
+				() => showOutput,
+				(v) => {
+					toggled ||= true;
+					showOutput = v;
+				}
+			}
+		/>
 	{/if}
 </div>
 
@@ -311,15 +346,18 @@
 	.toggleable .viewport {
 		width: 200%;
 		height: calc(100% - var(--sk-pane-controls-height));
-		transition: transform 0.3s;
 	}
 
 	.toggleable .viewport.output {
 		transform: translate(-50%);
 	}
 
+	.toggleable .viewport.transition {
+		transition: transform 0.3s;
+	}
+
 	/* on mobile, override the <SplitPane> controls */
-	@media (max-width: 799px) {
+	@media (max-width: 49.9375em) {
 		.container-normal :global {
 			[data-pane='main'] {
 				--pos: 50% !important;

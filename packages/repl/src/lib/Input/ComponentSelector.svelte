@@ -16,6 +16,8 @@
 	let { runes, onchange, workspace, can_migrate, migrate, download }: Props = $props();
 
 	let input = $state() as HTMLInputElement;
+
+	// svelte-ignore state_referenced_locally
 	let input_value = $state(workspace.current.name);
 
 	async function close_edit(file: File) {
@@ -45,11 +47,12 @@
 
 	function remove_file(file: File) {
 		let result = confirm(`Are you sure you want to delete ${file.name}?`);
-		if (!result) return;
+		if (!result) return false;
 
 		workspace.remove(file);
 
 		onchange();
+		return true;
 	}
 
 	async function add_new() {
@@ -78,19 +81,42 @@
 <div class="component-selector">
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div class="file-tabs">
-		{#each workspace.files as File[] as file, index (file.name)}
+		{#each workspace.file_nodes as file, index (file.name)}
+			<!-- not a button, because buttons are not reliably draggable -->
 			<div
 				class="button"
 				class:editable={file.name !== 'App.svelte'}
 				role="button"
 				tabindex="0"
+				aria-keyshortcuts={file.name !== 'App.svelte' ? 'Delete' : undefined}
 				aria-current={file === workspace.current}
 				class:drag-over={file === dragover}
 				onclick={() => {
 					workspace.select(file.name);
 					input_value = file.name;
 				}}
-				onkeyup={(e) => e.key === ' ' && workspace.select(file.name)}
+				onkeydown={async (e) => {
+					// ignore keys from the rename input and remove button
+					if (e.target !== e.currentTarget) return;
+
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						workspace.select(file.name);
+						input_value = file.name;
+					}
+
+					// backspace is the delete key on mac keyboards
+					if ((e.key === 'Delete' || e.key === 'Backspace') && file.name !== 'App.svelte') {
+						e.preventDefault();
+						const tabs = e.currentTarget.parentElement!;
+
+						if (remove_file(file)) {
+							await tick();
+							const remaining = tabs.querySelectorAll<HTMLElement>('[role="button"]');
+							remaining[Math.min(index, remaining.length - 1)]?.focus();
+						}
+					}
+				}}
 				draggable="true"
 				ondragstart={() => (dragging = file)}
 				ondragover={(e) => (e.preventDefault(), (dragover = file))}
@@ -136,20 +162,21 @@
 						}}
 					/>
 
-					<span
+					<!-- not in the tab order, keyboard users press delete on the tab -->
+					<button
 						class="remove"
+						tabindex="-1"
+						aria-label="Delete {file.name}"
 						onclick={(e) => {
-							// TODO make this a real button, get rid of the keyup listener
 							remove_file(file);
 							e.stopPropagation();
 						}}
-						onkeyup={(e) => e.key === ' ' && remove_file(file)}
 					>
 						<svg viewBox="0 0 24 24">
 							<line stroke="#999" x1="18" y1="6" x2="6" y2="18" />
 							<line stroke="#999" x1="6" y1="6" x2="18" y2="18" />
 						</svg>
-					</span>
+					</button>
 				{/if}
 			</div>
 		{/each}
@@ -159,8 +186,10 @@
 		class="raised add-new"
 		onclick={add_new}
 		aria-label="add new component"
-		title="add new component"><span class="icon"></span></button
+		title="add new component"
 	>
+		<span class="icon"></span>
+	</button>
 
 	<div class="runes">
 		<RunesInfo {runes} />
@@ -173,6 +202,16 @@
 			<label class="option">
 				<span>Toggle Tailwind</span>
 				<Checkbox bind:checked={workspace.tailwind}></Checkbox>
+			</label>
+
+			<label class="option" aria-disabled={!workspace.supports_async}>
+				<span>Async mode</span>
+				<Checkbox
+					disabled={!workspace.supports_async}
+					checked={workspace.compiler_options.async}
+					onchange={() =>
+						workspace.update_compiler_options({ async: !workspace.compiler_options.async })}
+				></Checkbox>
 			</label>
 
 			<button disabled={!can_migrate} onclick={migrate}>Migrate to Svelte 5, if possible</button>
@@ -252,6 +291,10 @@
 		--padding-right: 1.4rem;
 		padding: 0 var(--padding-right) 0 var(--padding-left);
 
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+
 		&.editable {
 			--padding-right: 1.8rem;
 		}
@@ -277,6 +320,10 @@
 			height: 100%;
 			cursor: pointer;
 
+			&:focus-visible {
+				outline-offset: -2px;
+			}
+
 			svg {
 				width: 100%;
 				height: 100%;
@@ -288,7 +335,7 @@
 		}
 
 		&[aria-current='true'] {
-			border-bottom: 1px solid var(--sk-fg-accent);
+			border-bottom: 2px solid var(--sk-fg-accent);
 
 			&.editable .filename {
 				cursor: text;
@@ -342,6 +389,10 @@
 
 	.option {
 		height: 3.6rem;
+
+		&[aria-disabled='true'] {
+			color: var(--sk-fg-4);
+		}
 
 		input {
 			background: transparent;

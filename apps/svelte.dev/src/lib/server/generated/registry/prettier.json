@@ -1,0 +1,26 @@
+{
+  "name": "prettier",
+  "npm_description": "Prettier is an opinionated code formatter",
+  "repo_url": "https://github.com/prettier/prettier",
+  "authors": [
+    "jlongster",
+    "lydell",
+    "thorn0",
+    "vjeux",
+    "fisker",
+    "suchipi",
+    "duailibe",
+    "ikatyang",
+    "azz",
+    "sosukesuzuki",
+    "prettier-bot"
+  ],
+  "homepage": "https://prettier.io",
+  "version": "3.10.1",
+  "downloads": 180130185,
+  "github_stars": 52314,
+  "updated": "2026-11-12T07:06:22.298Z",
+  "typescript": true,
+  "runes": false,
+  "last_rune_check_version": "3.5.3"
+}

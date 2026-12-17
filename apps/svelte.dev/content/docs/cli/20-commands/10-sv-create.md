@@ -30,6 +30,7 @@ Which project template to use:
 - `minimal` — barebones scaffolding for your new app
 - `demo` — showcase app with a word guessing game that works without JavaScript
 - `library` — template for a Svelte library, set up with `svelte-package`
+- `addon` — template for a community add-on, ready to be tested & published
 
 ### `--types <option>`
 
@@ -42,9 +43,30 @@ Whether and how to add typechecking to the project:
 
 Prevent typechecking from being added. Not recommended!
 
+### `--add [add-ons...]`
+
+Add add-ons to the project in the `create` command. Following the same format as [sv add](sv-add#Usage).
+
+Example:
+
+```sh
+npx sv create --add eslint prettier [path]
+```
+
 ### `--no-add-ons`
 
 Run the command without the interactive add-ons prompt
+
+### `--no-download-check`
+
+Do not warn about downloads from community add-ons.
+
+> [!NOTE]
+> Svelte maintainers have not reviewed community add-ons for malicious code! Use at your discretion.
+
+### `--addon-name <name>`
+
+Specify the package name when creating an addon template. Accepts `@<org>/<pkg>` or `<pkg>`. When omitted, you will be prompted for the name.
 
 ### `--install <package-manager>`
 
@@ -56,20 +78,14 @@ Installs dependencies with a specified package manager:
 - `bun`
 - `deno`
 
+### `--package-manager <package-manager>`
+
+Uses a specified package manager without prompting. Same values as `--install`. Combine with `--no-install` to set up the project for it without installing.
+
 ### `--no-install`
 
 Prevents installing dependencies.
 
-<!-- ## Programmatic interface
+### `--no-dir-check`
 
-```js
-// TODO: this gives type checking errors in the docs site when not commented out. Need to release sv, install it in the site, and uncomment this.
-// import { create } from 'sv';
-
-// // todo: check if this is right
-// create(cwd, {
-// 	// add your options here
-// 	// todo: list available option
-// });
-```
--->
+Skip checking whether the target directory is empty.

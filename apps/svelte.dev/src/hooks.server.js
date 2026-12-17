@@ -1,6 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 
 const mappings = new Map([
+	// kit docs (kit.svelte.dev/docs/X → svelte.dev/docs/kit/X)
+	['/docs/kit/assets', '/docs/kit/images'],
+	['/docs/kit/adapter-cloudflare-workers', '/docs/kit/adapter-cloudflare'],
 	// docs
 	['/docs/accessibility-warnings', '/docs/svelte/compiler-warnings'],
 	['/docs/basic-markup', '/docs/svelte/basic-markup'],
@@ -35,7 +38,10 @@ const mappings = new Map([
 	['/tutorial/svelte/introducing-stores', '/tutorial/svelte/stores'],
 	['/tutorial/kit/app-store', '/tutorial/kit/app-state'],
 	['/tutorial/kit/navigating-store', '/tutorial/kit/navigating-state'],
-	['/tutorial/kit/updated-store', '/tutorial/kit/updated-state']
+	['/tutorial/kit/updated-store', '/tutorial/kit/updated-state'],
+
+	// sveltekit 3 redirects
+	['/docs/kit/configuration', '/docs/kit/@sveltejs-kit-vite']
 ]);
 
 // selectively preload fonts
@@ -45,7 +51,19 @@ const fonts = [
 	'fira-sans-latin-400-normal'
 ];
 
-/** @type {import('@sveltejs/kit').Handle} */
+/** @type {import('@sveltejs/kit/hooks').HandleFetch} */
+export function handleFetch({ event, request, fetch }) {
+	if (request.url.startsWith(event.url.origin + '/')) {
+		request.headers.set(
+			'x-vercel-protection-bypass',
+			/** @type {string} */ (process.env.VERCEL_AUTOMATION_BYPASS_SECRET)
+		);
+	}
+
+	return fetch(request);
+}
+
+/** @type {import('@sveltejs/kit/hooks').Handle} */
 export async function handle({ event, resolve }) {
 	// Best effort to redirect from Svelte 4 docs to new docs
 	const destination = mappings.get(event.url.pathname);
@@ -64,6 +82,24 @@ export async function handle({ event, resolve }) {
 	// For examples
 	if (event.url.pathname.startsWith('/examples')) {
 		redirect(307, event.url.pathname.replace('/examples', '/playground'));
+	}
+
+	// Redirect from old /docs/mcp/* to /docs/ai/*
+	if (event.url.pathname.startsWith('/docs/mcp')) {
+		redirect(308, event.url.pathname.replace('/docs/mcp', '/docs/ai'));
+	}
+
+	// Redirect from old ai docs paths to new paths
+	if (event.url.pathname === '/docs/ai/plugin') {
+		redirect(307, '/docs/ai/claude-plugin');
+	}
+	if (event.url.pathname === '/docs/ai/opencode-subagent') {
+		redirect(307, '/docs/ai/subagent');
+	}
+
+	// Redirect from renamed `sv add` add-on: mcp → ai-tools
+	if (event.url.pathname === '/docs/cli/mcp') {
+		redirect(307, '/docs/cli/ai-tools');
 	}
 
 	// Best effort to redirect from Svelte 3 tutorial to new tutorial

@@ -3,8 +3,10 @@
 
 	let { data } = $props();
 
-	const featured = data.posts.filter((post) => !post.metadata.title.startsWith('What’s new'));
+	// svelte-ignore state_referenced_locally
 	const whats_new = data.posts.filter((post) => post.metadata.title.startsWith('What’s new'));
+
+	// svelte-ignore state_referenced_locally
 	const top = data.posts[0];
 </script>
 
@@ -112,7 +114,7 @@
 		display: none;
 	}
 
-	@media (min-width: 800px) {
+	@media (min-width: 50em) {
 		.grid {
 			display: grid;
 			grid-template-columns: 3fr 1fr;
@@ -164,6 +166,11 @@
 				display: block;
 				font: var(--sk-font-body);
 				color: inherit;
+				text-decoration: none;
+
+				&:hover {
+					text-decoration: underline;
+				}
 			}
 		}
 	}
