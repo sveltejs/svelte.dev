@@ -309,6 +309,17 @@
 				mask: url(icons/refresh) 50% 50% no-repeat;
 				mask-size: 1.6rem;
 			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				.icon {
+					transition: transform 0.2s ease-out;
+				}
+
+				&:active .icon {
+					transform: rotate(-360deg);
+					transition: none;
+				}
+			}
 		}
 	}
 
