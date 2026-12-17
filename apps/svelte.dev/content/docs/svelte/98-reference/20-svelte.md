@@ -456,7 +456,8 @@ function hydratable<T>(key: string, fn: () => T): T;
 
 ## hydrate
 
-Hydrates a component on the given target and returns the exports and potentially the props (if compiled with `accessors: true`) of the component
+Hydrates a component on the given target and returns the exports and potentially the props (if compiled with `accessors: true`) of the component.
+Transitions will not play during hydration unless the `intro` option is set to `true`.
 
 <div class="ts-block">
 
@@ -469,25 +470,19 @@ function hydrate<
 	component:
 		| ComponentType<SvelteComponent<Props>>
 		| Component<Props, Exports, any>,
-	options: {} extends Props
-		? {
-				target: Document | Element | ShadowRoot;
-				props?: Props;
-				events?: Record<string, (e: any) => any>;
-				context?: Map<any, any>;
-				intro?: boolean;
-				recover?: boolean;
-				transformError?: (error: unknown) => unknown;
-			}
-		: {
-				target: Document | Element | ShadowRoot;
-				props: Props;
-				events?: Record<string, (e: any) => any>;
-				context?: Map<any, any>;
-				intro?: boolean;
-				recover?: boolean;
-				transformError?: (error: unknown) => unknown;
-			}
+	options: Pick<
+		MountOptions,
+		'target' | 'events' | 'context' | 'transformError'
+	> & {
+		intro?: boolean;
+		recover?: boolean;
+	} & ({} extends Props
+			? {
+					props?: Props;
+				}
+			: {
+					props: Props;
+				})
 ): Exports;
 ```
 
@@ -982,6 +977,12 @@ type ComponentType<
 </div>
 
 ## EventDispatcher
+
+<blockquote class="tag deprecated note">
+
+Use callback props or `$host()` instead.
+
+</blockquote>
 
 <div class="ts-block">
 
