@@ -310,6 +310,11 @@
 				background: currentColor;
 				mask: url(icons/refresh) 50% 50% no-repeat;
 				mask-size: 1.6rem;
+
+				/* otherwise the icon is invisible in high contrast mode */
+				@media (forced-colors: active) {
+					background: ButtonText;
+				}
 			}
 
 			@media (prefers-reduced-motion: no-preference) {
