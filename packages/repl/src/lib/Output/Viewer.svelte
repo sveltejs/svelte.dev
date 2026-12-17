@@ -121,6 +121,14 @@
 		}
 	});
 
+	export function reload() {
+		ready = false;
+
+		// re-inserting the iframe stops any timers the app left running. Resetting
+		// `srcdoc` would too, but adds a history entry that breaks the back button
+		iframe!.replaceWith(iframe!);
+	}
+
 	async function apply_bundle(bundle: BundleResult | null) {
 		if (!bundle) return;
 
