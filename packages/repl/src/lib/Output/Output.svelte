@@ -8,6 +8,7 @@
 	import { Workspace, type File } from '../Workspace.svelte';
 	import Editor from '../Editor/Editor.svelte';
 	import { untrack } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { decode, type SourceMapSegment } from '@jridgewell/sourcemap-codec';
 
 	interface Props {
@@ -35,6 +36,7 @@
 	}: Props = $props();
 
 	let viewer: Viewer;
+	let reload_icon = $state<HTMLElement>();
 
 	let view: 'result' | 'js' | 'css' | 'ast' = $state('result');
 
@@ -198,9 +200,16 @@
 				onclick={() => {
 					view = 'result';
 					viewer.reload();
+
+					if (!prefersReducedMotion.current) {
+						reload_icon?.animate(
+							{ transform: ['none', 'rotate(360deg)'] },
+							{ duration: 200, easing: 'ease-out' }
+						);
+					}
 				}}
 			>
-				<span class="icon"></span>
+				<span class="icon" bind:this={reload_icon}></span>
 			</button>
 			<button aria-current={view === 'js'} onclick={() => (view = 'js')}>JS output</button>
 			<button aria-current={view === 'css'} onclick={() => (view = 'css')}>CSS output</button>
@@ -308,17 +317,6 @@
 				background: currentColor;
 				mask: url(icons/refresh) 50% 50% no-repeat;
 				mask-size: 1.6rem;
-			}
-
-			@media (prefers-reduced-motion: no-preference) {
-				.icon {
-					transition: transform 0.2s ease-out;
-				}
-
-				&:active .icon {
-					transform: rotate(-360deg);
-					transition: none;
-				}
 			}
 		}
 	}
