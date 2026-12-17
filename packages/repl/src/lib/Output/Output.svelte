@@ -34,6 +34,8 @@
 		workspace
 	}: Props = $props();
 
+	let viewer: Viewer;
+
 	let view: 'result' | 'js' | 'css' | 'ast' = $state('result');
 
 	const js: File = {
@@ -189,6 +191,17 @@
 			<button aria-current="true">Markdown</button>
 		{:else}
 			<button aria-current={view === 'result'} onclick={() => (view = 'result')}>Result</button>
+			<button
+				class={['reload', { active: view === 'result' }]}
+				aria-label="Reload result"
+				title="Reload result"
+				onclick={() => {
+					view = 'result';
+					viewer.reload();
+				}}
+			>
+				<span class="icon"></span>
+			</button>
 			<button aria-current={view === 'js'} onclick={() => (view = 'js')}>JS output</button>
 			<button aria-current={view === 'css'} onclick={() => (view = 'css')}>CSS output</button>
 			<button aria-current={view === 'ast'} onclick={() => (view = 'ast')}>AST output</button>
@@ -199,6 +212,7 @@
 <!-- component viewer -->
 <div class="tab-content" class:visible={!is_markdown && view === 'result'}>
 	<Viewer
+		bind:this={viewer}
 		bind:error={runtimeError}
 		{status}
 		{relaxed}
@@ -275,12 +289,26 @@
 		padding: 0 1rem;
 		border-radius: 0;
 
-		&[aria-current='true'] {
+		&[aria-current='true'],
+		&.active {
 			border-bottom-color: var(--sk-fg-accent);
 		}
 
 		&:focus-visible {
 			outline-offset: -2px;
+		}
+
+		&.reload {
+			width: 2.6rem;
+			height: 100%;
+			margin-left: -1rem;
+			vertical-align: bottom;
+
+			.icon {
+				background: currentColor;
+				mask: url(icons/refresh) 50% 50% no-repeat;
+				mask-size: 1.6rem;
+			}
 		}
 	}
 
