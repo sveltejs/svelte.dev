@@ -34,6 +34,18 @@ const registry_docs = import.meta.glob<string>(
 	}
 );
 
+// a page saved without the `.md` extension would otherwise be silently left off the site
+const stray = Object.keys(
+	import.meta.glob(['./**/*', '!./**/*.md', '!./**/+assets/**'], {
+		query: '?url',
+		base: '../../../content'
+	})
+);
+
+if (stray.length > 0) {
+	throw new Error(`Content files must end in .md: ${stray.join(', ')}`);
+}
+
 export const index = await create_index(documents, assets, read);
 
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');

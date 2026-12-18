@@ -56,6 +56,11 @@ export async function create_index(
 			return arr;
 		}, [] as Array<Section>);
 
+		// without this, the later file silently replaces the earlier page
+		if (content[slug]) {
+			throw new Error(`${file} and ${content[slug].file} have the same slug (${slug})`);
+		}
+
 		content[slug] = {
 			slug,
 			file,
