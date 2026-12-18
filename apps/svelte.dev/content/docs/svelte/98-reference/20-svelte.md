@@ -24,6 +24,7 @@ import {
 	hydratable,
 	hydrate,
 	mount,
+	onAnimationFrame,
 	onDestroy,
 	onMount,
 	setContext,
@@ -36,10 +37,13 @@ import {
 
 ## SvelteComponent
 
-This was the base class for Svelte components in Svelte 4. Svelte 5+ components
-are completely different under the hood. For typing, use `Component` instead.
-To instantiate components, use `mount` instead.
+<blockquote class="tag deprecated note">
+
+This was the base class for Svelte components in Svelte 4. Use `Component` for typing
+and `mount` or `hydrate` to instantiate components.
 See [migration guide](/docs/svelte/v5-migration-guide#Components-are-no-longer-classes) for more info.
+
+</blockquote>
 
 <div class="ts-block">
 
@@ -456,7 +460,8 @@ function hydratable<T>(key: string, fn: () => T): T;
 
 ## hydrate
 
-Hydrates a component on the given target and returns the exports and potentially the props (if compiled with `accessors: true`) of the component
+Hydrates a component on the given target and returns the exports and potentially the props (if compiled with `accessors: true`) of the component.
+Transitions will not play during hydration unless the `intro` option is set to `true`.
 
 <div class="ts-block">
 
@@ -469,25 +474,19 @@ function hydrate<
 	component:
 		| ComponentType<SvelteComponent<Props>>
 		| Component<Props, Exports, any>,
-	options: {} extends Props
-		? {
-				target: Document | Element | ShadowRoot;
-				props?: Props;
-				events?: Record<string, (e: any) => any>;
-				context?: Map<any, any>;
-				intro?: boolean;
-				recover?: boolean;
-				transformError?: (error: unknown) => unknown;
-			}
-		: {
-				target: Document | Element | ShadowRoot;
-				props: Props;
-				events?: Record<string, (e: any) => any>;
-				context?: Map<any, any>;
-				intro?: boolean;
-				recover?: boolean;
-				transformError?: (error: unknown) => unknown;
-			}
+	options: Pick<
+		MountOptions,
+		'target' | 'events' | 'context' | 'transformError'
+	> & {
+		intro?: boolean;
+		recover?: boolean;
+	} & ({} extends Props
+			? {
+					props?: Props;
+				}
+			: {
+					props: Props;
+				})
 ): Exports;
 ```
 
@@ -513,6 +512,24 @@ function mount<
 		| Component<Props, Exports, any>,
 	options: MountOptions<Props, Renderer>
 ): Exports;
+```
+
+</div>
+
+
+
+## onAnimationFrame
+
+`onAnimationFrame` calls `fn` with the timestamp of each animation frame until the enclosing effect
+re-runs or is destroyed. It must be called inside an effect (e.g. during component initialisation).
+
+The callback does not run during [server-side rendering](/docs/svelte/svelte-server#render)
+or in environments without `requestAnimationFrame` and `cancelAnimationFrame`.
+
+<div class="ts-block">
+
+```dts
+function onAnimationFrame(fn: (t: number) => void): void;
 ```
 
 </div>
@@ -982,6 +999,12 @@ type ComponentType<
 </div>
 
 ## EventDispatcher
+
+<blockquote class="tag deprecated note">
+
+Use callback props or `$host()` instead.
+
+</blockquote>
 
 <div class="ts-block">
 
