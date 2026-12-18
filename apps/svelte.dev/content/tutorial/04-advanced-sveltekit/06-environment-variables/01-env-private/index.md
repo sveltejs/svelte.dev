@@ -64,7 +64,7 @@ The website is now accessible to anyone who knows the correct passphrase.
 
 It's important that sensitive data doesn't accidentally end up being sent to the browser, where it could easily be stolen by hackers and scoundrels.
 
-SvelteKit makes it easy to prevent this from happening. Notice what happens if we try to import `PASSPHRASE` into `src/routes/+page.svelte`:
+If the preview is on the welcome page, click **log out** to return to the passphrase form. Then try importing `PASSPHRASE` into `src/routes/+page.svelte`:
 
 ```svelte
 /// file: src/routes/+page.svelte
@@ -80,7 +80,9 @@ An error overlay pops up, telling us that `$app/env/private` cannot be imported 
 - modules with a `server` filename segment, like `server.js`, `foo.server.js` or `foo.server.test.js`
 - modules inside a `server` directory, except for `server` directories inside `src/routes` or `static`
 
-In turn, these modules can only be imported by _other_ server modules.
+Other server modules and modules that define [remote functions](/docs/kit/remote-functions) can import server-only modules. Remote functions run on the server even when called from browser code, so keep the private value on the server rather than returning it to the browser.
+
+Remove the import from `src/routes/+page.svelte` before continuing.
 
 ## Dynamic vs static
 
