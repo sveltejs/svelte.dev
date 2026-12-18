@@ -34,7 +34,22 @@ const registry_docs = import.meta.glob<string>(
 	}
 );
 
-export const index = await create_index(documents, assets, read);
+/** Relative to the repository root, so that errors name files as they appear in a PR */
+const content_dir = 'apps/svelte.dev/content';
+
+// a page saved without the `.md` extension would otherwise be silently left off the site
+const stray = Object.keys(
+	import.meta.glob(['./**/*', '!./**/*.md', '!./**/+assets/**'], {
+		query: '?url',
+		base: '../../../content'
+	})
+).map((file) => `${content_dir}/${file.slice(2)}`);
+
+if (stray.length > 0) {
+	throw new Error(`Content files must end in .md: ${stray.join(', ')}`);
+}
+
+export const index = await create_index(documents, assets, read, content_dir);
 
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 
