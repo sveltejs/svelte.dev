@@ -2,6 +2,9 @@ import { error } from '@sveltejs/kit';
 import { blog_posts, docs } from '#lib/server/content.ts';
 import { render_content } from '#lib/server/renderer.ts';
 
+/**
+ * @param {import('./$types').PageServerLoadEvent} arg0
+ */
 export async function load({ params }) {
 	const document = blog_posts.find((document) => document.slug === `blog/${params.slug}`);
 

@@ -1,5 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 
+/**
+ * @param {import('./$types').PageLoadEvent} arg0
+ */
 export function load({ url }) {
 	const query = url.searchParams;
 	const gist = query.get('gist');
@@ -9,9 +12,7 @@ export function load({ url }) {
 
 	// redirect to v2 REPL if appropriate
 	if (version && /^[^>]?[12]/.test(version)) {
-		redirect(302, `https://v2.svelte.dev/repl?${query}`, {
-			external: true
-		});
+		redirect(302, `https://v2.svelte.dev/repl?${query}`, { external: true });
 	}
 
 	const id = gist || example || 'hello-world';

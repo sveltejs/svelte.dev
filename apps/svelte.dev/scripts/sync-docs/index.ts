@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { parseArgs } from 'node:util';
 import process from 'node:process';
-import ts from 'typescript';
+import ts from 'typescript6';
 import glob from 'tiny-glob/sync.js';
 import chokidar from 'chokidar';
 import { fileURLToPath } from 'node:url';
