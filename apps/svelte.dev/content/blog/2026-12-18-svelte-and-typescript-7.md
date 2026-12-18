@@ -53,8 +53,8 @@ If you're using VS Code, update the Svelte extension and install Microsoft's [Ty
 
 ```json
 {
-    "js/ts.experimental.useTsgo": true,
-    "js/ts.tsdk.path": "./node_modules/typescript"
+	"js/ts.experimental.useTsgo": true,
+	"js/ts.tsdk.path": "./node_modules/typescript"
 }
 ```
 
@@ -83,23 +83,23 @@ And this is what TypeScript sees:
 ```ts
 ///<reference types="svelte" />
 function $$render() {
-    let count = $state(0);
-    async () => {
-        {
-            svelteHTML.createElement('button', { onclick: () => count++ });
-            count;
-        }
-    };
-    return {
-        props: {} as Record<string, never>,
-        exports: {},
-        bindings: __sveltets_$$bindings(''),
-        slots: {},
-        events: {}
-    };
+	let count = $state(0);
+	async () => {
+		{
+			svelteHTML.createElement('button', { onclick: () => count++ });
+			count;
+		}
+	};
+	return {
+		props: {} as Record<string, never>,
+		exports: {},
+		bindings: __sveltets_$$bindings(''),
+		slots: {},
+		events: {}
+	};
 }
 const Counter: import('svelte').Component<Record<string, never>, {}, ''> =
-    __sveltets_2_fn_component($$render());
+	__sveltets_2_fn_component($$render());
 export default Counter;
 ```
 
@@ -113,19 +113,19 @@ export default Counter;
 //             1046527 = all features except Formatting (handled by Svelte/Prettier)
 //             8       = Definition only
 [
-    // ...
-    // Maps the <script> body verbatim so diagnostics, hover, completions, etc. work directly
-    [53, 28, 18, 28, 0, 1046527], // "\n    let count = $state(0);\n"
-    // ...
-    // Maps template elements, attributes, and expressions inside svelteHTML.createElement(...)
-    [147, 6, 58, 6, 0, 1046527], // "button"
-    [158, 7, 65, 7, 0, 1046527], // "onclick"
-    [167, 13, 74, 13, 0, 1046527], // "() => count++"
-    [197, 5, 90, 5, 0, 1046527], // "count"
-    // ...
-    // Maps the generated component declaration to the start of the file for Go to Definition only,
-    // without leaking hover/rename/completions for internal wrapper code
-    [392, 7, 0, 0, 1, 8] // "const Counter" -> file start
+	// ...
+	// Maps the <script> body verbatim so diagnostics, hover, completions, etc. work directly
+	[53, 28, 18, 28, 0, 1046527], // "\n    let count = $state(0);\n"
+	// ...
+	// Maps template elements, attributes, and expressions inside svelteHTML.createElement(...)
+	[147, 6, 58, 6, 0, 1046527], // "button"
+	[158, 7, 65, 7, 0, 1046527], // "onclick"
+	[167, 13, 74, 13, 0, 1046527], // "() => count++"
+	[197, 5, 90, 5, 0, 1046527], // "count"
+	// ...
+	// Maps the generated component declaration to the start of the file for Go to Definition only,
+	// without leaking hover/rename/completions for internal wrapper code
+	[392, 7, 0, 0, 1, 8] // "const Counter" -> file start
 ];
 ```
 
