@@ -2,7 +2,6 @@ minimumReleaseAge: 2880
 minimumReleaseAgeExclude:
   - '@sveltejs/*'
   - '@twinkleplop/*'
-  - '@typescript/*'
   - svelte
   - sv
   - esrap
@@ -13,6 +12,10 @@ minimumReleaseAgeExclude:
   - esm-env
   - vite-imagetools
   - imagetools-core
+
+  # temporary
+  - '@typescript/*'
+  - 'typescript'
 blockExoticSubdeps: true
 engineStrict: true
 allowBuilds:
