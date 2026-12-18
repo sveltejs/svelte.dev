@@ -51,6 +51,18 @@ The migration only changes patterns it can identify safely. Review `@migration-t
 
 Migrates `$app/stores` usage to `$app/state` in `.svelte` files. See the [migration guide](/docs/kit/migrating-to-sveltekit-2#SvelteKit-2.12:-$app-stores-deprecated) for more details.
 
+### `class`
+
+Replaces [`class:` directives](../svelte/class) with a single `class` attribute in `.svelte` files, in both legacy and runes mode. For example, `<div class="card" class:active class:disabled={!enabled}>` becomes `<div class={['card', { active, disabled: !enabled }]}>`.
+
+The migration leaves an `@migration-task` comment when a spread could supply the `class` attribute, a directive could remove an existing class, or merging classes could cause a call or `await` expression to run again on unrelated updates. It also flags class names containing backslashes that CSS tools like Tailwind scan in the source. On `<svelte:element>` and inputs with `defaultValue` or `defaultChecked`, it flags quoted class expressions that can render differently on the server and client.
+
+Review dynamic class values for overlaps: unlike `class:active`, `{ active: false }` in a class array won't remove `active` from another entry. If you rely on a boolean or `0` becoming a class name, convert it to a string explicitly. Class arrays ignore these values.
+
+To support class objects and arrays on custom elements as well as ordinary elements, the migration updates `svelte` in your `package.json` if it allows a version below 5.16.3. If the version can't be determined (for example, when using a package manager catalog), the migration warns you to check it manually. If you publish a library, review your `peerDependencies.svelte` range too.
+
+In a monorepo, `sv migrate class` and `sv migrate const` skip nested packages with their own `package.json`. Run the migration in each Svelte package using `--cwd <path>` so it checks the right Svelte version. If the package inherits Svelte from the workspace, the migration warns you when the version needs review instead of adding a local dependency.
+
 ### `const`
 
 Migrates legacy [`{@const ...}`](../svelte/@const) tags to [declaration tags](../svelte/declaration-tags) in `.svelte` files, turning `{@const x = y}` into `{const x = $derived(y)}`.
@@ -58,10 +70,6 @@ Migrates legacy [`{@const ...}`](../svelte/@const) tags to [declaration tags](..
 Declaration tags are only available in runes mode, so the migration leaves components in legacy mode untouched. A component is migrated if it uses runes, opts in with `<svelte:options runes />`, or is put in runes mode by the `compilerOptions.runes` option in your config. Reading that option means loading your config, so install your project's dependencies before running the migration. If the config cannot be loaded, only components that use runes or opt in are migrated.
 
 Declaration tags require Svelte 5.56, so the migration updates `svelte` in your `package.json` if it allows an older version.
-
-### `typescript-7`
-
-Migrates a Svelte 5 or SvelteKit 3 project to TypeScript 7.1 using content mappers. SvelteKit projects also get explicit type annotations for `.ts` and `.js` files (`+page`, `+page.server`, `+layout`, `+layout.server`, `+server`, hooks, and param matchers) that previously relied on automatic type annotations - TypeScript 7 doesn't provide a way anymore to hook into `.ts` and `.js` files. SvelteKit projects on version 2 or earlier must run `sv migrate sveltekit-3` first.
 
 ## Legacy migrations
 
