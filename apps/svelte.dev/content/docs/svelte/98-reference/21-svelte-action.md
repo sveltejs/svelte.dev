@@ -7,6 +7,12 @@ This module provides types for [actions](use), which have been superseded by [at
 
 ## Action
 
+<blockquote class="tag deprecated note">
+
+Use `Attachment` from `svelte/attachments` instead. See [attachments](/docs/svelte/@attach).
+
+</blockquote>
+
 Actions are functions that are called when an element is created.
 You can use this interface to type such actions.
 The following example defines an action that only works on `<div>` elements
@@ -48,6 +54,12 @@ interface Action<
 </div></div>
 
 ## ActionReturn
+
+<blockquote class="tag deprecated note">
+
+Use [attachments](/docs/svelte/@attach) instead. They can return a cleanup function directly.
+
+</blockquote>
 
 Actions can return an object containing the two properties defined in this interface. Both are optional.
 - update: An action can have a parameter. This method will be called whenever that parameter changes,
