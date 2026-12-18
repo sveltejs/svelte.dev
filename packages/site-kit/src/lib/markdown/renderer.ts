@@ -501,10 +501,10 @@ export async function render_content_markdown(
 				let prelude = '';
 
 				if ((token.lang === 'js' || token.lang === 'ts') && check) {
+					const banner = twoslashBanner?.(filename, source);
 					const match = /((?:[\s\S]+)\/\/ ---cut---\n)?([\s\S]+)/.exec(source)!;
 					[, prelude = '// ---cut---\n', source] = match;
 
-					const banner = twoslashBanner?.(filename, source);
 					if (banner)
 						prelude =
 							'// @filename: injected.d.ts\n' +
