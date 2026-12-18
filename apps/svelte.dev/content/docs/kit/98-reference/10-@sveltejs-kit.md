@@ -506,6 +506,24 @@ instrumentation?: () => boolean;
 Test support for `instrumentation.server.js`. To pass, the adapter must support running `instrumentation.server.js` prior to the application code.
 
 </div>
+</div>
+<div class="ts-block-property">
+
+```dts
+localRead?: () => boolean;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- <span class="tag since">available since</span> v3.6.0
+
+</div>
+
+Test support for reading files on the server. To pass, the adapter's `read` function must load files without making a network request.
+
+</div>
 </div></div>
 
 </div>
