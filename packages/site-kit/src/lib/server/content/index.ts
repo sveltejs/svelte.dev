@@ -4,7 +4,9 @@ import type { Document, Section } from '../../types';
 export async function create_index(
 	documents: Record<string, string>,
 	assets: Record<string, string>,
-	read: (asset: string) => Response
+	read: (asset: string) => Response,
+	/** The content directory relative to the repository root, used in error messages */
+	dir: string
 ): Promise<Record<string, Document>> {
 	const content: Record<string, Document> = {};
 
@@ -58,7 +60,9 @@ export async function create_index(
 
 		// without this, the later file silently replaces the earlier page
 		if (content[slug]) {
-			throw new Error(`${file} and ${content[slug].file} have the same slug (${slug})`);
+			throw new Error(
+				`${dir}/${file} and ${dir}/${content[slug].file} have the same slug (${slug})`
+			);
 		}
 
 		content[slug] = {
