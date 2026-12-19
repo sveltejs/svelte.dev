@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { routes } from '@vercel/config/v1';
-import { create_docs_headers } from './vercel.ts';
+import { create_docs_headers, prefers_markdown } from './vercel.ts';
 
 afterEach(() => {
 	vi.unstubAllEnvs();
@@ -101,9 +101,20 @@ test('preserves existing Vercel configuration and generates unique rules within 
 		)
 	]);
 
-	expect(config.redirects).toEqual([
-		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true }
-	]);
+	expect(config.redirects![0]).toEqual({
+		source: '/docs/:topic/:page.md/',
+		destination: '/docs/:topic/:page.md',
+		permanent: true
+	});
+	const sources = config.redirects!.map((redirect) => redirect.source);
+	expect(sources.indexOf('/docs/kit/assets')).toBeLessThan(
+		sources.indexOf('/docs/:topic/:page((?!modules$)[^/.]+)')
+	);
+	expect(config.redirects).toContainEqual({
+		source: '/docs/kit/assets',
+		destination: '/docs/kit/images',
+		permanent: false
+	});
 
 	expect(config.git).toEqual({ deploymentEnabled: { next: false } });
 
@@ -150,4 +161,34 @@ test('disables next deployments only when the current branch is main', async () 
 	vi.stubEnv('VERCEL_GIT_COMMIT_REF', 'feature');
 	vi.resetModules();
 	expect((await import('./vercel.ts')).config).not.toHaveProperty('git');
+});
+
+test.each([
+	['*/*', false],
+	['text/*', false],
+	['text/html', false],
+	['text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8', false],
+	['image/png', false],
+	['text/markdown', true],
+	['text/markdown, */*;q=0.1', true],
+	['text/markdown;q=1.0, text/html', true],
+	['text/html, text/markdown', true],
+	['text/html;q=0.9, text/markdown, */*;q=0.8', true],
+	['text/html, text/markdown;q=0.5', false],
+	['text/markdown;q=0.5', true],
+	['application/json, text/markdown;q=0.5', true],
+	['text/markdown;q=0.5, */*;q=0.1', false],
+	['text/markdown;q=0', false],
+	['text/markdown;q=0.0, image/png', false],
+	['text/x-markdown', false],
+	['text/markdown-extra', false]
+])('Accept: %s prefers Markdown: %s', (accept, expected) => {
+	const matches = (condition: (typeof prefers_markdown)[number]['has'][number]) =>
+		'key' in condition &&
+		typeof condition.value === 'object' &&
+		new RegExp(condition.value.re!).test(accept);
+
+	expect(
+		prefers_markdown.some(({ has, missing = [] }) => has.every(matches) && !missing.some(matches))
+	).toBe(expected);
 });
