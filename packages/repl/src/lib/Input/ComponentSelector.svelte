@@ -214,6 +214,27 @@
 				></Checkbox>
 			</label>
 
+			{#if workspace.supports_scoped_component_styles}
+				<label class="option">
+					<span>Scoped component styles</span>
+					<Checkbox
+						checked={workspace.compiler_options.scopedComponentStyles}
+						onchange={(scopedComponentStyles) =>
+							workspace.update_compiler_options({ scopedComponentStyles })}
+					/>
+				</label>
+			{/if}
+
+			{#if workspace.supports_custom_renderer}
+				<label class="option">
+					<span>Custom renderers</span>
+					<Checkbox
+						checked={workspace.compiler_options.customRenderer}
+						onchange={(customRenderer) => workspace.update_compiler_options({ customRenderer })}
+					/>
+				</label>
+			{/if}
+
 			<button disabled={!can_migrate} onclick={migrate}>Migrate to Svelte 5, if possible</button>
 
 			<label class="option">

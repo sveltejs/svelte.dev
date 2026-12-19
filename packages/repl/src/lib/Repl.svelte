@@ -81,7 +81,8 @@
 			tailwind: workspace.tailwind,
 			aliases: workspace.aliases,
 			async: workspace.compiler_options.async,
-			customRenderer: workspace.compiler_options.customRenderer
+			customRenderer: workspace.compiler_options.customRenderer,
+			scopedComponentStyles: workspace.compiler_options.scopedComponentStyles
 		};
 	}
 
@@ -92,6 +93,7 @@
 		aliases?: Record<string, string>;
 		async?: boolean;
 		customRenderer?: boolean;
+		scopedComponentStyles?: boolean;
 	}) {
 		// Await promise so that users (v0 in this case) can know when the bundling is done
 		await workspace.reset(
@@ -100,7 +102,8 @@
 				tailwind: data.tailwind ?? false,
 				aliases: data.aliases,
 				async: data.async,
-				customRenderer: data.customRenderer
+				customRenderer: data.customRenderer,
+				scopedComponentStyles: data.scopedComponentStyles
 			},
 			'App.svelte'
 		);
@@ -130,6 +133,7 @@
 			fragments: workspace.compiler_options.fragments,
 			async: workspace.compiler_options.async,
 			customRenderer: workspace.compiler_options.customRenderer,
+			scopedComponentStyles: workspace.compiler_options.scopedComponentStyles,
 			aliases: workspace.aliases
 		});
 	}
@@ -154,15 +158,18 @@
 		? new Bundler({
 				// svelte-ignore state_referenced_locally
 				svelte_version: svelteVersion,
-				onversion: (version, supports_async, supports_custom_renderer) => {
+				onversion: (
+					version,
+					supports_async,
+					supports_custom_renderer,
+					supports_scoped_component_styles
+				) => {
 					workspace.set_svelte_version(version);
 					workspace.supports_async = supports_async;
 					workspace.supports_custom_renderer = supports_custom_renderer;
+					workspace.supports_scoped_component_styles = supports_scoped_component_styles;
 					if (!supports_async && workspace.compiler_options.async) {
 						workspace.update_compiler_options({ async: false });
-					}
-					if (!supports_custom_renderer && workspace.compiler_options.customRenderer) {
-						workspace.update_compiler_options({ customRenderer: false });
 					}
 					onversion?.(version);
 				},
