@@ -1,5 +1,8 @@
 import { init, inited, search } from '@sveltejs/site-kit/search/engine';
 
+/**
+ * @param {import('./$types').PageServerLoadEvent} arg0
+ */
 export async function load({ url, fetch }) {
 	if (!inited) {
 		const res = await fetch('/content.json');

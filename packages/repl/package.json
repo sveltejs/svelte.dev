@@ -103,7 +103,7 @@
 		"magic-string": "^0.30.21",
 		"marked": "^17.0.3",
 		"resolve.exports": "^2.0.3",
-		"svelte": "^5.58.0",
+		"svelte": "catalog:",
 		"tailwindcss": "^4.3.5",
 		"tarparser": "^0.0.5",
 		"zimmerframe": "^1.1.4"

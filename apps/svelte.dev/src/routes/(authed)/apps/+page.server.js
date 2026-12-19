@@ -1,5 +1,8 @@
 import * as gist from '#lib/db/gist.js';
 
+/**
+ * @param {import('./$types').PageServerLoadEvent} arg0
+ */
 export async function load({ url, parent }) {
 	let gists = [];
 	let next = null;

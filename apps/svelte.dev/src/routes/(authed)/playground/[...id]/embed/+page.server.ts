@@ -1,6 +1,7 @@
+import type { PageServerLoadEvent } from './$types';
 import { error } from '@sveltejs/kit';
 
-export async function load({ fetch, params, url }) {
+export async function load({ fetch, params, url }: PageServerLoadEvent) {
 	const res = await fetch(`/playground/api/${params.id}.json`);
 
 	if (!res.ok) {

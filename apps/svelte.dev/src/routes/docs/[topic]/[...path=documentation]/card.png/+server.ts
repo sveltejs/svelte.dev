@@ -1,3 +1,4 @@
+import type { EntryGenerator, RequestEvent } from './$types';
 import { render } from 'svelte/server';
 import { Resvg } from '@resvg/resvg-js';
 import { error } from '@sveltejs/kit';
@@ -17,7 +18,7 @@ export const config: ServerlessConfig = {
 	}
 };
 
-export function entries() {
+export function entries(): ReturnType<EntryGenerator> {
 	return Object.keys(docs.pages).map((doc) => {
 		const full = doc.slice(5); // removes 'docs/' prefix
 		const [topic, ...path] = full.split('/');
@@ -61,7 +62,7 @@ const width = 1200;
 const dm_serif_display = await read(DMSerifDisplay).arrayBuffer();
 const fira_sans = await read(FiraSans).arrayBuffer();
 
-export async function GET({ params }) {
+export async function GET({ params }: RequestEvent): Promise<Response> {
 	const document = docs.pages[`docs/${params.topic}/${params.path}`];
 
 	if (!document) error(404);

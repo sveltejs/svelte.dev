@@ -1,3 +1,4 @@
+import type { PageServerLoadEvent, EntryGenerator } from './$types';
 import { redirect } from '@sveltejs/kit';
 import { load_exercise } from './content.server';
 import { get_related_links } from '#lib/server/content.ts';
@@ -10,7 +11,7 @@ const aliases: Record<string, string> = {
 	'kit/invalidate-all': 'kit/refresh-all'
 };
 
-export async function load({ url, params }) {
+export async function load({ url, params }: PageServerLoadEvent) {
 	if (!params.slug || params.slug === 'svelte') redirect(307, '/tutorial/svelte/welcome-to-svelte');
 	if (params.slug === 'kit') redirect(307, '/tutorial/kit/introducing-sveltekit');
 	if (!params.slug.includes('/')) redirect(307, `/tutorial/svelte/${params.slug}`);
@@ -24,7 +25,7 @@ export async function load({ url, params }) {
 	};
 }
 
-export function entries() {
+export function entries(): ReturnType<EntryGenerator> {
 	// These are not findable by the router, but we need to know about them for redirects
 	return [
 		// So that redirects from these URLs to /tutorial/<svelte/kit>/... work
