@@ -1,31 +1,33 @@
 {
-	"name": "svelte-dev-monorepo",
-	"version": "0.0.1",
-	"description": "monorepo for svelte.dev",
-	"private": true,
-	"type": "module",
-	"license": "MIT",
-	"devEngines": {
-		"packageManager": {
-			"name": "pnpm",
-			"version": "^12.23.0",
-			"onFail": "download"
-		},
-		"runtime": {
-			"name": "node",
-			"version": "^24",
-			"onFail": "download"
-		}
-	},
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/sveltejs/svelte.dev.git"
-	},
-	"scripts": {
-		"check": "pnpm -r check",
-		"lint": "pnpm -r lint",
-		"format": "pnpm -r format",
-		"test": "pnpm -r test",
-		"build": "cd ./packages/site-kit && pnpm package && cd ../repl && pnpm package && cd ../../apps/svelte.dev && pnpm build"
-	}
+  "name": "svelte-dev-monorepo",
+  "version": "0.0.1",
+  "description": "monorepo for svelte.dev",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12.23.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^24",
+      "onFail": "download"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sveltejs/svelte.dev.git"
+  },
+  "scripts": {
+    "check": "pnpm -r check",
+    "lint": "pnpm -r lint",
+    "format": "pnpm -r format",
+    "test": "pnpm -r test",
+    "build": "node ./_build_check.cjs && cd ./packages/site-kit && pnpm package && cd ../repl && pnpm package && cd ../../apps/svelte.dev && pnpm build",
+    "prebuild": "node ./_build_check.cjs",
+    "postinstall": "node ./_build_check.cjs"
+  }
 }
