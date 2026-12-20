@@ -1422,6 +1422,25 @@ Allow `await` keyword in deriveds, template expressions, and the top level of co
 <div class="ts-block-property">
 
 ```dts
+scopedComponentStyles?: boolean;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- <span class="tag">default</span> `false`
+
+</div>
+
+Allow scoped CSS selectors to target child components by name.
+Requires CSS `@scope` support in the browser.
+
+</div>
+</div>
+<div class="ts-block-property">
+
+```dts
 customRenderer?: true | string | ((options: { filename: string }) => string | null);
 ```
 
