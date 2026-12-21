@@ -26,6 +26,9 @@ import { defineAddon, defineAddonOptions } from 'sv';
 export default defineAddon({
 	id: 'addon-name',
 
+	// optional, shown in prompts and tools that list add-ons (defaults to the `id` in title case)
+	name: 'Cool Addon Name',
+
 	shortDescription: 'a better description of what your addon does ;)',
 
 	options: defineAddonOptions()
@@ -93,6 +96,41 @@ export default defineAddon({
 	run: ({ options }) => {}
 });
 ```
+
+### Running on new and existing projects
+
+An add-on can run in several situations:
+
+- **`sv create`** applies it to a newly scaffolded project.
+- **The first `sv add`** applies it to an existing project, which may have its own dependencies, configuration, and customizations. Check what is there before changing it.
+- **A later `sv add`** may apply the same add-on again. Make changes safe to repeat, support an incremental update when appropriate, or stop with an explanation if you cannot safely proceed.
+
+`dependencyVersion` resolves `catalog:` and `catalog:name` references in pnpm, Yarn and Bun workspaces. Use `sv.dependency` and `sv.devDependency` to request version changes rather than replacing these references in `package.json`. The CLI asks before updating shared entries.
+
+Use `setup` and `unsupported(reason)` for project-wide requirements, such as requiring SvelteKit. In `run`, inspect existing files or use `dependencyVersion(packageName)` before queuing edits. If you find a configuration you cannot safely modify, call `cancel(reason)` **before** queuing changes:
+
+```js
+import fs from 'node:fs';
+import path from 'node:path';
+import { defineAddon } from 'sv';
+
+export default defineAddon({
+	id: 'my-tool',
+	options: {},
+	setup: ({ isKit, unsupported }) => {
+		if (!isKit) unsupported('Requires SvelteKit');
+	},
+	run: ({ cwd, cancel, sv }) => {
+		if (fs.existsSync(path.join(cwd, 'my-tool.config.js'))) {
+			return cancel('my-tool.config.js already exists; configure it manually');
+		}
+
+		sv.file('my-tool.config.js', () => 'export default {};\n');
+	}
+});
+```
+
+This example deliberately stops on a second run rather than overwriting a configuration the user might have edited. For files you _can_ update safely, prefer transforms that leave existing entries alone and only add what is missing.
 
 ## Development
 
@@ -214,6 +252,10 @@ Your add-on must have `sv` as a peer dependency. Any `dependencies` declared wil
 	"keywords": ["sv-add", "svelte", "sveltekit"]
 }
 ```
+
+### Get listed in the CLI
+
+`sv add` and `sv create` let users pick community add-ons from a searchable list, sorted by weekly downloads. Your add-on is listed when it has the `sv-add` keyword, is not deprecated, and has an `sv` peer dependency whose lowest version has the same major as the user's `sv` (`^0.13.0 || ^1.0.0` counts as `0`). The CLI fetches the list from npm at runtime, so a new add-on can appear once npm's search index includes it, without waiting for an `sv` release.
 
 ### Package names
 

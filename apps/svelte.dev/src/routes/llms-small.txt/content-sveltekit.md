@@ -6,67 +6,65 @@ SvelteKit supports all rendering modes: SPA, SSR, SSG, and you can mix them with
 
 Scaffold a new SvelteKit project using `npx sv create` then follow the instructions. Do NOT use `npm create svelte` anymore, this command is deprecated.
 
-A SvelteKit project needs a `package.json` with the following contents at minimum:
+A SvelteKit 3 project needs a `package.json` with the following contents at minimum (requires Node v22.17+ and TypeScript v6+):
 
 ```json
 {
+	"type": "module",
 	"devDependencies": {
-		"@sveltejs/adapter-auto": "^6.0.0",
-		"@sveltejs/kit": "^2.0.0",
-		"@sveltejs/vite-plugin-svelte": "^5.0.0",
-		"svelte": "^5.0.0",
-		"vite": "^6.0.0"
+		"@sveltejs/adapter-auto": "^9.0.0",
+		"@sveltejs/kit": "^3.0.0",
+		"@sveltejs/vite-plugin-svelte": "^7.0.0",
+		"svelte": "^5.57.1",
+		"vite": "^8.0.12"
+	},
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
 	}
 }
 ```
 
 Do NOT put any of the `devDependencies` listed above into `dependencies`, keep them all in `devDependencies`.
 
-It also needs a `vite.config.js` with the following at minimum:
-
-```js
-import { defineConfig } from 'vite';
-import { sveltekit } from '@sveltejs/kit/vite';
-
-export default defineConfig({
-	plugins: [sveltekit()]
-});
-```
-
-It also needs a `svelte.config.js` with the following at minimum:
+It also needs a `vite.config.js` with the following at minimum (`svelte.config.js` is no longer supported in SvelteKit 3 — pass SvelteKit and Svelte options directly to `sveltekit(...)`):
 
 ```js
 import adapter from '@sveltejs/adapter-auto';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
 
-export default {
-	kit: {
-		adapter: adapter()
-	}
-};
+export default defineConfig({
+	plugins: [
+		sveltekit({
+			adapter: adapter()
+		})
+	]
+});
 ```
 
 ## Project structure
 
 - **`src/` directory:**
-  - `lib/` for shared code (`$lib`), `lib/server/` for server‑only modules (`$lib/server`), `params/` for matchers, `routes/` for your pages/components, plus `app.html`, `error.html`, `hooks.client.js`, `hooks.server.js`, and `service-worker.js`.
-  - Do **NOT** import server‑only code into client files
-- **Top‑level assets & configs:**
-  - `static/` for public assets; `tests/` (if using Playwright); config files: `package.json` (with `@sveltejs/kit`, `svelte`, `vite` as devDeps), `svelte.config.js`, `tsconfig.json` (or `jsconfig.json`, extending `.svelte-kit/tsconfig.json`), and `vite.config.js`.
+  - `lib/` for shared code (`#lib`, declared via `package.json` `imports`), any `server/` directory (outside `src/routes` and `static/`) or `*server.*` file for server-only modules, `params.js` for param matchers, `env.js` for environment variables, `routes/` for your pages/components, plus `app.html`, `error.html`, `hooks.client.js`, `hooks.server.js`, `hooks.js`, `instrumentation.server.js`, and `service-worker/index.js` (with `service-worker/tsconfig.json` extending `$app/tsconfig/service-worker`).
+  - Do **NOT** import server-only code into client files
+- **Top-level assets & configs:**
+  - `static/` for public assets; `tests/` (if using Playwright); config files: `package.json` (with `@sveltejs/kit`, `svelte`, `vite` as devDeps), `tsconfig.json` (or `jsconfig.json`, extending `$app/tsconfig` with `include` and `exclude` arrays), and `vite.config.js` (do **NOT** create `svelte.config.js`).
   - Do **NOT** forget `"type": "module"` in `package.json` if using ESM.
 - **Build artifacts:**
-  - `.svelte-kit/` is auto‑generated and safe to ignore or delete; it will be recreated on `dev`/`build`.
+  - `.svelte-kit/` is auto-generated and safe to ignore or delete; it will be recreated on `dev`/`build`.
   - Do **NOT** commit `.svelte-kit/` to version control.
 
 ## Routing
 
-- **Filesystem router:** `src/routes` maps directories to URL paths: Everything with a `+page.svelte` file inside it becomes a visitable URL, e.g. `src/routes/hello/+page.svelte` becomes `/hello`. `[param]` folders define dynamic segments. Do NOT use other file system router conventions, e.g. `src/routes/hello.svelte` does NOT become available als URL `/hello`
-- **Route files:** Prefix with `+`: all run server‑side; only non‑`+server` run client‑side; `+layout`/`+error` apply recursively.
-- **Best practice:** Do **not** hard‑code routes in code; instead rely on the filesystem convention.
+- **Filesystem router:** `src/routes` maps directories to URL paths: Everything with a `+page.svelte` file inside it becomes a visitable URL, e.g. `src/routes/hello/+page.svelte` becomes `/hello`. `[param]` folders define dynamic segments. Do NOT use other file system router conventions, e.g. `src/routes/hello.svelte` does NOT become available as URL `/hello`
+- **Route files:** Prefix with `+`: all run server-side; only non-`+server` run client-side; `+layout`/`+error` apply recursively.
+- **Best practice:** Do **not** hard-code routes in code; instead rely on the filesystem convention.
 
 ### +page.svelte
 
 - Defines UI for a route, SSR on first load and CSR thereafter
-- Do **not** fetch data inside the component; instead use a `+page.js` or `+page.server.js` `load` function; access its return value through `data` prop via `let { data } = $props()` (typed with `PageProps`).
+- Do **not** fetch data inside the component (unless using experimental remote functions); instead use a `+page.js` or `+page.server.js` `load` function; access its return value through `data` prop (plus route `params` prop) via `let { data, params } = $props()` (typed with `PageProps`).
 
 ```svelte
 <script lang="ts">
@@ -82,14 +80,14 @@ export default {
 - Can export `prerender`, `ssr`, and `csr` consts here to influence how page is rendered.
 - Do **not** include private logic (DB or env vars), can **not** export `actions` from here; if needed, use `+page.server.js`.
 
-```js
+```ts
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = () => {
-  return {
-    title: 'Hello world!',
-  };
-}
+	return {
+		title: 'Hello world!'
+	};
+};
 ```
 
 ### +page.server.js
@@ -99,17 +97,17 @@ export const load: PageLoad = () => {
 
 ### +error.svelte
 
-- Add `+error.svelte` in a route folder to render an error page, can use `page.status` and `page.error.message` from `$app/state`.
-- SvelteKit walks up routes to find the closest boundary; falls back to `src/error.html` if none.
+- Add `+error.svelte` in a route folder to render an error page; receive `let { error } = $props()` (with `error.status` and `error.message`) or use `page.status` and `page.error.message` from `$app/state`.
+- SvelteKit walks up routes to find the closest boundary (including for rendering errors); falls back to `src/error.html` if none.
 
 ### +layout.svelte
 
 - Place persistent elements (nav, footer) and include `{@render children()}` to render page content. Example:
 
 ```svelte
-<script>
-    import { LayoutProps } from './$types';
-    let { children, data } = $props();
+<script lang="ts">
+  import type { LayoutProps } from './$types';
+  let { children, data }: LayoutProps = $props();
 </script>
 
 <p>Some Content that is shared for all pages below this layout</p>
@@ -124,9 +122,9 @@ export const load: PageLoad = () => {
 
 - In `+layout.js` or `+layout.server.js` export `load()` (typed `LayoutLoad`) to supply `data` to the layout and its children; set `prerender`, `ssr`, `csr`.
 - Use `+layout.server.js` (typed `LayoutServerLoad`) for server-only things like DB or env access.
-- Do **not** perform server‑only operations in `+layout.js`; use the server variant.
+- Do **not** perform server-only operations in `+layout.js`; use the server variant.
 
-```js
+```ts
 import type { LayoutLoad } from './$types';
 
 export const load: LayoutLoad = () => {
@@ -136,31 +134,31 @@ export const load: LayoutLoad = () => {
 			{ slug: 'notifications', title: 'Notifications' }
 		]
 	};
-}
+};
 ```
 
 ### +server.js (Endpoints)
 
-- Export HTTP handlers (`GET`, `POST`, etc.) in `+server.js` under `src/routes`; receive `RequestEvent`, return `Response` or use `json()`, `error()`, `redirect()` (exported from `@sveltejs/kit`).
-- export `fallback` to catch all other methods.
+- Export HTTP handlers (`GET`, `POST`, etc.) in `+server.js` under `src/routes`; receive `RequestEvent`, return `Response` / `Response.json()` (prefer over deprecated `json()`/`text()`) or use `error()`, `redirect()` (exported from `@sveltejs/kit`).
+- Export `fallback` to catch all other methods.
 
-```js
+```ts
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = ({ url }) => {
 	return new Response('hello world');
-}
+};
 ```
 
 ### $types
 
-- SvelteKit creates `$types.d.ts` with `PageProps`, `LayoutProps`, `RequestHandler`, `PageLoad`, etc., for type‑safe props and loaders.
+- SvelteKit creates `$types.d.ts` with `PageProps`, `LayoutProps`, `RequestHandler`, `PageLoad`, etc., for type-safe props and loaders.
 - Use them inside `+page.svelte`/`+page.server.js`/`+page.js`/`+layout.svelte`/`+layout.server.js`/`+layout.js` by importing from `./$types`
 
 ### Other files
 
-- Any non‑`+` files in route folders are ignored by the router, use this to your advantage to colocate utilities or components.
-- For cross‑route imports, place modules under `src/lib` and import via `$lib`.
+- Any non-`+` files in route folders are ignored by the router, use this to your advantage to colocate utilities or components.
+- For cross-route imports, place modules under `src/lib` and import via `#lib` (standard Node subpath imports defined in `package.json`; include file extensions like `#lib/foo.js`).
 
 ## Loading data
 
@@ -199,7 +197,7 @@ export async function load({ fetch }) {
 - The `page` object from `$app/state` gives access to all data from `load` functions via `page.data`, usable in any layout or page.
 - Ideal for things like `<svelte:head><title>{page.data.title}</title></svelte:head>`.
 - Types come from `App.PageData`
-- earlier Svelte versions used `$app/stores` for the same concepts, do NOT use `$app/stores` anymore unless prompted to do so
+- Do **NOT** use `$app/stores` — it was removed in SvelteKit 3; use `$app/state` instead.
 
 ### Universal vs. server loads
 
@@ -269,7 +267,7 @@ export async function load({ parent }) {
 
 ## Errors and Redirects
 
-Redirect users using `redirect`:
+Redirect users using `redirect` (external URLs require `{ external: true }` or an array of allowed origins):
 
 ```js
 import { redirect } from '@sveltejs/kit';
@@ -281,7 +279,7 @@ export function load({ locals }) {
 }
 ```
 
-Throw expected errors using `error`:
+Throw app errors using `error` (pass extra `App.Error` properties as a 3rd argument):
 
 ```js
 import { error } from '@sveltejs/kit';
@@ -293,7 +291,7 @@ export function load({ locals }) {
 }
 ```
 
-Unexpected exceptions trigger `handleError` hook and a 500 response.
+All errors (app, framework, validation, and unknown) pass through `handleError`; unknown exceptions default to a 500 response.
 
 ## Streaming with Promises
 
@@ -329,7 +327,7 @@ Load functions rerun when:
 
 - Referenced params or URL properties change
 - A parent load function reran and `await parent()` was called
-- A dependency was invalidated with `invalidate(url)` or `invalidateAll()`
+- A dependency was invalidated with `invalidate(url)` or all loads/queries were refreshed with `refreshAll()` (prefer `refreshAll()` over deprecated `invalidateAll()`, as `refreshAll()` preserves `page.state`)
 
 Manually invalidate load functions:
 
@@ -361,25 +359,25 @@ export async function load({ untrack, url }) {
 
 ### Implications for authentication
 
-- Layout loads don’t automatically rerun on CSR; guards in `+layout.server.js` require child pages to await the parent.
-- To avoid missed auth checks and waterfalls, use hooks like `handle` for global protection or per‑page server loads.
+- Layout loads don't automatically rerun on CSR; guards in `+layout.server.js` require child pages to await the parent.
+- To avoid missed auth checks and waterfalls, use hooks like `handle` for global protection or per-page server loads.
 
 ### Using getRequestEvent
 
-- `getRequestEvent()` retrieves the current server `RequestEvent`, letting shared functions (e.g. `requireLogin()`) access `locals`, `url`, etc., without parameter passing.
+- `getRequestEvent()` from `$app/server` retrieves the current server `RequestEvent`, letting shared functions (e.g. `requireLogin()`) access `locals`, `url`, etc., without parameter passing.
 
 ## Using forms
 
 ### Form actions
 
 - A `+page.server.js` can export `export const actions: Actions = { default: async (event) => {…} }`; `<form method="POST">` in `+page.svelte` posts to the default action without any JS. `+page.js` or `+layout.js` or `+layout.server.js` can NOT export `actions`
-- Name multiple actions (`login`, `register`) in `actions`, invoke with `action="?/register"` or `button formaction="?/register"`; do NOT use `default` name in this case.
+- Name multiple actions (`login`, `register`) in `actions`, invoke with `action="?/register"` or `button formaction="?/register"`; do NOT use `default` name in this case.
 - Each action gets `{ request, cookies, params }`, uses `await request.formData()`, sets cookies or DB state, and returns an object that appears on the page as `form` (typed via `PageProps`).
 
-Example: Define a default action in `+page.server.js`:
+Example: Define a default action in `+page.server.ts`:
 
-```js
-// file: src/routes/login/+page.server.js
+```ts
+// file: src/routes/login/+page.server.ts
 import type { Actions } from './$types';
 
 export const actions: Actions = {
@@ -409,8 +407,8 @@ Use it with a simple form:
 ### Validation errors
 
 - Return `fail(400, { field, error: true })` from an action to send back status and data; display via `form?.field` and repopulate inputs with `value={form?.field ?? ''}`.
-- Use `fail` instead of throwing so the nearest `+error.svelte` isn’t invoked and the user can correct their input.
-- `fail` payload must be JSON‑serializable.
+- Use `fail` instead of throwing so the nearest `+error.svelte` isn't invoked and the user can correct their input.
+- `fail` payload must be JSON-serializable.
 
 ### Redirects
 
@@ -419,21 +417,21 @@ Use it with a simple form:
 
 ### Loading data after actions
 
-- After an action completes (unless redirected), SvelteKit reruns `load` functions and re‑renders the page, merging the action’s return value into `form`.
+- After an action completes (unless redirected), SvelteKit reruns `load` functions and re-renders the page, merging the action's return value into `form`.
 - The `handle` hook runs once before the action; if you modify cookies in your action, you must also update `event.locals` there to keep `load` in sync.
-- Do NOT assume `locals` persists automatically; set `event.locals` inside your action when auth state changes.
+- Do NOT assume `locals` persists automatically; set `event.locals` inside your action when auth state changes.
 
 ### Progressive enhancement
 
-- Apply `use:enhance` from `$app/forms` to `<form>` to intercept submissions, prevent full reloads, update `form`, `page.form`, `page.status`, reset the form, invalidate all data, handle redirects, render errors, and restore focus. Do NOT use onsubmit event for progressive enhancement
-- To customize, provide a callback that runs before submit and returns a handler; use `update()` for default logic or `applyAction(result)` to apply form data without full invalidation.
-- You can also write your own `onsubmit` listener using `fetch`, then `deserialize` the response and `applyAction`/`invalidateAll`; do NOT use `JSON.parse` for action responses.
+- Apply `use:enhance` from `$app/forms` to `<form>` to intercept submissions, prevent full reloads, update `form`, `page.form`, `page.status`, reset the form, refresh all data (`refreshAll`), navigate when `action` targets another page (matching native browser behavior), handle redirects, render errors, and restore focus. Do NOT use `onsubmit` event for progressive enhancement.
+- To customize, provide a callback that runs before submit and returns a handler; use `update({ reset?, refreshAll?, navigate? })` for default logic or `applyAction(result)` to apply form data without full refresh.
+- You can also write your own `onsubmit` listener using `fetch`, then `deserialize` the response and `applyAction`/`refreshAll`; do NOT use `JSON.parse` for action responses.
 
 ```svelte
-<script>
-  import type { PageProps } from './$types';
+<script lang="ts">
+	import type { PageProps } from './$types';
 	import { enhance } from '$app/forms';
-	let { form } = $props();
+	let { form }: PageProps = $props();
 </script>
 
 <form method="POST" use:enhance>
@@ -446,21 +444,31 @@ Use it with a simple form:
 - **What they are**: Type-safe server-only functions you call from the client. They always execute on the server, so they can access server-only modules (env, DB).
 - If you choose to use them you can replace load functions and form actions with them.
 - Works best in combination with asynchronous Svelte, i.e. using `await` expressions in `$derived` and template
-- **Opt-in**: Enable in `svelte.config.js`:
+- **Opt-in**: Enable in `vite.config.js`:
 
 ```js
-export default {
-	kit: {
-		experimental: {
-			remoteFunctions: true
-		}
-	}
-};
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+	plugins: [
+		sveltekit({
+			experimental: {
+				remoteFunctions: true
+			},
+			compilerOptions: {
+				experimental: {
+					async: true
+				}
+			}
+		})
+	]
+});
 ```
 
 - **Where and how**:
-  - Place `.remote.js`/`.remote.ts` files in `src/lib` or `src/routes`.
-  - Export functions using one of: `query`, `form`, `command`, `prerender` from `$app/server`.
+  - Place remote modules (files with a `remote` segment, e.g. `data.remote.ts` or `remote.ts`) anywhere in `src/` (except inside a `server` directory).
+  - Export functions using `query` (also `query.batch`, `query.live`), `form`, `command`, `prerender` from `$app/server`.
   - Client imports become fetch-wrappers to generated HTTP endpoints.
   - Arguments/returns are serialized with devalue (supports Date, Map, custom transport).
 
@@ -471,14 +479,14 @@ Define:
 ```js
 // src/routes/blog/data.remote.js
 import { query } from '$app/server';
-import * as db from '#lib/server/database';
+import * as db from '#lib/server/database.js';
 
 export const getPosts = query(async () => {
 	return db.posts();
 });
 ```
 
-Use in component (recommended with await):
+Use in component (recommended with `await`):
 
 ```svelte
 <script>
@@ -486,7 +494,7 @@ Use in component (recommended with await):
 </script>
 
 <ul>
-	{#each await getPosts() as { title, slug }}
+	{#each await getPosts() as { title, slug } (slug)}
 		<li><a href="/blog/{slug}">{title}</a></li>
 	{/each}
 </ul>
@@ -501,37 +509,47 @@ export const getPost = query(v.string(), async (slug) => {
 });
 ```
 
-- **Refresh/caching**: Calls are cached on page (`getPosts() === getPosts()`). Refresh via:
+- **Refresh/caching**: Calls are deduped and cached while active (`getPosts() === getPosts()`). Refresh via:
 
 ```svelte
 <button onclick={() => getPosts().refresh()}>Check for new posts</button>
 ```
 
-- Alternative props exist (`loading`, `error`, `current`) if you don’t use `await`.
+- Alternative props exist (`loading`, `error` typed `App.Error | undefined`, `current`) if you don't use `await`.
+- **`query.batch(schema, async (args) => (arg, idx) => result)`**: Batches concurrent calls within the same macrotask to avoid N+1 queries.
+- **`query.live(schema?, async function* (arg) { yield ... })`**: Real-time streaming query returning an `AsyncIterable`; exposes `connected`, `reconnect()`, and is itself async-iterable (`for await`).
 
 ### form: mutation via forms
 
-Define:
+Define with a Standard Schema:
 
 ```js
+import * as v from 'valibot';
 import { form } from '$app/server';
-import * as db from '#lib/server/database';
-import * as auth from '#lib/server/auth';
-import { error, redirect } from '@sveltejs/kit';
+import * as db from '#lib/server/database.js';
+import * as auth from '#lib/server/auth.js';
+import { error, invalid, redirect } from '@sveltejs/kit';
 
-export const createPost = form(async (data) => {
-	const user = await auth.getUser();
-	if (!user) error(401, 'Unauthorized');
+export const createPost = form(
+	v.object({
+		title: v.pipe(v.string(), v.nonEmpty()),
+		content: v.pipe(v.string(), v.nonEmpty())
+	}),
+	async ({ title, content }, issue) => {
+		const user = await auth.getUser();
+		if (!user) error(401, 'Unauthorized');
 
-	const title = data.get('title');
-	const content = data.get('content');
-	db.insertPost(title, content);
+		if (await db.exists(title)) {
+			invalid(issue.title('Title already taken'));
+		}
 
-	redirect(303, `/blog/${title}`);
-});
+		await db.insertPost(title, content);
+		redirect(303, `/blog/${title}`);
+	}
+);
 ```
 
-Use:
+Use (form controls **MUST** use `fields.<name>.as(type, value?)` — manually specifying `name="..."` is rejected):
 
 ```svelte
 <script>
@@ -539,40 +557,29 @@ Use:
 </script>
 
 <form {...createPost}>
-	<input name="title" />
-	<textarea name="content" />
+	{#each createPost.fields.title.issues() as issue}
+		<p>{issue.message}</p>
+	{/each}
+	<input {...createPost.fields.title.as('text')} />
+	<textarea {...createPost.fields.content.as('text')}></textarea>
 	<button>Publish</button>
 </form>
 ```
 
-- **Progressive enhancement**: Works without JS via `method`/`action`; with JS it submits without full reload.
-- **Single-flight mutations**:
-  - Server-driven: call refresh inside the handler:
-
-  ```js
-  await getPosts().refresh();
-  ```
-
-  - Client-driven: customize with `enhance` and `submit().updates(...)`:
-
-  ```svelte
-  <form {...createPost.enhance(async ({ submit }) => {
-  	await submit().updates(getPosts());
-  })}>
-  ```
-
-  - Optimistic UI: use `withOverride`:
-
-  ```js
-  await submit().updates(getPosts().withOverride((posts) => [newPost, ...posts]));
-  ```
-
+- **Progressive enhancement**: Works without JS via `method`/`action`; with JS it submits via an attachment without full reload.
+- **Fields & validation**:
+  - Use `fields.<name>.as(type, value?)` (e.g. `'text'`, `'number'`, `'checkbox'`, `'radio'`, `'select'`, `'submit'`). Prefix sensitive field names with `_` (e.g. `_password`) so values are not sent back on non-JS validation errors.
+  - Read/set values with `.fields.<name>.value()` / `.set(...)`; check issues with `.issues()` or `.fields.allIssues()`.
+  - Call `createPost.validate()` on input/change or use `createPost.preflight(schema)` for client-side validation.
+  - Use `myForm.for(id)` for multiple isolated instances of a form in a list.
+  - For multiple submit buttons, add an action field to the schema and spread `myForm.fields.action.as('submit', 'register')` onto the button.
 - **Returns**: Instead of redirect, return data; read at `createPost.result`.
-- **buttonProps**: For per-button `formaction`:
+- **Custom enhance**: Callback receives a `form` instance with `form.submit()` and `form.element`:
 
 ```svelte
-<button>login</button>
-<button {...register.buttonProps}>register</button>
+<form {...createPost.enhance(async (form) => {
+	if (await form.submit()) form.element.reset();
+})}>
 ```
 
 ### command: programmatic writes
@@ -582,7 +589,7 @@ Define:
 ```js
 import { command, query } from '$app/server';
 import * as v from 'valibot';
-import * as db from '#lib/server/database';
+import * as db from '#lib/server/database.js';
 
 export const getLikes = query(v.string(), async (id) => {
 	return db.likes.get(id);
@@ -590,6 +597,7 @@ export const getLikes = query(v.string(), async (id) => {
 
 export const addLike = command(v.string(), async (id) => {
 	await db.likes.add(id);
+	void getLikes(id).refresh();
 });
 ```
 
@@ -605,11 +613,24 @@ Use:
 <p>likes: {await getLikes(item.id)}</p>
 ```
 
-- **Update queries**:
-  - In the command: `getLikes(id).refresh()`
-  - From client: `await addLike(item.id).updates(getLikes(item.id))`
-  - Optimistic: `updates(getLikes(item.id).withOverride((n) => n + 1))`
-- **Note**: Cannot be called during render.
+- **Note**: Cannot be called during render. Prefer `form` when progressive enhancement without JS is desired.
+
+### Single-flight mutations
+
+- **Server-driven refreshes**: Call `void getPosts().refresh()`, `getPost(id).set(result)`, or `getLive(id).reconnect()` inside a `form` or `command` handler to send updated query data in the same response (in `form`, this replaces default invalidation of all loads/queries).
+- **Client-requested refreshes**: Client requests updates with `form.submit().updates(...)` or `addLike(id).updates(...)` (supports `withOverride` for optimistic UI):
+
+```js
+await addLike(item.id).updates(getLikes(item.id).withOverride((n) => n + 1));
+```
+
+- The server handler **MUST** explicitly accept client-requested updates using `requested(queryFn, limit)` from `$app/server` (otherwise the client query enters an error state):
+
+```js
+import { requested } from '$app/server';
+await requested(getLikes, 5).refreshAll();
+// or iterate: for (const { arg, query, ignore } of requested(getLikes, 5)) { ... }
+```
 
 ### prerender: build-time reads for static-ish data
 
@@ -617,7 +638,7 @@ Define:
 
 ```js
 import { prerender } from '$app/server';
-import * as db from '#lib/server/database';
+import * as db from '#lib/server/database.js';
 
 export const getPosts = prerender(async () => {
 	return db.sql`SELECT title, slug FROM post ORDER BY published_at DESC`;
@@ -645,17 +666,20 @@ export const getPost = prerender(
 
 ### Validation and security
 
-- Use Standard Schema for `query`, `command`, `prerender` args to protect endpoints.
-- Failures return 400; customize with `handleValidationError`:
+- Use Standard Schema for `query`, `form`, `command`, `prerender` args to protect endpoints.
+- Validation failures return 400 and pass through `handleError` in `src/hooks.server.ts` with `kind: 'validation'` and `issues` (`handleValidationError` was removed in SvelteKit 3):
 
 ```ts
 // src/hooks.server.ts
-export function handleValidationError() {
-	return { message: 'Nice try, hacker!' };
-}
-```
+import type { HandleServerError } from '@sveltejs/kit/hooks';
 
-- `form` doesn’t take a schema (you validate `FormData` yourself).
+export const handleError: HandleServerError = ({ kind, issues }) => {
+	if (kind === 'validation') {
+		console.error(issues);
+		return { message: 'Nice try, hacker!' };
+	}
+};
+```
 
 ### getRequestEvent inside remote functions
 
@@ -670,66 +694,66 @@ export const getProfile = query(async () => {
 });
 ```
 
-- Differences: no `params`/`route.id`, cannot set headers (except cookies, only in `form`/`command`), `url.pathname` is `/`.
+- Differences: cannot set headers (except cookies, only in `form`/`command`). Inside `query` (including `query.batch`/`query.live`), accessing `url`, `params`, or `route` throws an error — pass needed values as arguments instead. In `form`/`command`, `url`/`params`/`route` reflect the calling page (do not trust them for auth; check `locals`/cookies directly inside remote functions).
 
 ### Redirects
 
 - Allowed in `query`, `form`, `prerender` via `redirect(...)`.
-- Not allowed in `command` (return `{ redirect }` and handle on client if absolutely necessary).
+- Not allowed in `command` (use `error(...)`, or return `{ redirect }` and handle on client if absolutely necessary).
 
 ## Page options
 
 #### prerender
 
 - Set `export const prerender = true|false|'auto'` in page or layout modules; `true` generates static HTML, `false` skips, `'auto'` includes in SSR manifest.
-- Applies to pages **and** `+server.js` routes (inherit parent flags); dynamic routes need `entries()` or `config.kit.prerender.entries` to tell the crawler which parameter values to use.
-- Do NOT prerender pages that use form actions or rely on `url.searchParams` server‑side.
+- Applies to pages **and** `+server.js` routes (inherit parent flags); dynamic routes need `entries()` or `prerender.entries` (in `sveltekit(...)` options in `vite.config.js`) to tell the crawler which parameter values to use.
+- Do NOT prerender pages that use form actions or rely on `url.searchParams` server-side.
 
 #### entries
 
-- In a dynamic route’s `+page(.server).js` or `+server.js`, export `export function entries(): Array<Record<string,string>>` (can be async) to list parameter sets for prerendering.
+- In a dynamic route's `+page(.server).js` or `+server.js`, export `export function entries(): Array<Record<string,string>>` (can be async) to list parameter sets for prerendering.
 - Overrides default crawling to ensure dynamic pages (e.g. `/blog/[slug]`) are generated.
-- Do NOT forget to pair `entries()` with `export const prerender = true`.
+- Do NOT forget to pair `entries()` with `export const prerender = true`.
 
 ### ssr
 
 - `export const ssr = false` disables server-side rendering, sending only an HTML shell and turning the page into a client-only SPA.
-- Use sparingly (e.g. when using browser‑only globals); do NOT set both `ssr` and `csr` to `false` or nothing will render.
+- Use sparingly (e.g. when using browser-only globals); do NOT set both `ssr` and `csr` to `false` or nothing will render.
 
 #### csr
 
 - `export const csr = false` prevents hydration, omits JS bundle, disables `<script>`s, form enhancements, client routing, and HMR.
-- Ideal for purely static pages (e.g. marketing or blog posts); do NOT disable CSR on pages requiring interactivity.
+- Ideal for purely static pages (e.g. marketing or blog posts); do NOT disable CSR on pages requiring interactivity.
 
 ## State management
 
-- Avoid shared server variables—servers are stateless and shared across users. Authenticate via cookies and persist to a database instead of writing to in‑memory globals.
-- Keep `load` functions pure: no side‑effects or global store writes. Return data from `load` and pass it via `data` or `page.data`.
-- For shared client‑only state across components, use Svelte’s context API (`setContext`/`getContext`) or URL parameters for persistent filters; snapshots for ephemeral UI state tied to navigation history.
+- Avoid shared server variables—servers are stateless and shared across users. Authenticate via cookies and persist to a database instead of writing to in-memory globals.
+- Keep `load` functions pure: no side-effects or global store writes. Return data from `load` and pass it via `data` or `page.data`.
+- For shared state across components without leaking across SSR requests, use Svelte's context API (`createContext`, or `setContext`/`getContext`), URL parameters for persistent filters, and `snapshot` from `$app/navigation` for ephemeral UI state tied to navigation history.
 
 ## Building your app
 
 - Build runs in two phases: Vite compiles and prerenders (if enabled), then an adapter tailors output for your deployment target.
 - Guard any code that should not execute at build time with `import { building } from '$app/env'; if (!building) { … }`.
-- Preview your production build locally with `npm run preview` (Node‑only, no adapter hooks).
+- Preview your production build locally with `npm run preview` (Node-only unless the adapter provides its own preview implementation).
 
 ## Adapters
 
-- Adapters transform the built app into deployable assets for various platforms (Cloudflare, Netlify, Node, static, Vercel, plus community adapters).
-- Configure in `svelte.config.js` under `kit.adapter = adapter(opts)`, importing the adapter module and passing its options.
-- Some adapters expose a `platform` object (e.g. Cloudflare’s `env`); access it via `event.platform` in hooks and server routes.
+- Adapters transform the built app into deployable assets for various platforms (Cloudflare, Netlify, Node, Bun, static, Vercel, plus community adapters).
+- Configure in `vite.config.js` via `sveltekit({ adapter: adapter(opts) })`, importing the adapter module and passing its options.
+- Some adapters expose platform-specific context via `event.platform` in hooks and server routes.
 
-## Single‑page apps
+## Single-page apps
 
 - Turn your app into a fully CSR SPA by setting `export const ssr = false;` in the root `+layout.js`.
-- For static hosting, use `@sveltejs/adapter-static` with a `fallback` HTML (e.g. `200.html`) so client routing can handle unknown paths.
+- For static hosting, use `@sveltejs/adapter-static` with a `fallback` HTML (e.g. `200.html`) in `vite.config.js` so client routing can handle unknown paths.
 - You can still prerender select pages by enabling `prerender = true` and `ssr = true` in their individual `+page.js` or `+layout.js` modules.
 
 ## Advanced routing
 
-- Rest parameters (`[...file]`) capture an unknown number of segments (e.g. `src/routes/hello/[...path]` catches all routes under `/hello`) and expose them as a single string; use a catch‑all route `+error.svelte` to render nested custom 404 pages.
+- Rest parameters (`[...file]`) capture an unknown number of segments (e.g. `src/routes/hello/[...path]` catches all routes under `/hello`) and expose them as a single string; use a catch-all route `+error.svelte` to render nested custom 404 pages.
 - Optional parameters (`[[lang]]`) make a segment optional, e.g. for `[[lang]]/home` both `/home` and `/en/home` map to the same route; cannot follow a rest parameter.
-- Matchers in `src/params/type.js` let you constrain `[param=type]` (e.g. only “apple” or “orange”), falling back to other routes or a 404 if the test fails.
+- Matchers are declared in a single `src/params.js` (or `src/params.ts`) using `defineParams` from `@sveltejs/kit/params` (NOT a `src/params/` directory) to constrain and optionally parse `[param=type]` with a function (returning the parsed value or `undefined`) or a Standard Schema, falling back to other routes or a 404 if matching fails.
 
 ### Advanced layouts
 
@@ -739,58 +763,57 @@ export const getProfile = query(async () => {
 
 ## Hooks
 
-### Server hooks
+### Server hooks (`src/hooks.server.js`)
 
-- `handle({ event, resolve })`: runs on every request; mutate `event.locals`, bypass routing, or call `resolve(event, { transformPageChunk, filterSerializedResponseHeaders, preload })` to customize HTML, headers, and asset preloading.
-- `handleFetch({ event, request, fetch })`: intercepts server‑side `fetch` calls to rewrite URLs, forward cookies on cross‑origin, or route internal requests directly to handlers.
-- `init()`: runs once at server startup for async setup (e.g. database connections).
+- `handle({ event, resolve })`: runs on every request; mutate `event.locals`, bypass routing, or call `await resolve(event, { transformPageChunk, filterSerializedResponseHeaders, preload })` to customize HTML, headers, and asset preloading.
+- `handleFetch({ event, request, fetch })`: intercepts server-side `fetch` calls to rewrite URLs, forward cookies on cross-origin, or route internal requests directly to handlers.
 
-### Shared hooks
+### Shared hooks (`src/hooks.server.js` & `src/hooks.client.js`)
 
-- `handleError({ error, event, status, message })`: catches unexpected runtime errors on server or client; log via Sentry or similar, return a safe object (e.g. `{ message: 'Oops', errorId }`) for `$page.error`.
+- `handleError({ kind, error, event, issues? })`: called for **all** errors (including rendering errors) on server or client; `kind` is `'app' | 'framework' | 'validation' | 'unknown'` (`'validation'` is server-only and includes `issues`). Log unknown errors and return an `App.Error` object (optional `status`/`message` override defaults) for `page.error` / `+error.svelte` / `<svelte:boundary>`.
+- `init()`: runs once at server startup or browser app start for async setup (e.g. database connections).
 
-### Universal hooks
+### Universal hooks (`src/hooks.js`)
 
-- `reroute({ url, fetch? })`: map incoming `url.pathname` to a different route ID (without changing the address bar), optionally async and using `fetch`.
-- `transport`: define `encode`/`decode` for custom types (e.g. class instances) to serialize them across server/client boundaries in loads and actions.
+- `reroute({ url, fetch })`: map incoming `url.pathname` to a different route ID (without changing the address bar), optionally async and using `fetch`.
+- `transport`: define `encode`/`decode` for custom types (e.g. class instances) to serialize them across server/client boundaries in loads, actions, snapshots, and remote functions.
 
 ## Errors
 
-- Expected errors thrown with `error(status, message|object)` set the response code, render the nearest `+error.svelte` with `page.error`, and let you pass extra props (e.g. `{ code: 'NOT_FOUND' }`).
-- Unexpected exceptions invoke the `handleError` hook, are logged internally, and expose a generic `{ message: 'Internal Error' }` to users; customize reporting or user‑safe messages in `handleError`.
-- Errors in server handlers or `handle` return JSON or your `src/error.html` fallback based on `Accept` headers; errors in `load` render component boundaries as usual. Type‑safe shapes via a global `App.Error` interface.
+- App errors thrown with `error(status, message, extraProps?)` set the response code and render the nearest `+error.svelte` (or `<svelte:boundary>`) with `App.Error`, which always includes `status: number` and `message: string` (augment `App.Error` in `src/app.d.ts` for extra properties).
+- Every error passes through `handleError` with a `kind` discriminant (`'app'`, `'framework'`, `'validation'`, `'unknown'`). Unknown exceptions default to `{ status: 500, message: 'Internal Error' }`.
+- Errors in server handlers or `handle` return JSON or your `src/error.html` fallback based on `Accept` headers; errors during `load` or rendering bubble to `+error.svelte` / `<svelte:boundary>`.
 
 ## Link options
 
-The following are HTML attributes you can put on any HTML element.
+The following are HTML attributes you can put on any HTML element (or parent element).
 
-- `data-sveltekit-preload-data="hover"|"tap"` preloads `load` on link hover (`touchstart`) or immediate tap; use `"tap"` for fast‑changing data.
+- `data-sveltekit-preload-data="hover"|"tap"` preloads `load` on link hover (`touchstart`) or immediate tap; use `"tap"` for fast-changing data.
 - `data-sveltekit-preload-code="eager"|"viewport"|"hover"|"tap"` preloads JS/CSS aggressively or on scroll/hover/tap to improve load times.
-- `data-sveltekit-reload` forces full-page reload; `data-sveltekit-replacestate` uses `replaceState`; `data-sveltekit-keepfocus` retains focus; `data-sveltekit-noscroll` preserves scroll position; disable any by setting the value to `"false"`.
+- `data-sveltekit-reload` forces full-page reload; `data-sveltekit-replacestate` replaces the current history entry; `data-sveltekit-reset="false"` preserves scroll position and focus (replaces `data-sveltekit-keepfocus` and `data-sveltekit-noscroll`); disable any option by setting its value to `"false"` (not `"off"`).
 
 ## Server-only modules
 
-- `$env/static/private` and `$env/dynamic/private` can only be imported into server‑only files (`hooks.server.js`, `+page.server.js`); prevents leaking secrets to the client.
-- `$app/server` (e.g. the `read()` API) is likewise restricted to server‑side code.
-- Make your own modules server‑only by naming them `*.server.js` or placing them in `src/lib/server/`; any public‑facing import chain to these files triggers a build error.
+- `$app/env/private` and `$app/server` can only be imported into server-only files (`hooks.server.js`, `+page.server.js`, etc.); prevents leaking secrets to the client.
+- Make your own modules server-only by including a `server` segment in the filename (e.g. `server.js`, `secrets.server.ts`) or placing them in any `server/` directory in your project (except inside `src/routes` or `static/`); any public-facing import chain to these files triggers a build error.
 
 ## Shallow routing
 
-- Use `pushState(path, state)` or `replaceState('', state)` from `$app/navigation` to create history entries without full navigation; read/write `page.state` from `$app/state`.
-- Ideal for UI like modals: `if (page.state.showModal) <Modal/>` and dismiss with `history.back()`.
-- To embed a route’s page component without navigation, preload data with `preloadData(href)` then `pushState`, falling back to `goto`; note SSR and initial load have empty `page.state`, and shallow routing requires JS.
+- Use `goto(path, { shallow: true, state, replace?, persistState?, reset? })` from `$app/navigation` to create or replace history entries without full navigation (do **NOT** use deprecated `pushState`/`replaceState`); read `page.state` and `page.shallow` (`{ url, params, route } | null`) from `$app/state`.
+- Shallow navigations trigger navigation hooks with `navigation.shallow === true`. Ideal for UI like modals: `if (page.state.showModal) <Modal/>` and dismiss with `history.back()`.
+- To embed a route's page component without navigation, preload data with `preloadData(href)` then `goto(href, { shallow: true, state: { ... } })`, falling back to `goto(href)`; note SSR and initial load have empty `page.state`, and shallow routing requires JS.
 
 ## Images
 
-- Vite’s asset handling inlines small files, adds hashes, and lets you `import logo from '...png'` for use in `<img src={logo}>`.
-- Install `@sveltejs/enhanced-img` and add `enhancedImages()` to your Vite config; use `<enhanced:img src="...jpg" alt="…"/>` to auto‑generate `<picture>` tags with AVIF/WebP, responsive `srcset`/`sizes`, and intrinsic dimensions.
-- For CMS or dynamic images, leverage a CDN with Svelte libraries like `@unpic/svelte`; always supply high‑resolution originals (2×), specify `sizes` for LCP images, set `fetchpriority="high"`, constrain layout via CSS to avoid CLS, and include meaningful `alt` text.
+- Vite's asset handling inlines small files, adds hashes, and lets you `import logo from '...png'` for use in `<img src={logo}>`.
+- Install `@sveltejs/enhanced-img` and add `enhancedImages()` (before `sveltekit()`) to your `vite.config.js`; use `<enhanced:img src="...jpg" alt="…"/>` to auto-generate `<picture>` tags with AVIF/WebP, responsive `srcset`/`sizes`, and intrinsic dimensions.
+- For CMS or dynamic images, leverage a CDN with Svelte libraries like `@unpic/svelte`; always supply high-resolution originals (2×), specify `sizes` for LCP images, set `fetchpriority="high"`, constrain layout via CSS to avoid CLS, and include meaningful `alt` text.
 
 ## Reference docs
 
 ### Imports from `@sveltejs/kit`
 
-- **error**: throw an HTTP error and halt request processing
+- **error**: throw an HTTP error and halt request processing (pass extra `App.Error` properties as 3rd argument)
 
   ```js
   import { error } from '@sveltejs/kit';
@@ -811,7 +834,14 @@ The following are HTML attributes you can put on any HTML element.
   };
   ```
 
-- **isActionFailure**: type‑guard for failures from `fail`
+- **invalid**: throw a validation error imperatively inside a remote `form` handler
+
+  ```js
+  import { invalid } from '@sveltejs/kit';
+  invalid(issue.title('Already exists'));
+  ```
+
+- **isActionFailure**: type-guard for failures from `fail`
 
   ```js
   import { isActionFailure } from '@sveltejs/kit';
@@ -820,7 +850,7 @@ The following are HTML attributes you can put on any HTML element.
   }
   ```
 
-- **isHttpError**: type‑guard for errors from `error`
+- **isHttpError**: type-guard for errors from `error`
 
   ```js
   import { isHttpError } from '@sveltejs/kit';
@@ -831,7 +861,7 @@ The following are HTML attributes you can put on any HTML element.
   }
   ```
 
-- **isRedirect**: type‑guard for redirects from `redirect`
+- **isRedirect**: type-guard for redirects from `redirect`
 
   ```js
   import { redirect, isRedirect } from '@sveltejs/kit';
@@ -842,16 +872,9 @@ The following are HTML attributes you can put on any HTML element.
   }
   ```
 
-- **json**: build a JSON `Response`
+- **isValidationError**: type-guard for validation errors from `invalid`
 
-  ```js
-  import { json } from '@sveltejs/kit';
-  export function GET() {
-  	return json({ hello: 'world' });
-  }
-  ```
-
-- **normalizeUrl** _(v2.18+)_: strip internal suffixes/trailing slashes
+- **normalizeUrl**: strip internal suffixes/trailing slashes
 
   ```js
   import { normalizeUrl } from '@sveltejs/kit';
@@ -859,7 +882,7 @@ The following are HTML attributes you can put on any HTML element.
   url.pathname; // /foo
   ```
 
-- **redirect**: throw a redirect response
+- **redirect**: throw a redirect response (pass `{ external: true }` or `{ external: ['https://...'] }` for external URLs)
 
   ```js
   import { redirect } from '@sveltejs/kit';
@@ -868,14 +891,7 @@ The following are HTML attributes you can put on any HTML element.
   }
   ```
 
-- **text**: build a plain‑text `Response`
-
-  ```js
-  import { text } from '@sveltejs/kit';
-  export function GET() {
-  	return text('Hello, text!');
-  }
-  ```
+- Do **NOT** use `json()` or `text()` (deprecated in SvelteKit 3); use standard `Response.json(...)` and `new Response(...)` instead.
 
 ### Imports from `@sveltejs/kit/hooks`
 
@@ -884,6 +900,32 @@ The following are HTML attributes you can put on any HTML element.
   ```js
   import { sequence } from '@sveltejs/kit/hooks';
   export const handle = sequence(handleOne, handleTwo);
+  ```
+
+### Imports from `@sveltejs/kit/env`
+
+- **defineEnvVars**: declare typed/validated environment variables in `src/env.ts` (made available via `$app/env/private` and `$app/env/public`)
+
+  ```ts
+  // src/env.ts
+  import { defineEnvVars } from '@sveltejs/kit/env';
+  export const variables = defineEnvVars({
+  	API_KEY: {},
+  	PUBLIC_URL: { public: true, static: true }
+  });
+  ```
+
+### Imports from `@sveltejs/kit/params`
+
+- **defineParams**: declare parameter matchers in `src/params.ts` (function returning parsed value or `undefined`, or Standard Schema)
+
+  ```ts
+  // src/params.ts
+  import { defineParams } from '@sveltejs/kit/params';
+  import * as v from 'valibot';
+  export const params = defineParams({
+  	integer: v.pipe(v.string(), v.toNumber())
+  });
   ```
 
 ### Imports from `$app/forms`
@@ -909,12 +951,12 @@ The following are HTML attributes you can put on any HTML element.
   <script>
     import { enhance } from '$app/forms';
   </script>
-  <form use:enhance on:submit={handle}>
+  <form method="POST" use:enhance>
   ```
 
 ### Imports from `$app/navigation`
 
-- **afterNavigate**: run code after every client‑side navigation. Needs to be called at component initialization
+- **afterNavigate**: run code after every client-side navigation. Needs to be called at component initialization
 
   ```js
   import { afterNavigate } from '$app/navigation';
@@ -937,96 +979,96 @@ The following are HTML attributes you can put on any HTML element.
   disableScrollHandling();
   ```
 
-- **goto**: programmatically navigate within the app
+- **goto**: programmatically navigate within the app (rejects for non-app URLs; supports `{ replace?, reset?, refreshAll?, shallow?, state?, persistState? }`)
 
   ```svelte
   <script>
     import { goto } from '$app/navigation';
     function navigate() {
-      goto('/dashboard', { replaceState: true });
+      goto('/dashboard', { replace: true });
     }
   </script>
-    <button onclick={navigate}>navigate</button>
+  <button onclick={navigate}>navigate</button>
   ```
 
-- **invalidate**: re‑run `load` functions that depend on a given URL or custom key
+- **invalidate**: re-run `load` functions that depend on a given URL or custom key
 
   ```js
   import { invalidate } from '$app/navigation';
   await invalidate('/api/posts');
   ```
 
-- **invalidateAll**: re‑run every `load` for the current page
+- **refreshAll**: re-run all `load` functions and refresh all active remote queries for the current page without resetting `page.state` (replaces deprecated `invalidateAll`)
 
   ```js
-  import { invalidateAll } from '$app/navigation';
-  await invalidateAll();
+  import { refreshAll } from '$app/navigation';
+  await refreshAll();
   ```
 
-- **onNavigate**: hook invoked immediately before client‑side navigations. Needs to be called at component initialization
+- **onNavigate**: hook invoked immediately before client-side navigations. Needs to be called at component initialization
 
   ```js
   import { onNavigate } from '$app/navigation';
   onNavigate(({ to }) => console.log('about to go to', to.url));
   ```
 
-- **preloadCode**: import route modules ahead of navigation (no data fetch)
+- **preloadCode**: import route modules ahead of navigation by route ID (e.g. `'/blog/[slug]'`; use `match` from `$app/paths` to convert a pathname)
 
   ```js
   import { preloadCode } from '$app/navigation';
   await preloadCode('/about');
   ```
 
-- **preloadData**: load both code and data for a route ahead of navigation
+- **preloadData**: load both code and data for a route ahead of navigation (returns `{ type: 'loaded' | 'redirect' | 'error', ... }`)
 
   ```js
   import { preloadData } from '$app/navigation';
   const result = await preloadData('/posts/1');
   ```
 
-- **pushState**: create a shallow‑routing history entry with custom state
+- **snapshot**: capture and restore ephemeral state across history navigations (replaces deprecated `export const snapshot`; call during component initialization)
 
   ```js
-  import { pushState } from '$app/navigation';
-  pushState('', { modalOpen: true });
+  import { snapshot } from '$app/navigation';
+  snapshot({
+  	capture: () => comment,
+  	restore: (value) => (comment = value)
+  });
   ```
 
-- **replaceState**: replace the current history entry with new custom state
-
-  ```js
-  import { replaceState } from '$app/navigation';
-  replaceState('', { modalOpen: false });
-  ```
+- Do **NOT** use `pushState`, `replaceState`, or `invalidateAll` (deprecated in SvelteKit 3); use `goto(..., { shallow: true, state, replace? })` and `refreshAll()` instead.
 
 ### Imports from `$app/paths`
 
-- **assets**: the absolute URL prefix for static assets (`config.kit.paths.assets`)
+Do **NOT** use `base`, `assets`, or `resolveRoute` (removed in SvelteKit 3). Use:
 
-  ```js
-  import { assets } from '$app/paths';
-  console.log(`<img src="${assets}/logo.png">`);
-  ```
-
-- **base**: the base path for your app (`config.kit.paths.base`)
+- **asset**: resolve a file in `static/` (no leading `/`)
 
   ```svelte
-  <a href="{base}/about">About Us</a>
+  <script>
+    import { asset } from '$app/paths';
+  </script>
+  <img src={asset('logo.png')} alt="Logo" />
   ```
 
-- **resolveRoute**: interpolate a route ID with parameters to form a pathname
+- **resolve**: resolve a pathname (no leading `/`) or a route ID (starts with `/`) with parameters, prefixing the base path
 
   ```js
-  import { resolveRoute } from '$app/paths';
-  resolveRoute('/blog/[slug]/[...rest]', {
-  	slug: 'hello',
-  	rest: '2024/updates'
-  });
-  // → "/blog/hello/2024/updates"
+  import { resolve } from '$app/paths';
+  resolve('about');
+  resolve('/blog/[slug]', { slug: 'hello' });
+  ```
+
+- **match**: match a pathname or URL to `{ id, params } | null`
+
+  ```js
+  import { match } from '$app/paths';
+  const route = await match('blog/hello');
   ```
 
 ### Imports from `$app/server`
 
-- **getRequestEvent** _(v2.20+)_: retrieve the current server `RequestEvent`
+- **getRequestEvent**: retrieve the current server `RequestEvent`
 
   ```js
   import { getRequestEvent } from '$app/server';
@@ -1036,7 +1078,7 @@ The following are HTML attributes you can put on any HTML element.
   }
   ```
 
-- **read** _(v2.4+)_: read a static asset imported by Vite as a `Response`
+- **read**: read a static asset imported by Vite as a `Response`
 
   ```js
   import { read } from '$app/server';
@@ -1045,7 +1087,11 @@ The following are HTML attributes you can put on any HTML element.
   console.log(await res.text());
   ```
 
-- **navigating**: a read‑only object describing any in‑flight navigation (or `null`)
+- Also exports remote function APIs and types: `query`, `form`, `command`, `prerender`, `requested`.
+
+### Imports from `$app/state`
+
+- **navigating**: read-only object describing any in-flight navigation (properties are `null` when idle)
 
   ```svelte
   <script>
@@ -1054,9 +1100,7 @@ The following are HTML attributes you can put on any HTML element.
   </script>
   ```
 
-### Imports from `$app/state`
-
-- **page**: read‑only reactive info about the current page (`url`, `params`, `data`, etc.)
+- **page**: read-only reactive info about the current page (`url` as `ReadonlyURL`, `params`, `route`, `status`, `error`, `data`, `state`, `shallow`, `form`)
 
   ```svelte
   <script>
@@ -1066,7 +1110,7 @@ The following are HTML attributes you can put on any HTML element.
   {path}
   ```
 
-- **updated**: reactive flag for new app versions; call `updated.check()` to poll immediately
+- **updated**: reactive flag for new app versions (`updated.current` updates automatically on data/remote/form responses, tab visibility/focus, and a 1-hour default poll interval; call `updated.check()` to poll immediately)
 
   ```svelte
   <script>
@@ -1075,49 +1119,34 @@ The following are HTML attributes you can put on any HTML element.
       if (updated.current) {
         alert('A new version is available. Refresh?');
       }
-    })
+    });
   </script>
   ```
 
-### Imports from `$env/dynamic/private`
+### Imports from `$app/env`, `$app/env/private`, `$app/env/public`
 
-- **env (dynamic/private)**: runtime private env vars (`process.env…`), not exposed to client
-
-  ```js
-  import { env } from '$env/dynamic/private';
-  console.log(env.SECRET_API_KEY);
-  ```
-
-### Imports from `$env/dynamic/public`
-
-- **env (dynamic/public)**: runtime public env vars (`PUBLIC_…`), safe for client use
+- **`$app/env`** (replaces removed `$app/environment`): `browser`, `building`, `dev`, `version` (also available in service workers).
+- **`$app/env/private`**: private environment variables declared in `src/env.ts` (server-only; dynamic by default or compile-time inlined with `static: true`).
 
   ```js
-  import { env } from '$env/dynamic/public';
-  console.log(env.PUBLIC_BASE_URL);
+  import { API_KEY } from '$app/env/private';
   ```
 
-### Imports from `$env/static/private`
-
-- **$env/static/private**: compile‑time private env vars, dead‑code eliminated
+- **`$app/env/public`**: public environment variables declared with `public: true` in `src/env.ts` (safe on client; also available in `src/app.html` as `%sveltekit.env.NAME%`).
 
   ```js
-  import { DATABASE_URL } from '$env/static/private';
-  console.log(DATABASE_URL);
+  import { PUBLIC_URL } from '$app/env/public';
   ```
 
-### Imports from `$env/static/public`
+- Do **NOT** use `$env/dynamic/*` or `$env/static/*` (deprecated in SvelteKit 3).
 
-- **$env/static/public**: compile‑time public env vars (`PUBLIC_…`), safe on client
+### Imports from `$app/manifest`
 
-  ```js
-  import { PUBLIC_WS_ENDPOINT } from '$env/static/public';
-  console.log(PUBLIC_WS_ENDPOINT);
-  ```
+- Exports `assets`, `immutable`, `prerendered`, and `routes` (available anywhere, including service workers; replaces removed `$service-worker`).
 
-### `$lib` alias
+### `#lib` alias
 
-Alias for `src/lib` folder, e.g.
+Subpath import alias for `src/lib` declared in `package.json` `imports` (`"#lib": "./src/lib/index.js"`, `"#lib/*": "./src/lib/*"`; replaces `$lib` from SvelteKit 2; include file extensions):
 
 ```svelte
 <script>
