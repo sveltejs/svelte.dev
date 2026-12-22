@@ -11,7 +11,6 @@ const Login = v.object({
 	private_apps: v.boolean()
 });
 
-/** Returns the handle. */
 export const remember_account = command(Login, async ({ did, spaces_supported, private_apps }) => {
 	const { cookies, url } = getRequestEvent();
 	const identity = await resolve(did);
@@ -31,8 +30,6 @@ export const remember_account = command(Login, async ({ did, spaces_supported, p
 		},
 		url.protocol === 'https:'
 	);
-
-	return identity.handle;
 });
 
 export const forget_account = command(() => {

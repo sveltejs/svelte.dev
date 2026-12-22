@@ -48,4 +48,4 @@ atproto needs no env var and no table.
 AIRSPACE_APP_PASSWORD=... npx airspace lexicons publish --identity svelte.dev --lexicons src/lib/atproto/lexicons.ts
 ```
 
-Private apps need a PDS with spaces (the reference PDS has them since December 2026), and `/accounts` shows whether it does.
+Private apps need a PDS with spaces (the reference PDS has them since December 2026). The login form offers them, checked by default, and only asks for them when the PDS has spaces. `/accounts` shows whether it does, and can enable them later.

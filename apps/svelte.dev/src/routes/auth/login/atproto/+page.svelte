@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { remember_private, wants_private } from '#lib/atproto/private-choice.js';
 
 	const LEADING_AT_REGEX = /^@/;
 	const AT_URI_REGEX = /^at:\/\//;
@@ -7,6 +8,9 @@
 
 	let busy = $state(false);
 	let message = $state('');
+
+	// a known account changing its permissions: nothing to type
+	const enabling = $derived(page.url.searchParams.has('private'));
 
 	// Accepts a handle, a DID, an at:// URI, or a pasted profile / apps URL.
 	function normalize(input: string) {
@@ -22,13 +26,18 @@
 
 	async function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
 		event.preventDefault();
-		const actor = String(new FormData(event.currentTarget).get('actor'));
+		const form = new FormData(event.currentTarget);
+		const actor = String(form.get('actor'));
+		const wanted = enabling || form.has('private');
 		busy = true;
 		message = '';
 		try {
-			const { sign_in } = await import('#lib/atproto/browser.js');
-			await sign_in(normalize(actor), {
-				with_private: page.url.searchParams.has('private'),
+			const { sign_in, supports_private } = await import('#lib/atproto/browser.js');
+			const who = normalize(actor);
+			remember_private(wanted);
+			await sign_in(who, {
+				// enabled from /accounts: support is already known
+				private_apps: enabling || (wanted && (await supports_private(who))),
 				can_delete: page.url.searchParams.has('delete')
 			});
 		} catch (e) {
@@ -47,8 +56,7 @@
 	class="login"
 	onsubmit={submit}
 	{@attach (form) => {
-		// a known account changing its permissions: nothing to type
-		if (page.url.searchParams.has('private')) form.requestSubmit();
+		if (enabling) form.requestSubmit();
 	}}
 >
 	<label for="actor">
@@ -71,6 +79,20 @@
 		/>
 		<button class="raised primary">{busy ? '...' : 'Log in'}</button>
 	</div>
+
+	{#if !enabling}
+		<label class="private">
+			<input
+				type="checkbox"
+				name="private"
+				defaultChecked={true}
+				{@attach (input) => {
+					input.checked = wants_private();
+				}}
+			/>
+			Enable private apps (beta)
+		</label>
+	{/if}
 
 	{#if message}
 		<p id="login-error" class="error" role="alert">{message}</p>
@@ -101,7 +123,14 @@
 		gap: 0.6rem;
 	}
 
-	input {
+	.private {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		font: var(--sk-font-ui-small);
+	}
+
+	#actor {
 		flex: 1;
 		min-width: 0;
 		height: 3.6rem;

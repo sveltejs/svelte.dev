@@ -8,7 +8,7 @@ export const private_apps = defineSpace(private_space, { collections: { playgrou
 export const collections = { playgrounds };
 export const spaces = { private_apps };
 
-// no space scope at first login: a stock PDS rejects it. Deleting the space is its own consent.
+// a PDS without spaces rejects the space scope. Deleting the space is its own consent.
 export function scopes_for(with_private: boolean, can_delete = false) {
 	if (!with_private) return scopesFor({ collections });
 	return scopesFor({ collections, spaces, manage: can_delete ? ['create', 'delete'] : ['create'] });

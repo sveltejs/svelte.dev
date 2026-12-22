@@ -6,6 +6,7 @@ import type { AtprotoSessionUser } from '#lib/db/types.d.ts';
 import { list_page, valid } from './list.js';
 import { collections, scopes_for, spaces } from './model.js';
 import { client_options } from './oauth.js';
+import { remember_private } from './private-choice.js';
 import { to_gist, to_value, type Input } from './record.js';
 
 // Browser-only, import it dynamically. Tokens stay here (IndexedDB, DPoP-bound), writes and
@@ -27,20 +28,18 @@ function connect(did: string, session: OAuthSession) {
 
 type Airspace = ReturnType<typeof connect>;
 
-// outlives the login, so the next one asks for the space again
-const private_key = (handle: string) => `atproto-private:${handle.toLowerCase()}`;
-
 // the one account whose tokens are kept here
 const DID_KEY = 'atproto-did';
 
-export function remember_private(handle: string, enabled: boolean) {
-	if (enabled) localStorage.setItem(private_key(handle), '1');
-	else localStorage.removeItem(private_key(handle));
+/** Needs no login. Asked first: a PDS without spaces rejects a login that wants one. */
+export function supports_private(actor: string) {
+	return createAirspace({ identity: actor, spaces })
+		.private_apps.supported()
+		.catch(() => false);
 }
 
 /** Leaves for the PDS. */
-export async function sign_in(actor: string, { with_private = false, can_delete = false } = {}) {
-	const private_apps = with_private || !!localStorage.getItem(private_key(actor));
+export async function sign_in(actor: string, { private_apps = false, can_delete = false } = {}) {
 	const { signIn } = await oauth();
 	await signIn(actor, {
 		scopes: scopes_for(private_apps, can_delete),
@@ -144,5 +143,5 @@ export async function delete_private(user: User) {
 	await own(user.did, async ({ private_apps }) => {
 		await private_apps.manage.delete();
 	});
-	remember_private(user.handle, false);
+	remember_private(false);
 }

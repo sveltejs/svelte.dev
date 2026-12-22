@@ -1,16 +1,15 @@
 <script lang="ts">
-	import { finish_login, remember_private, sign_out } from '#lib/atproto/browser.js';
+	import { finish_login, sign_out } from '#lib/atproto/browser.js';
 	import { storage_key } from '../../_config.js';
 	import { remember_account } from '../remote.js';
 
 	async function finish() {
 		const login = await finish_login();
-		const handle = await remember_account(login).catch(async (e) => {
+		await remember_account(login).catch(async (e) => {
 			// no tokens without the cookie: it is what sandboxes the previews
 			await sign_out(login.did).catch(() => {});
 			throw e;
 		});
-		remember_private(handle, login.private_apps);
 		// an authorization page with COOP severs the opener: localStorage is the side channel
 		localStorage.setItem(storage_key, String(Date.now()));
 		window.close();
