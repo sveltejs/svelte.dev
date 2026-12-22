@@ -12,11 +12,14 @@ Public atproto apps are readable by anyone at `/playground/<handle>/<rkey>` and 
 
 ## atproto
 
-- Tokens and every PDS call stay on the server (`src/lib/atproto/`, built on [airspace](https://getair.space)); the browser only talks to our API (`src/lib/apps.ts`).
-- Server state is one key/value table (`store.ts`): OAuth state and sessions (per origin and DID), logins (`atsid` cookie) and profiles. Rows untouched for 60 days are swept on login.
+Built on [airspace](https://getair.space), in `src/lib/atproto/`. The server stores nothing.
+
+- Login, writes and private apps go straight from the browser to the PDS (`browser.ts`). Tokens stay in the browser (IndexedDB, DPoP-bound).
+- The server only reads public apps (`apps.ts`) and serves the OAuth client metadata.
+- The `at_account` cookie (`account.ts`) tells the server who is logged in, so a reload renders right the first time. Display only, it grants nothing.
+- A login lasts 2 weeks at most, the atproto limit for browser clients. A dead session opens the login popup, then the action is retried once.
 - A PDS can't search or offset, so a listing walks at most 500 records (`MAX_RECORDS`, the count then reads `500+`).
-- A dead OAuth session answers 401; the browser logs in again in a popup and retries once.
-- OAuth refreshes are locked per process only: two instances refreshing the same DID at once can drop the session. A lock in `atproto_kv` fixes it if it shows up.
+- Scripts on our origin could use the login, so apps and Markdown previews run in sandboxed iframes without `allow-same-origin` once an Atmosphere account is linked.
 
 ## Dev
 
@@ -35,15 +38,7 @@ SUPABASE_URL=...
 SUPABASE_KEY=...
 ```
 
-atproto needs one extra table:
-
-```sql
-create table atproto_kv (
-  key text primary key,
-  value jsonb not null,
-  updated_at timestamptz not null default now()
-);
-```
+atproto needs no env var and no table.
 
 ## Lexicons
 

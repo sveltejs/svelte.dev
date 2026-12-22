@@ -1,16 +1,42 @@
 <script lang="ts">
 	import { page } from '$app/state';
 
-	const MESSAGES: Record<string, (actor: string) => string> = {
-		unknown: (actor) =>
-			`No Atmosphere account found for “${actor}”. Check the handle and try again.`,
-		failed: () => `Your account's server didn't respond. Try again in a moment.`
-	};
+	const LEADING_AT_REGEX = /^@/;
+	const AT_URI_REGEX = /^at:\/\//;
+	const TRAILING_SLASH_REGEX = /\/+$/;
 
 	let busy = $state(false);
+	let message = $state('');
 
-	const actor = $derived(page.url.searchParams.get('actor') ?? '');
-	const message = $derived(MESSAGES[page.url.searchParams.get('error') ?? '']?.(actor));
+	// Accepts a handle, a DID, an at:// URI, or a pasted profile / apps URL.
+	function normalize(input: string) {
+		let s = input.trim().replace(LEADING_AT_REGEX, '');
+		// the authority of an at:// URI comes first; the account of a web URL comes last
+		if (AT_URI_REGEX.test(s)) return s.replace(AT_URI_REGEX, '').split('/')[0];
+		if (s.includes('/')) {
+			s = s.replace(TRAILING_SLASH_REGEX, '');
+			s = s.slice(s.lastIndexOf('/') + 1);
+		}
+		return s.split('?')[0].replace(LEADING_AT_REGEX, '');
+	}
+
+	async function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
+		event.preventDefault();
+		const actor = String(new FormData(event.currentTarget).get('actor'));
+		busy = true;
+		message = '';
+		try {
+			const { sign_in } = await import('#lib/atproto/browser.js');
+			await sign_in(normalize(actor), {
+				with_private: page.url.searchParams.has('private'),
+				can_delete: page.url.searchParams.has('delete')
+			});
+		} catch (e) {
+			console.warn(e);
+			message = `Could not log in as “${actor}”. Check the handle and try again.`;
+		}
+		busy = false;
+	}
 </script>
 
 <svelte:head>
@@ -19,9 +45,10 @@
 
 <form
 	class="login"
-	action="/auth/atproto/authorize"
-	onsubmit={() => {
-		busy = true;
+	onsubmit={submit}
+	{@attach (form) => {
+		// a known account changing its permissions: nothing to type
+		if (page.url.searchParams.has('private')) form.requestSubmit();
 	}}
 >
 	<label for="actor">
@@ -32,13 +59,13 @@
 		<input
 			id="actor"
 			name="actor"
-			placeholder="your.atmosphere.handle"
+			placeholder="handle.atmosphere.social"
 			autocapitalize="none"
 			autocorrect="off"
 			spellcheck="false"
 			inputmode="url"
 			required
-			defaultValue={actor}
+			defaultValue={page.url.searchParams.get('actor') ?? ''}
 			aria-invalid={message ? true : undefined}
 			aria-describedby={message ? 'login-error' : undefined}
 		/>

@@ -14,8 +14,10 @@
 		inject({ mode: 'production' });
 	}
 
+	const REGEX_LOGIN_POPUP = /^\/auth\/(login\/atproto|atproto\/callback)$/;
+
 	// the atproto login opens in a popup: no nav, no banner
-	const login_popup = $derived(page.route.id === '/auth/login/atproto');
+	const login_popup = $derived(!!page.route.id?.match(REGEX_LOGIN_POPUP));
 
 	// Make all navigations between SvelteKit-tutorial and non-SvelteKit-tutorial pages (and vice versa)
 	// a full page navigation to ensure webcontainers get the correct origin restriction headers while

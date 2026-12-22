@@ -1,5 +1,7 @@
 import { refreshAll } from '$app/navigation';
+import type { Accounts, AtprotoSessionUser } from '#lib/db/types.d.ts';
 import { storage_key } from '../auth/_config';
+import { forget_account, remember_account } from '../auth/atproto/remote.js';
 
 // Browser-only: these run from clicks, so module state is never shared between requests.
 
@@ -49,28 +51,41 @@ export function login(provider: Provider, actor?: string) {
 	return popup(login_path(provider, actor));
 }
 
-export async function logout(provider: Provider) {
-	const r = await fetch(provider === 'atproto' ? '/auth/atproto/logout' : '/auth/logout', {
-		method: 'POST'
-	});
-	if (r.ok) await refreshAll();
-}
-
-export function enable_private_apps() {
-	return popup('/auth/atproto/authorize?escalate=1').catch(() => {});
-}
-
-export async function disable_private_apps(retry = true): Promise<void> {
-	const r = await fetch('/accounts/at/private', { method: 'DELETE' });
-	if (r.ok) return refreshAll();
-	// grant predates the delete permission: re-run consent, then retry once
-	if (r.status === 403 && retry) {
-		try {
-			await popup('/auth/atproto/authorize?escalate=1&delete=1');
-		} catch {
-			return;
-		}
-		return disable_private_apps(false);
+export async function logout(accounts: Accounts, provider: Provider) {
+	if (provider === 'github') {
+		const r = await fetch('/auth/logout', { method: 'POST' });
+		if (!r.ok) return;
+	} else if (accounts.atproto) {
+		const { sign_out } = await import('#lib/atproto/browser.js');
+		// the PDS may already have dropped the tokens
+		await sign_out(accounts.atproto.did).catch(() => {});
+		await forget_account();
 	}
-	alert('Could not delete the space');
+	await refreshAll();
+}
+
+function consent(user: AtprotoSessionUser, extra: Record<string, string> = {}) {
+	const params = new URLSearchParams({ actor: user.handle, private: '1', ...extra });
+	return popup(`/auth/login/atproto?${params}`);
+}
+
+export function enable_private_apps(user: AtprotoSessionUser) {
+	return consent(user).catch(() => {});
+}
+
+export async function delete_private_apps(user: AtprotoSessionUser) {
+	const { delete_private, ScopeError } = await import('#lib/atproto/browser.js');
+	try {
+		await delete_private(user).catch(async (e) => {
+			// deleting the space is its own consent, asked when first needed
+			if (!(e instanceof ScopeError)) throw e;
+			await consent(user, { delete: '1' });
+			await delete_private(user);
+		});
+	} catch (e) {
+		alert(`Could not delete the space: ${(e as Error).message}`);
+		return;
+	}
+	await remember_account({ did: user.did, spaces_supported: true, private_apps: false });
+	await refreshAll();
 }

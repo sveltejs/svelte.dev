@@ -199,6 +199,10 @@ catalogs:
       specifier: ^4.1.8
       version: 4.1.8
 
+overrides:
+  airspace>@atproto/lex-client: 0.7.1
+  airspace>@atproto/lex-password-session: 0.3.8
+
 importers:
 
   .:
@@ -209,9 +213,9 @@ importers:
 
   apps/svelte.dev:
     dependencies:
-      '@atproto/oauth-client-node':
-        specifier: ^0.5.7
-        version: 0.5.25
+      '@atproto/oauth-client-browser':
+        specifier: ^0.5.22
+        version: 0.5.22
       '@jridgewell/sourcemap-codec':
         specifier: ^1.5.5
         version: 1.6.0
@@ -247,7 +251,7 @@ importers:
         version: 0.6.1
       airspace:
         specifier: ^0.2.0
-        version: 0.2.0(@atproto/oauth-client-node@0.5.25)
+        version: 0.2.0(@atproto/oauth-client-browser@0.5.22)(@atproto/oauth-client-node@0.5.25)
       ansi-to-html:
         specifier: ^0.7.2
         version: 0.7.2
@@ -813,8 +817,8 @@ packages:
     resolution: {integrity: sha512-C+jKb1lXio04kxA2mmb6hTcY1qdT7DXRcWXl/GDo7aTDnJohqPzVtaZVRhCsPUjjz2bA8mLgur21G/HBX6gDPw==}
     engines: {node: '>=22'}
 
-  '@atproto/lex-client@0.7.5':
-    resolution: {integrity: sha512-u/VDWjvoVXtYMuJLxCg03hwjRaR6ge+JhnoBoal3/ydxQ1PBK7ub1xOfQBj/4tSD29mxV56laicdWWcFRFRGTQ==}
+  '@atproto/lex-client@0.7.1':
+    resolution: {integrity: sha512-lMnIUUb8ZQo+0DJhcwg9UP1Jljouqq4KjcnswZSL6Ku5KOYbzhUeZV09ImP+gvJFrL2ixF6VyWSjrZUpzD8+WQ==}
     engines: {node: '>=22'}
 
   '@atproto/lex-data@0.1.13':
@@ -829,8 +833,8 @@ packages:
     resolution: {integrity: sha512-6xM2Acdh0jzTwf/dd9dL1wDxd1lbkO62Kxl578nOgEzrku3G/6+QKV+gN6mkCYearvEDZbibVVcDnHIsCMBN8Q==}
     engines: {node: '>=22'}
 
-  '@atproto/lex-password-session@0.3.10':
-    resolution: {integrity: sha512-FZN/k+4l2dXk3X9QbWHD4y89wsDmS6ItUvp/l4jS1WnnU8fXkjzpf5/uAhR4GwUyMK2k8L11GN9Lu4FY3H6msw==}
+  '@atproto/lex-password-session@0.3.8':
+    resolution: {integrity: sha512-K6JCrVldyj4Oz0DOvMh7lmM4otd0B79WiQkARPmhIAnFRF8EiP0cT8++aYOND7EZJsVh8eXWDSFz2mINZXdbYQ==}
     engines: {node: '>=22'}
 
   '@atproto/lex-rpc@0.3.5':
@@ -847,6 +851,10 @@ packages:
 
   '@atproto/lexicon@0.7.25':
     resolution: {integrity: sha512-4pj6sAnpQNWWXQske/4GNRSj3NOfnoDSZ7LtbrM/K1Hv023QqpBP8z3J3PraMJnITj8lCQpBlSMDHIfK6WntHA==}
+    engines: {node: '>=22'}
+
+  '@atproto/oauth-client-browser@0.5.22':
+    resolution: {integrity: sha512-bM1d8X2rEBKFtH3eaO4UpmRf6eOO5+EEdlFWaqS5a6fzz6PMDBsajLQVTVMWyjE8Vjvxi4dK7IgHSV5nUS5yQQ==}
     engines: {node: '>=22'}
 
   '@atproto/oauth-client-node@0.5.25':
@@ -3789,6 +3797,7 @@ snapshots:
       undici_v6: undici@6.29.2
       undici_v7: undici@7.30.5
       undici_v8: undici@8.14.1
+    optional: true
 
   '@atproto-labs/fetch@0.5.1':
     dependencies:
@@ -3799,6 +3808,7 @@ snapshots:
       '@atproto-labs/fetch-node': 0.6.1
       '@atproto-labs/handle-resolver': 0.4.12
       '@atproto/did': 0.5.7
+    optional: true
 
   '@atproto-labs/handle-resolver@0.4.12':
     dependencies:
@@ -3858,11 +3868,11 @@ snapshots:
       cborg: 4.5.8
       tslib: 2.9.1
 
-  '@atproto/lex-client@0.7.5':
+  '@atproto/lex-client@0.7.1':
     dependencies:
       '@atproto/lex-data': 0.1.13
       '@atproto/lex-rpc': 0.3.5
-      '@atproto/lex-schema': 0.4.2
+      '@atproto/lex-schema': 0.3.2
       tslib: 2.9.1
     transitivePeerDependencies:
       - bufferutil
@@ -3884,10 +3894,10 @@ snapshots:
       '@atproto/lex-data': 0.1.13
       tslib: 2.9.1
 
-  '@atproto/lex-password-session@0.3.10':
+  '@atproto/lex-password-session@0.3.8':
     dependencies:
       '@atproto/lex-rpc': 0.3.5
-      '@atproto/lex-schema': 0.4.2
+      '@atproto/lex-schema': 0.3.2
       tslib: 2.9.1
     transitivePeerDependencies:
       - bufferutil
@@ -3928,6 +3938,17 @@ snapshots:
       multiformats: 13.4.2
       zod: 3.25.76
 
+  '@atproto/oauth-client-browser@0.5.22':
+    dependencies:
+      '@atproto-labs/did-resolver': 0.4.1
+      '@atproto-labs/handle-resolver': 0.4.12
+      '@atproto-labs/simple-store': 0.5.2
+      '@atproto/did': 0.5.7
+      '@atproto/jwk': 0.8.0
+      '@atproto/jwk-webcrypto': 0.3.5
+      '@atproto/oauth-client': 0.10.2
+      '@atproto/oauth-types': 0.9.1
+
   '@atproto/oauth-client-node@0.5.25':
     dependencies:
       '@atproto-labs/did-resolver': 0.4.1
@@ -3939,6 +3960,7 @@ snapshots:
       '@atproto/jwk-webcrypto': 0.3.5
       '@atproto/oauth-client': 0.10.2
       '@atproto/oauth-types': 0.9.1
+    optional: true
 
   '@atproto/oauth-client@0.10.2':
     dependencies:
@@ -5426,15 +5448,16 @@ snapshots:
 
   agent-base@7.1.4: {}
 
-  airspace@0.2.0(@atproto/oauth-client-node@0.5.25):
+  airspace@0.2.0(@atproto/oauth-client-browser@0.5.22)(@atproto/oauth-client-node@0.5.25):
     dependencies:
-      '@atproto/lex-client': 0.7.5
+      '@atproto/lex-client': 0.7.1
       '@atproto/lex-data': 0.1.13
       '@atproto/lex-json': 0.1.11
-      '@atproto/lex-password-session': 0.3.10
+      '@atproto/lex-password-session': 0.3.8
       '@atproto/lex-schema': 0.3.2
       image-meta: 0.3.1
     optionalDependencies:
+      '@atproto/oauth-client-browser': 0.5.22
       '@atproto/oauth-client-node': 0.5.25
     transitivePeerDependencies:
       - bufferutil
@@ -5773,7 +5796,8 @@ snapshots:
 
   internmap@2.0.3: {}
 
-  ipaddr.js@2.5.0: {}
+  ipaddr.js@2.5.0:
+    optional: true
 
   is-reference@3.0.3:
     dependencies:
@@ -6345,11 +6369,14 @@ snapshots:
 
   undici-types@8.12.4: {}
 
-  undici@6.29.2: {}
+  undici@6.29.2:
+    optional: true
 
-  undici@7.30.5: {}
+  undici@7.30.5:
+    optional: true
 
-  undici@8.14.1: {}
+  undici@8.14.1:
+    optional: true
 
   unicode-segmenter@0.17.3: {}
 

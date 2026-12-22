@@ -5,13 +5,7 @@
 	import { isMac } from '#lib/utils/compat.js';
 	import { login } from '../../auth';
 	import type { Accounts, Gist } from '#lib/db/types.d.ts';
-	import {
-		DESTINATIONS,
-		home_of,
-		is_owner,
-		provider_of,
-		type Destination
-	} from '#lib/destination.js';
+	import { home_of, is_owner, label_of, provider_of, type Destination } from '#lib/destination.js';
 	import * as api from '#lib/apps.js';
 	import ModalDropdown from '#lib/components/ModalDropdown.svelte';
 	import SecondaryNav from '#lib/components/SecondaryNav.svelte';
@@ -58,14 +52,14 @@
 	const home = $derived(home_of(gist));
 	// your own app saves where it lives; anything else is a copy to the default destination
 	const is_mine = $derived(is_owner(accounts, gist));
-	const target = $derived(DESTINATIONS.find((d) => d.id === destination));
+	const target = $derived(destination ? label_of(destination, accounts) : 'your account');
 	const save_key = `${isMac ? '⌘' : 'Ctrl'}+S`;
 	const save_label = $derived(
 		!logged_in
 			? 'log in to save'
 			: is_mine
 				? `save (${save_key})`
-				: `save a copy to ${target?.label ?? 'your account'} (${save_key})`
+				: `save a copy to ${target} (${save_key})`
 	);
 
 	// all files are sent: a missing one is deleted
@@ -103,7 +97,10 @@
 
 		try {
 			if (!destination) throw new Error('Pick where to save your apps on the apps page');
-			const gist = await api.with_reauth(() => api.create(app, destination), reauth(destination));
+			const gist = await api.with_reauth(
+				() => api.create(app, destination, accounts.atproto),
+				reauth(destination)
+			);
 			forked({ gist });
 
 			modified = false;
@@ -144,7 +141,7 @@
 		saving = true;
 
 		try {
-			await api.with_reauth(() => api.update(gist.id, payload()), reauth(home));
+			await api.with_reauth(() => api.update(gist, payload(), accounts.atproto), reauth(home));
 
 			modified = false;
 			repl.markSaved();

@@ -3,7 +3,13 @@
 	import { ago } from '#lib/time.js';
 	import { afterNavigate, goto, refreshAll } from '$app/navigation';
 	import { login, login_path } from '../auth.js';
-	import { DESTINATIONS, available, provider_of, type Destination } from '#lib/destination.js';
+	import {
+		DESTINATIONS,
+		available,
+		label_of,
+		provider_of,
+		type Destination
+	} from '#lib/destination.js';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import type { Accounts } from '#lib/db/types.d.ts';
 	import * as api from '#lib/apps.js';
@@ -26,6 +32,7 @@
 		tab: Destination;
 		counts?: Record<string, string>;
 		error?: 'session' | 'unavailable' | null;
+		loading?: boolean;
 	}
 
 	let {
@@ -37,7 +44,8 @@
 		search,
 		tab,
 		counts = {},
-		error = null
+		error = null,
+		loading = false
 	}: Props = $props();
 
 	const LEADING_AT_REGEX = /^@/;
@@ -49,7 +57,7 @@
 	// after a 401 the handle is known: prefill it
 	const relogin = (provider: 'github' | 'atproto') => login(provider, accounts.atproto?.handle);
 	const tab_available = $derived(available(tab, accounts));
-	const tabs = $derived(DESTINATIONS.filter((d) => available(d.id, accounts)));
+	const tabs = $derived(DESTINATIONS.filter((d) => available(d, accounts)));
 	// a single destination needs no tab UI, unless a link opened an unavailable one
 	const show_tabs = $derived(tabs.length > 1 || !tab_available);
 
@@ -63,9 +71,7 @@
 	afterNavigate(() => {
 		selected = [];
 	});
-	const copy_target = $derived(
-		destination && destination !== tab ? DESTINATIONS.find((d) => d.id === destination) : null
-	);
+	const copy_target = $derived(destination !== tab ? destination : null);
 
 	async function make_default() {
 		await set_destination(tab);
@@ -82,6 +88,7 @@
 			await api.copy(
 				[...selected],
 				target,
+				accounts.atproto,
 				() => relogin(provider_of(target)),
 				(id) => (selected = selected.filter((s) => s !== id))
 			);
@@ -112,7 +119,7 @@
 		try {
 			// everything selected lives on the current tab
 			await api.with_reauth(
-				() => api.destroy(selected),
+				() => api.destroy(selected, tab, accounts.atproto),
 				() => relogin(provider_of(tab))
 			);
 			selected = [];
@@ -138,7 +145,7 @@
 		<input
 			id="browse-handle"
 			name="handle"
-			placeholder="your.atmosphere.handle"
+			placeholder="handle.atmosphere.social"
 			autocomplete="off"
 			autocapitalize="none"
 			autocorrect="off"
@@ -160,7 +167,7 @@
 			{#if copy_target}
 				<button class="copy" onclick={copy_selected} disabled={busy}>
 					<Icon name="copy-to-clipboard-empty" />
-					Copy {selection} to {copy_target.label}
+					Copy {selection} to {label_of(copy_target, accounts)}
 				</button>
 			{/if}
 
@@ -190,7 +197,21 @@
 {/snippet}
 
 {#snippet list()}
-	{#if error === 'session'}
+	{#if loading}
+		<!-- as tall as two rows of apps, so the page barely jumps -->
+		<ul class="loading" aria-busy="true">
+			{#each { length: 6 }, i}
+				<li style:opacity={1 - i * 0.16}>
+					<div class="placeholder">
+						<h2>{i === 0 ? 'Loading...' : '\u00a0'}</h2>
+						<span>&nbsp;</span>
+					</div>
+				</li>
+			{/each}
+		</ul>
+
+		<div class="pagination"></div>
+	{:else if error === 'session'}
 		<p class="notice">
 			Your Atmosphere session expired.
 			<a
@@ -265,10 +286,10 @@
 
 		{#if show_tabs}
 			<nav class="tabs">
-				{#each tabs as d (d.id)}
-					<a href={url({ tab: d.id, search })} aria-current={tab === d.id ? 'page' : undefined}>
-						{d.label}
-						{#if counts[d.id] !== undefined}<span class="count">{counts[d.id]}</span>{/if}
+				{#each tabs as d (d)}
+					<a href={url({ tab: d, search })} aria-current={tab === d ? 'page' : undefined}>
+						{label_of(d, accounts)}
+						{#if counts[d] !== undefined}<span class="count">{counts[d]}</span>{/if}
 					</a>
 				{/each}
 
@@ -330,6 +351,25 @@
 		padding: var(--sk-page-padding-top) var(--sk-page-padding-side) 0 var(--sk-page-padding-side);
 		max-width: var(--sk-page-content-width);
 		margin: 0 auto;
+		/* fills the screen, so `.browse` stays at the bottom whatever the list does */
+		display: flex;
+		flex-direction: column;
+		min-height: calc(100dvh - var(--sk-nav-height) - var(--sk-banner-height));
+
+		/* margins don't collapse in a flex column */
+		> :global(:is(ul, p)) {
+			margin-top: 0;
+		}
+
+		/* the nav is at the bottom of the screen */
+		@media (max-width: 51.9375em) {
+			min-height: calc(100dvh - var(--sk-banner-height));
+			padding-bottom: var(--sk-nav-height);
+
+			.browse {
+				bottom: calc(var(--sk-nav-height) + var(--sk-banner-height));
+			}
+		}
 	}
 
 	h1 {
@@ -450,7 +490,7 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 0.8rem;
-		margin: 6rem 0 0 0;
+		margin: auto 0 0 0;
 		padding: 1.2rem 0;
 		border-top: 1px solid var(--sk-border);
 		background: var(--sk-bg-1);
@@ -552,7 +592,8 @@
 		text-overflow: ellipsis;
 	}
 
-	li a {
+	li a,
+	.placeholder {
 		display: block;
 		background: var(--sk-bg-3);
 		padding: 1rem 3rem 1rem 1rem;
@@ -608,6 +649,19 @@
 
 	.pagination {
 		height: 4rem;
+	}
+
+	/* two rows, whatever the number of columns */
+	@media (max-width: 33.74em) {
+		.loading li:nth-child(n + 3) {
+			display: none;
+		}
+	}
+
+	@media (max-width: 44.99em) {
+		.loading li:nth-child(n + 5) {
+			display: none;
+		}
 	}
 
 	@media (min-width: 33.75em) {

@@ -2,7 +2,7 @@ import { DESTINATION_COOKIE, DESTINATIONS } from '#lib/destination.js';
 import { command, getRequestEvent } from '$app/server';
 import * as v from 'valibot';
 
-export const set_destination = command(v.picklist(DESTINATIONS.map((d) => d.id)), (destination) => {
+export const set_destination = command(v.picklist(DESTINATIONS), (destination) => {
 	const { cookies, url } = getRequestEvent();
 
 	cookies.set(DESTINATION_COOKIE, destination, {

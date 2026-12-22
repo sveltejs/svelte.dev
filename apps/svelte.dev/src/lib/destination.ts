@@ -4,14 +4,18 @@ export type Destination = 'github' | 'atproto-public' | 'atproto-private';
 
 export const DESTINATION_COOKIE = 'save_to';
 
-export const DESTINATIONS: Array<{ id: Destination; label: string }> = [
-	{ id: 'atproto-public', label: 'Atmosphere public' },
-	{ id: 'atproto-private', label: 'Atmosphere private' },
-	{ id: 'github', label: 'GitHub' }
-];
+export const DESTINATIONS: Destination[] = ['atproto-public', 'atproto-private', 'github'];
+
+/** "Atmosphere" is only said when GitHub is linked too. */
+export function label_of(destination: Destination, accounts: Accounts) {
+	if (destination === 'github') return 'GitHub';
+	const is_private = destination === 'atproto-private';
+	if (accounts.github) return is_private ? 'Atmosphere private' : 'Atmosphere public';
+	return is_private ? 'Private' : 'Public';
+}
 
 export function is_destination(s: unknown): s is Destination {
-	return DESTINATIONS.some((d) => d.id === s);
+	return DESTINATIONS.some((d) => d === s);
 }
 
 export function available(destination: Destination, accounts: Accounts) {
@@ -23,7 +27,7 @@ export function available(destination: Destination, accounts: Accounts) {
 /** The stored choice if usable, else the first usable one. */
 export function resolve_destination(stored: unknown, accounts: Accounts): Destination | null {
 	if (is_destination(stored) && available(stored, accounts)) return stored;
-	return DESTINATIONS.find((d) => available(d.id, accounts))?.id ?? null;
+	return DESTINATIONS.find((d) => available(d, accounts)) ?? null;
 }
 
 export function provider_of(destination: Destination): 'github' | 'atproto' {

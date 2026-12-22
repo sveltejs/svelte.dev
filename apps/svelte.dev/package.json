@@ -19,7 +19,7 @@
 		"sync-packages": "node scripts/sync-packages/index.ts"
 	},
 	"dependencies": {
-		"@atproto/oauth-client-node": "^0.5.7",
+		"@atproto/oauth-client-browser": "^0.5.22",
 		"@jridgewell/sourcemap-codec": "^1.5.5",
 		"@lezer/common": "^1.5.1",
 		"@lezer/javascript": "^1.5.4",

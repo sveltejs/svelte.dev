@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { login, logout, enable_private_apps, disable_private_apps } from '../auth.js';
+	import { login, logout, enable_private_apps, delete_private_apps } from '../auth.js';
 	import { avatar_url, display_name } from '#lib/user.js';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import type { Snippet } from 'svelte';
@@ -26,17 +26,19 @@
 {/snippet}
 
 {#snippet private_action()}
-	{#if private_ready}
+	{#if atproto && private_ready}
 		<button
 			class="raised"
 			onclick={() => {
-				if (confirm('Delete your space? All private apps will be removed.')) disable_private_apps();
+				if (confirm('Delete your space? All private apps will be removed.')) {
+					delete_private_apps(atproto);
+				}
 			}}
 		>
 			Delete space
 		</button>
 	{:else if atproto?.spaces_supported}
-		<button class="raised" onclick={enable_private_apps}>Enable (beta)</button>
+		<button class="raised" onclick={() => enable_private_apps(atproto)}>Enable (beta)</button>
 	{/if}
 {/snippet}
 
@@ -60,7 +62,7 @@
 					</span>
 				</a>
 
-				<button class="raised" onclick={() => logout('atproto')}>Log out</button>
+				<button class="raised" onclick={() => logout(data.accounts, 'atproto')}>Log out</button>
 			</div>
 
 			<ul class="checks">
@@ -94,7 +96,7 @@
 					</span>
 				</a>
 
-				<button class="raised" onclick={() => logout('github')}>Log out</button>
+				<button class="raised" onclick={() => logout(data.accounts, 'github')}>Log out</button>
 			</div>
 		{:else}
 			<button class="raised" onclick={() => login('github')}>

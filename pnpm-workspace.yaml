@@ -22,6 +22,12 @@ allowBuilds:
   svelte-preprocess: true
   workerd: false
 
+# airspace needs these on its own lex-schema (0.3): newer ones bring a second copy, and
+# creating a space fails with "Invalid lexicon"
+overrides:
+  'airspace>@atproto/lex-client': 0.7.1
+  'airspace>@atproto/lex-password-session': 0.3.8
+
 packages:
   - 'apps/*'
   - 'packages/*'

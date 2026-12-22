@@ -60,7 +60,10 @@
 		set_files();
 	});
 
-	const relaxed = $derived(data.gist.relaxed || is_owner(data.accounts, data.gist));
+	// same origin as us: such an app could read the atproto tokens
+	const relaxed = $derived(
+		!data.accounts.atproto && (data.gist.relaxed || is_owner(data.accounts, data.gist))
+	);
 </script>
 
 <svelte:head>

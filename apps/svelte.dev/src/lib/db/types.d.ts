@@ -16,7 +16,6 @@ export interface AtprotoSessionUser {
 	handle: string;
 	display_name: string;
 	avatar: string;
-	pds: string;
 	/** the user's PDS runs a spaces build */
 	spaces_supported: boolean;
 	/** the user granted the space scope and the space exists */

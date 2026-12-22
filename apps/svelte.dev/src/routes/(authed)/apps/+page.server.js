@@ -1,9 +1,8 @@
 import * as gist from '#lib/db/gist.js';
 import * as at from '#lib/atproto/apps.js';
-import { SessionError } from '#lib/atproto/client.js';
 import { is_destination } from '#lib/destination.js';
 
-/** @typedef {'session' | 'unavailable' | null} ListError */
+/** @typedef {'unavailable' | null} ListError */
 /** @typedef {{ apps: Array<{ id: string, name: string }>, next: number | null, total?: number, capped?: boolean }} Page */
 
 /**
@@ -15,7 +14,6 @@ async function attempt(promise) {
 	try {
 		return { page: await promise, error: null };
 	} catch (e) {
-		if (e instanceof SessionError) return { page: null, error: 'session' };
 		console.warn(`apps list: ${/** @type {Error} */ (e).message}`);
 		return { page: null, error: 'unavailable' };
 	}
@@ -40,7 +38,7 @@ export async function load({ url, parent }) {
 	const tab = is_destination(tab_param) ? tab_param : (destination ?? 'atproto-public');
 
 	// atproto lists are walked whole anyway, so they double as counts
-	const [github, atproto_public, atproto_private] = await Promise.all([
+	const [github, atproto] = await Promise.all([
 		attempt(
 			accounts.github
 				? gist
@@ -50,29 +48,26 @@ export async function load({ url, parent }) {
 		),
 		attempt(
 			accounts.atproto
-				? at.list_public(accounts.atproto.did, search, tab === 'atproto-public' ? offset : 0)
-				: null
-		),
-		attempt(
-			accounts.atproto
-				? at.list_private(
-						url.origin,
-						accounts.atproto,
+				? at.list(
+						accounts.atproto.did,
 						search,
-						tab === 'atproto-private' ? offset : 0
+						tab === 'atproto-public' ? offset : 0,
+						accounts.atproto.did
 					)
 				: null
 		)
 	]);
 
-	const results = { github, 'atproto-public': atproto_public, 'atproto-private': atproto_private };
-	const { page, error } = results[tab];
+	const results = { github, 'atproto-public': atproto };
+	// +page.ts lists the private ones
+	const { page, error } = tab === 'atproto-private' ? { page: null, error: null } : results[tab];
 
 	return {
 		apps: page?.apps ?? [],
 		next: page?.next ?? null,
 		error,
 		search,
+		offset,
 		tab,
 		/** @type {Record<string, string>} */
 		counts: Object.fromEntries(

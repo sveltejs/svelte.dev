@@ -18,4 +18,5 @@
 	tab={data.tab}
 	counts={data.counts}
 	error={data.error}
+	loading={data.loading}
 />

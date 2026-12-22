@@ -1,4 +1,5 @@
-import type { Gist } from '#lib/db/types.d.ts';
+import type { AtprotoSessionUser, Gist } from '#lib/db/types.d.ts';
+import type { Input } from './atproto/record.js';
 import { is_atproto, type Destination } from '#lib/destination.js';
 
 // Browser-side. atproto ids are `<handle-or-did>/<rkey>`
@@ -6,14 +7,22 @@ import { is_atproto, type Destination } from '#lib/destination.js';
 // no `.`/`..` segment: page loads fetch these server-side with the viewer's cookies
 const AT_ID_REGEX = /^[a-z0-9][a-z0-9.:_%-]*\/[a-z0-9_:~-][a-z0-9._:~-]*$/i;
 
-type Input = Pick<Gist, 'name' | 'tailwind' | 'svelte_version' | 'async' | 'forked_from' | 'files'>;
-
-class HttpError extends Error {
+export class HttpError extends Error {
 	status: number;
 	constructor(status: number, detail?: string) {
 		super(`Received an HTTP ${status} response${detail ? `: ${detail}` : ''}`);
 		this.status = status;
 	}
+}
+
+// loaded on first use: only people saving to the Atmosphere pay for the OAuth client
+const atproto = () => import('./atproto/browser.js');
+
+type Account = AtprotoSessionUser | null;
+
+function logged_in(account: Account) {
+	if (!account) throw new HttpError(401);
+	return account;
 }
 
 /** Expired atproto session: log in again (popup) and retry once. */
@@ -65,15 +74,23 @@ export function fork_source(source: Pick<Gist, 'id' | 'owner' | 'private'>) {
 	return `at://${source.owner}/dev.svelte.playground/${rkey}`;
 }
 
-async function read(id: string): Promise<Input & Pick<Gist, 'id' | 'owner' | 'private'>> {
+async function read(
+	id: string,
+	account: Account
+): Promise<Input & Pick<Gist, 'id' | 'owner' | 'private'>> {
 	const url = api_url(id);
 	if (!url) throw new HttpError(404);
-	const r = await send(url, 'GET');
+	const r = await send(url, 'GET').catch(async (e) => {
+		// the server only sees public apps
+		if (e.status !== 404 || !is_atproto(id) || !account?.private_apps) throw e;
+		return (await atproto()).read_private(account, id);
+	});
+	if (!r) throw new HttpError(404);
+	if (!(r instanceof Response)) return r;
 	const app = await r.json();
 	return {
 		id: app.id,
 		owner: app.owner,
-		private: app.private,
 		name: app.name,
 		tailwind: app.tailwind,
 		svelte_version: app.svelte_version,
@@ -98,42 +115,49 @@ function body({ name, tailwind, svelte_version, async, forked_from, files }: Inp
 	};
 }
 
-export async function create(input: Input, destination: Destination): Promise<Gist> {
-	const url = destination === 'github' ? '/playground/create.json' : '/playground/at/create.json';
-	const r = await send(url, 'POST', { ...body(input), private: destination === 'atproto-private' });
-	return r.json();
+export async function create(
+	input: Input,
+	destination: Destination,
+	account: Account
+): Promise<Gist> {
+	if (destination === 'github') {
+		return (await send('/playground/create.json', 'POST', body(input))).json();
+	}
+	const user = logged_in(account);
+	return (await atproto()).create(user, input, destination === 'atproto-private');
 }
 
-export async function update(id: string, input: Input) {
-	const at = is_atproto(id);
-	const path = at ? at_path(id) : encodeURIComponent(id);
-	if (!path) throw new HttpError(404);
-	await send(`/playground/${at ? 'at/' : ''}save/${path}`, 'PUT', body(input));
+export async function update(gist: Gist, input: Input, account: Account) {
+	if (is_atproto(gist.id)) {
+		const user = logged_in(account);
+		return (await atproto()).update(user, gist.id, input, !!gist.private);
+	}
+	await send(`/playground/save/${encodeURIComponent(gist.id)}`, 'PUT', body(input));
 }
 
 // reauth per app, so a retry after an expired session never copies one twice
 export async function copy(
 	ids: string[],
 	destination: Destination,
+	account: Account,
 	login: () => Promise<void>,
 	done: (id: string) => void
 ) {
 	for (const id of ids) {
 		await with_reauth(async () => {
-			const app = await read(id);
+			const app = await read(id, account);
 			await create(
 				{ ...app, tailwind: app.tailwind ?? false, forked_from: fork_source(app) },
-				destination
+				destination,
+				account
 			);
 		}, login);
 		done(id);
 	}
 }
 
-export async function destroy(ids: string[]) {
-	const at_ids = ids.filter(is_atproto);
-	const gh_ids = ids.filter((id) => !is_atproto(id));
-
-	if (gh_ids.length) await send('/apps/destroy', 'POST', { ids: gh_ids });
-	if (at_ids.length) await send('/apps/at/destroy', 'POST', { ids: at_ids });
+/** `home`: where all of them live. */
+export async function destroy(ids: string[], home: Destination, account: Account) {
+	if (home === 'github') await send('/apps/destroy', 'POST', { ids });
+	else await (await atproto()).destroy(logged_in(account), ids, home === 'atproto-private');
 }
