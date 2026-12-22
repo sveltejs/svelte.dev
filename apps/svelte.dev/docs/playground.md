@@ -20,6 +20,7 @@ Built on [airspace](https://getair.space), in `src/lib/atproto/`. The server sto
 - A login lasts 2 weeks at most, the atproto limit for browser clients. A dead session opens the login popup, then the action is retried once.
 - A PDS can't search or offset, so a listing walks at most 500 records (`MAX_RECORDS`, the count then reads `500+`).
 - Scripts on our origin could use the login, so playground previews lose `allow-same-origin` once an Atmosphere account is linked. Markdown previews never have it.
+- Handle suggestions (`HandleInput.svelte`) come from Bluesky's public API, so what is typed there is sent to it. Without it, the field is a plain input.
 
 ## Dev
 

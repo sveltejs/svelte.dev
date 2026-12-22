@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { remember_private, wants_private } from '#lib/atproto/private-choice.js';
+	import HandleInput from '#lib/components/HandleInput.svelte';
 
 	const LEADING_AT_REGEX = /^@/;
 	const AT_URI_REGEX = /^at:\/\//;
@@ -64,20 +65,16 @@
 	</label>
 
 	<div class="row">
-		<input
+		<HandleInput
+			--height="3.6rem"
 			id="actor"
 			name="actor"
-			placeholder="handle.atmosphere.social"
-			autocapitalize="none"
-			autocorrect="off"
-			spellcheck="false"
-			inputmode="url"
 			required
 			defaultValue={page.url.searchParams.get('actor') ?? ''}
 			aria-invalid={message ? true : undefined}
 			aria-describedby={message ? 'login-error' : undefined}
 		/>
-		<button class="raised primary">{busy ? '...' : 'Log in'}</button>
+		<button class="raised primary" disabled={busy}>{busy ? '...' : 'Log in'}</button>
 	</div>
 
 	{#if !enabling}
@@ -97,6 +94,18 @@
 	{#if message}
 		<p id="login-error" class="error" role="alert">{message}</p>
 	{/if}
+
+	<details>
+		<summary>What is an Atmosphere account?</summary>
+		<p>
+			It's an account on the <a href="https://atproto.com" target="_blank" rel="noreferrer">
+				AT Protocol
+			</a>: you own your data, and one account works in every compatible app, like
+			<a href="https://bsky.app" target="_blank" rel="noreferrer">Bluesky</a>
+			or <a href="https://tangled.org" target="_blank" rel="noreferrer">Tangled</a>. Your playground
+			apps are saved to it.
+		</p>
+	</details>
 </form>
 
 <style>
@@ -130,28 +139,29 @@
 		font: var(--sk-font-ui-small);
 	}
 
-	#actor {
-		flex: 1;
-		min-width: 0;
-		height: 3.6rem;
-		padding: 0 1rem;
-		border: 1px solid var(--sk-border);
-		border-radius: var(--sk-border-radius);
-		background: var(--sk-bg-1);
-		color: inherit;
-		font: inherit;
-	}
-
 	button {
 		width: 10rem;
-	}
-
-	input[aria-invalid] {
-		border-color: var(--sk-fg-accent);
 	}
 
 	.error {
 		color: var(--sk-fg-accent);
 		font: var(--sk-font-ui-small);
+	}
+
+	details {
+		/* room for the answer: opening it must not move the centered form */
+		min-height: 12.5rem;
+		font: var(--sk-font-ui-small);
+
+		p {
+			margin-top: 0.6rem;
+			font: var(--sk-font-body-small);
+		}
+	}
+
+	summary {
+		width: fit-content;
+		color: var(--sk-fg-3);
+		cursor: pointer;
 	}
 </style>

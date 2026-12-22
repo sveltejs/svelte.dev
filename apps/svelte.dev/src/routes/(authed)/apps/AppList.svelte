@@ -11,6 +11,7 @@
 		type Destination
 	} from '#lib/destination.js';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import HandleInput from '#lib/components/HandleInput.svelte';
 	import type { Accounts } from '#lib/db/types.d.ts';
 	import * as api from '#lib/apps.js';
 	import { set_destination } from './remote.js';
@@ -146,16 +147,7 @@
 		}}
 	>
 		<label for="browse-handle">Browse someone's public apps</label>
-		<input
-			id="browse-handle"
-			name="handle"
-			placeholder="handle.atmosphere.social"
-			autocomplete="off"
-			autocapitalize="none"
-			autocorrect="off"
-			spellcheck="false"
-			inputmode="url"
-		/>
+		<HandleInput --min-width="16rem" id="browse-handle" name="handle" placement="above" />
 		<button type="submit">Go</button>
 	</form>
 {/snippet}
@@ -501,18 +493,6 @@
 		font: var(--sk-font-ui-medium);
 		z-index: 2;
 		color: var(--sk-fg-3);
-
-		input {
-			flex: 1;
-			min-width: 16rem;
-			height: 3.2rem;
-			padding: 0 1rem;
-			border: 1px solid var(--sk-border);
-			border-radius: var(--sk-border-radius);
-			background: var(--sk-bg-1);
-			color: inherit;
-			font: inherit;
-		}
 
 		button {
 			height: 3.2rem;
