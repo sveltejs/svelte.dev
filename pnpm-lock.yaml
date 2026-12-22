@@ -558,10 +558,13 @@ importers:
         version: 1.5.1
       '@sveltejs/kit':
         specifier: 'catalog:'
-        version: 3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
+        version: 3.5.3(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@7.1.2)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
       '@sveltejs/package':
         specifier: ^3.0.3
-        version: 3.0.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)
+        version: 3.0.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@7.1.2)
+      '@sveltejs/ts-content-mapper':
+        specifier: ^0.2.0
+        version: 0.2.1(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@7.1.2)
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.1
         version: 7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
@@ -578,11 +581,11 @@ importers:
         specifier: ^0.3.25
         version: 0.3.25
       svelte-check:
-        specifier: ^4.7.3
-        version: 4.8.1(picomatch@4.0.7)(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)
+        specifier: ^4.8.0
+        version: 4.8.1(picomatch@4.0.7)(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@7.1.2)
       typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
+        specifier: 'catalog:'
+        version: 7.1.2
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)
@@ -4798,14 +4801,14 @@ snapshots:
 
   '@sveltejs/load-config@0.2.4': {}
 
-  '@sveltejs/package@3.0.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)':
+  '@sveltejs/package@3.0.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@7.1.2)':
     dependencies:
       '@sveltejs/load-config': 0.2.4
       chokidar: 6.0.0
       svelte: 5.63.0(@typescript-eslint/types@8.58.0)
-      svelte2tsx: 0.7.66(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)
+      svelte2tsx: 0.7.66(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@7.1.2)
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.1.2
 
   '@sveltejs/sv-utils@1.3.0': {}
 
@@ -5991,19 +5994,6 @@ snapshots:
     dependencies:
       '@sveltejs/sv-utils': 1.3.0
 
-  svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3):
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@sveltejs/load-config': 0.2.4
-      chokidar: 4.0.3
-      fdir: 6.5.0(picomatch@4.0.7)
-      picocolors: 1.1.1
-      sade: 1.8.1
-      svelte: 5.63.0(@typescript-eslint/types@8.58.0)
-      typescript: 6.0.3
-    transitivePeerDependencies:
-      - picomatch
-
   svelte-check@4.8.1(picomatch@4.0.7)(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@7.1.2):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -6016,13 +6006,6 @@ snapshots:
       typescript: 7.1.2
     transitivePeerDependencies:
       - picomatch
-
-  svelte2tsx@0.7.66(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3):
-    dependencies:
-      dedent-js: 1.0.1
-      scule: 1.3.0
-      svelte: 5.63.0(@typescript-eslint/types@8.58.0)
-      typescript: 6.0.3
 
   svelte2tsx@0.7.66(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@7.1.2):
     dependencies:

@@ -4,5 +4,11 @@
 		"allowJs": true,
 		"checkJs": true,
 		"skipLibCheck": true // TODO remove once vite-plugin-svelte exposes PluginOptions
-	}
+	},
+	"contentMappers": [
+		{
+			"package": "@sveltejs/ts-content-mapper",
+			"include": ["src/**/*", "../site-kit/src/**/*"]
+		}
+	]
 }
