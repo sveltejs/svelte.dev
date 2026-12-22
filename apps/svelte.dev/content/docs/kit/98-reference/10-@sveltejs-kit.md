@@ -778,6 +778,25 @@ The fully resolved SvelteKit config.
 <div class="ts-block-property">
 
 ```dts
+root: string;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- <span class="tag since">available since</span> v3.6.0
+
+</div>
+
+The absolute path of the directory Vite resolved as the project `root`.
+
+</div>
+</div>
+
+<div class="ts-block-property">
+
+```dts
 prerendered: Prerendered;
 ```
 
