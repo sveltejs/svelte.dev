@@ -138,20 +138,22 @@ export async function update(gist: Gist, input: Input, account: Account) {
 // reauth per app, so a retry after an expired session never copies one twice
 export async function copy(
 	ids: string[],
+	home: Destination,
 	destination: Destination,
 	account: Account,
-	login: () => Promise<void>,
+	login: (where: Destination) => Promise<void>,
 	done: (id: string) => void
 ) {
 	for (const id of ids) {
-		await with_reauth(async () => {
-			const app = await read(id, account);
-			await create(
-				{ ...app, tailwind: app.tailwind ?? false, forked_from: fork_source(app) },
-				destination,
-				account
-			);
-		}, login);
+		const app = await with_reauth(
+			() => read(id, account),
+			() => login(home)
+		);
+		const input = { ...app, tailwind: app.tailwind ?? false, forked_from: fork_source(app) };
+		await with_reauth(
+			() => create(input, destination, account),
+			() => login(destination)
+		);
 		done(id);
 	}
 }

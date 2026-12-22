@@ -87,9 +87,10 @@
 		try {
 			await api.copy(
 				[...selected],
+				tab,
 				target,
 				accounts.atproto,
-				() => relogin(provider_of(target)),
+				(where) => relogin(provider_of(where)),
 				(id) => (selected = selected.filter((s) => s !== id))
 			);
 			await refreshAll();
@@ -115,12 +116,15 @@
 	async function destroy_selected() {
 		if (!confirm(`Are you sure you want to delete ${selection}?`)) return;
 		busy = true;
+		// what was confirmed: the page stays usable while a login popup is open
+		const ids = [...selected];
+		const home = tab;
 
 		try {
 			// everything selected lives on the current tab
 			await api.with_reauth(
-				() => api.destroy(selected, tab, accounts.atproto),
-				() => relogin(provider_of(tab))
+				() => api.destroy(ids, home, accounts.atproto),
+				() => relogin(provider_of(home))
 			);
 			selected = [];
 			await refreshAll();

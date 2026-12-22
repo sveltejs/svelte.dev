@@ -8,6 +8,10 @@ import { VERSION } from '@sveltejs/kit';
 
 const is_kit_2 = VERSION[0] === '2';
 
+const preview_host =
+	process.env.VERCEL_ENV !== 'production' &&
+	(process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL);
+
 const plugins: PluginOption[] = [
 	enhancedImages(),
 	// apply cross-origin isolation headers for tutorial when developing/previewing locally,
@@ -46,11 +50,8 @@ const plugins: PluginOption[] = [
 			// TODO: remove this when we stop deploying previews for Kit 2
 			!is_kit_2
 				? {
-						// deployment URL on previews, so their links are right; also the CSRF origin, so prod must be the public one
-						origin:
-							process.env.VERCEL_URL && process.env.VERCEL_ENV !== 'production'
-								? `https://${process.env.VERCEL_URL}`
-								: 'https://svelte.dev'
+						// also the only origin remote functions accept: previews use the branch URL, the one linked on PRs
+						origin: preview_host ? `https://${preview_host}` : 'https://svelte.dev'
 					}
 				: undefined,
 

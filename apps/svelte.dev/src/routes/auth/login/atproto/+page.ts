@@ -1,2 +1,2 @@
-// the form reads `?actor=` and `?error=` back from the URL
+// the form reads `?actor=` from the URL
 export const prerender = false;

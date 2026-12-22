@@ -5,7 +5,7 @@
 	import { Repl } from '@sveltejs/repl';
 	import { mapbox_setup } from '../../../../../config.js';
 	import { page } from '$app/state';
-	import { is_owner } from '#lib/destination.js';
+	import { is_atproto, is_owner } from '#lib/destination.js';
 	import { decode_and_decompress_text } from '../gzip.js';
 	import type { File } from '@sveltejs/repl/workspace';
 
@@ -80,7 +80,7 @@
 			bind:this={repl}
 			svelteVersion={version}
 			{relaxed}
-			can_escape
+			can_escape={!is_atproto(data.gist.id)}
 			injectedJS={mapbox_setup}
 			previewTheme={theme.current}
 			embedded={page.url.searchParams.has('output-only') ? 'output-only' : true}

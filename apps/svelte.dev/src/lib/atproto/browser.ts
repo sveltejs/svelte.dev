@@ -28,7 +28,10 @@ function connect(did: string, session: OAuthSession) {
 type Airspace = ReturnType<typeof connect>;
 
 // outlives the login, so the next one asks for the space again
-const private_key = (handle: string) => `atproto-private:${handle}`;
+const private_key = (handle: string) => `atproto-private:${handle.toLowerCase()}`;
+
+// the one account whose tokens are kept here
+const DID_KEY = 'atproto-did';
 
 export function remember_private(handle: string, enabled: boolean) {
 	if (enabled) localStorage.setItem(private_key(handle), '1');
@@ -49,6 +52,11 @@ export async function finish_login() {
 	const result = await (await oauth()).init();
 	if (!result) throw new Error('Nothing to log in');
 	const { did, session, state } = result;
+
+	// tokens the cookie no longer names would outlive its log out
+	const previous = localStorage.getItem(DID_KEY);
+	if (previous && previous !== did) await sign_out(previous).catch(() => {});
+	localStorage.setItem(DID_KEY, did);
 
 	const space = connect(did, session).private_apps;
 	const spaces_supported = await space.supported().catch(() => false);
@@ -75,7 +83,10 @@ async function own<T>(did: string, fn: (airspace: Airspace) => Promise<T>) {
 	try {
 		return await fn(connect(did, await (await oauth()).restore(did)));
 	} catch (e) {
-		if (isExpectedSessionError(e)) throw new HttpError(401, 'Session expired');
+		// a login revoked on the PDS first shows as a plain 401 response
+		if (isExpectedSessionError(e) || (e as { status?: number }).status === 401) {
+			throw new HttpError(401, 'Session expired');
+		}
 		throw e;
 	}
 }
