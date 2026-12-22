@@ -199,9 +199,6 @@ catalogs:
       specifier: ^4.1.8
       version: 4.1.8
 
-overrides:
-  sv>@sveltejs/sv-utils: '-'
-
 importers:
 
   .:
@@ -5779,7 +5776,9 @@ snapshots:
 
   style-mod@4.1.3: {}
 
-  sv@1.11.0: {}
+  sv@1.11.0:
+    dependencies:
+      '@sveltejs/sv-utils': 1.3.0
 
   svelte-check@4.7.3(picomatch@4.0.7)(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3):
     dependencies:
