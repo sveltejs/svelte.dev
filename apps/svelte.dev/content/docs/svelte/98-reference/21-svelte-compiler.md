@@ -36,7 +36,33 @@ const VERSION: string;
 
 ## compile
 
-`compile` converts your `.svelte` source code into a JavaScript module that exports a component
+`compile` converts your `.svelte` source code into a JavaScript module that exports a component.
+
+<div class="ts-block">
+
+```dts
+function compile(
+	source: string,
+	options: CompileOptions & {
+		modernAst?: true;
+	}
+): CompileResult;
+```
+
+</div>
+
+<div class="ts-block">
+
+```dts
+function compile(
+	source: string,
+	options: CompileOptions & {
+		modernAst: false;
+	}
+): CompileResult;
+```
+
+</div>
 
 <div class="ts-block">
 
@@ -81,12 +107,10 @@ function migrate(
 	{
 		filename,
 		use_ts
-	}?:
-		| {
-				filename?: string;
-				use_ts?: boolean;
-		  }
-		| undefined
+	}?: {
+		filename?: string;
+		use_ts?: boolean;
+	}
 ): {
 	code: string;
 };
@@ -98,20 +122,15 @@ function migrate(
 
 ## parse
 
-The parse function parses a component, returning only its abstract syntax tree.
-
-The `modern` option (`false` by default in Svelte 5) makes the parser return a modern AST instead of the legacy AST.
-`modern` will become `true` by default in Svelte 6, and the option will be removed in Svelte 7.
+Parses a component and returns its abstract syntax tree.
 
 <div class="ts-block">
 
 ```dts
 function parse(
 	source: string,
-	options: {
-		filename?: string;
+	options: ParseOptions & {
 		modern: true;
-		loose?: boolean;
 	}
 ): AST.Root;
 ```
@@ -123,13 +142,20 @@ function parse(
 ```dts
 function parse(
 	source: string,
-	options?:
-		| {
-				filename?: string;
-				modern?: false;
-				loose?: boolean;
-		  }
-		| undefined
+	options: ParseOptions & {
+		modern: false;
+	}
+): Record<string, any>;
+```
+
+</div>
+
+<div class="ts-block">
+
+```dts
+function parse(
+	source: string,
+	options?: ParseOptions | undefined
 ): Record<string, any>;
 ```
 
@@ -162,11 +188,9 @@ For example, it can be used to convert a `<style lang="sass">` block into vanill
 function preprocess(
 	source: string,
 	preprocessor: PreprocessorGroup | PreprocessorGroup[],
-	options?:
-		| {
-				filename?: string;
-		  }
-		| undefined
+	options?: {
+		filename?: string;
+	}
 ): Promise<Processed>;
 ```
 
@@ -341,7 +365,10 @@ namespace AST {
 		declaration: VariableDeclaration;
 	}
 
-	/** A `{@debug ...}` tag */
+	/**
+	 * A `{@debug ...}` tag
+	 * @deprecated Use `$inspect(...)` instead.
+	 */
 	export interface DebugTag extends BaseNode {
 		type: 'DebugTag';
 		identifiers: Identifier[];
@@ -977,12 +1004,13 @@ componentApi?: 4 | 5;
 
 <div class="ts-block-property-bullets">
 
+- <span class="tag deprecated">deprecated</span> Use `mount` or `hydrate` on the client and `render` on the server instead.
 - <span class="tag">default</span> `5`
 
 </div>
 
-Applies a transformation so that the default export of Svelte files can still be instantiated the same way as in Svelte 4 —
-as a class when compiling for the browser (as though using `createClassComponent(MyComponent, {...})` from `svelte/legacy`)
+When set to `4`, applies a transformation so that the default export of Svelte files can still be instantiated the same way as in Svelte 4 —
+as a class when compiling for the browser (as though using `createClassComponent({ component: MyComponent, ...options })` from `svelte/legacy`)
 or as an object with a `.render(...)` method when compiling for the server
 
 </div>
@@ -1082,7 +1110,7 @@ modernAst?: boolean;
 
 </div>
 
-If `true`, returns the modern version of the AST.
+If `true`, returns the modern version of the AST. The legacy AST (`false`) is deprecated.
 Will become `true` by default in Svelte 6, and the option will be removed in Svelte 7.
 
 </div>
@@ -1409,6 +1437,70 @@ A custom renderer module's default export must be an object created with `create
 
 </div>
 </div></div>
+
+</div>
+</div></div>
+
+## ParseOptions
+
+<div class="ts-block">
+
+```dts
+interface ParseOptions {/*…*/}
+```
+
+<div class="ts-block-property">
+
+```dts
+filename?: string;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- <span class="tag deprecated">deprecated</span> This option is unused and will be removed in Svelte 6.
+
+</div>
+
+</div>
+</div>
+
+<div class="ts-block-property">
+
+```dts
+loose?: boolean;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- <span class="tag since">available since</span> v5.13.0
+
+</div>
+
+Try to return an AST even if the input will not successfully compile.
+
+</div>
+</div>
+
+<div class="ts-block-property">
+
+```dts
+modern?: boolean;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- <span class="tag">default</span> `false`
+
+</div>
+
+If `true`, returns the modern version of the AST. The legacy AST (`false`) is deprecated.
+Will become `true` by default in Svelte 6, and the option will be removed in Svelte 7.
 
 </div>
 </div></div>

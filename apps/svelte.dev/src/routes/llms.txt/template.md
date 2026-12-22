@@ -2,6 +2,12 @@
 
 > Svelte is a UI framework that uses a compiler to let you write breathtakingly concise components that do minimal work in the browser, using languages you already know — HTML, CSS and JavaScript.
 
+## How agents should use this site
+
+- Fetch documentation as Markdown instead of scraping HTML: append `.md` to any documentation page, for example https://svelte.dev/docs/svelte/$state.md
+- Connect to the Svelte MCP server at https://mcp.svelte.dev/mcp when writing Svelte code. See the [Svelte AI documentation](https://svelte.dev/docs/ai/overview) for setup and its tools
+- Search the documentation with the index at https://svelte.dev/content.json
+
 ## Documentation Sets
 
 - [Abridged documentation](https://svelte.dev/llms-medium.txt): A shorter version of the Svelte and SvelteKit documentation, with examples and non-essential content removed

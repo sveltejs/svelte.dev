@@ -8,10 +8,10 @@
     "conduitry"
   ],
   "homepage": "https://svelte.dev/docs/kit/adapter-netlify",
-  "version": "7.1.0",
-  "downloads": 56335,
+  "version": "7.1.1",
+  "downloads": 72652,
   "github_stars": 20836,
-  "updated": "2026-11-25T20:54:06.638Z",
+  "updated": "2026-12-04T13:07:28.959Z",
   "kit_range": "^3.0.0-next.0",
   "typescript": true,
   "runes": false,
