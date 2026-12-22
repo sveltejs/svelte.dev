@@ -21,6 +21,17 @@ export function uncached(who: Identity): Anonymous {
 	return createAirspace({ identity: who, collections });
 }
 
+const PDS_TIMEOUT_MS = 10_000;
+
+/** airspace has no timeout on record requests, and a PDS that hangs must not hold ours. */
+export async function within<T>(answer: Promise<T>): Promise<T> {
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const timeout = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new Error('The PDS did not answer in time')), PDS_TIMEOUT_MS);
+	});
+	return Promise.race([answer, timeout]).finally(() => clearTimeout(timer));
+}
+
 /** Never cached: a client resolves its identity once. */
 export function lookup(actor: string) {
 	return createAirspace({ identity: actor }).identity();

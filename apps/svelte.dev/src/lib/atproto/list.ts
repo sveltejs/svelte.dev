@@ -13,6 +13,8 @@ const PAGE_SIZE = 90;
 const RECORDS_PER_REQUEST = 100;
 // a PDS pages by cursor and filters nothing, so a listing walks the repo up to here
 const MAX_RECORDS = 500;
+// anyone can run a PDS: one sending empty pages forever must not keep us asking
+const MAX_REQUESTS = MAX_RECORDS / RECORDS_PER_REQUEST;
 
 type Stored = { rkey: string; value: Value };
 type Reader = {
@@ -28,6 +30,7 @@ export async function list_page(
 ) {
 	const records: Stored[] = [];
 	let cursor: string | undefined;
+	let requests = 0;
 
 	do {
 		const page = await reader.page({
@@ -36,7 +39,7 @@ export async function list_page(
 		});
 		records.push(...page.records);
 		cursor = page.cursor;
-	} while (cursor && records.length < MAX_RECORDS);
+	} while (cursor && records.length < MAX_RECORDS && ++requests < MAX_REQUESTS);
 
 	const q = search?.toLowerCase();
 	const all = records
@@ -52,7 +55,7 @@ export async function list_page(
 		apps: all.slice(offset, offset + PAGE_SIZE),
 		next: all.length > offset + PAGE_SIZE ? offset + PAGE_SIZE : null,
 		total: all.length,
-		/** `total` stopped at MAX_RECORDS */
+		/** `total` stopped at a limit above */
 		capped: !!cursor
 	};
 }

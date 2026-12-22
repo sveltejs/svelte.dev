@@ -1,6 +1,6 @@
 import type { DidString } from 'airspace';
 import flru from 'flru';
-import { anonymous, lookup } from './client.js';
+import { anonymous, lookup, within } from './client.js';
 
 const TTL_MS = 10 * 60 * 1000;
 
@@ -59,7 +59,7 @@ export async function profile({ did, pds }: Resolved): Promise<Profile | null> {
 
 	try {
 		const airspace = anonymous({ did: did as DidString, service: pds });
-		const record = await airspace.resolve(`at://${did}/app.bsky.actor.profile/self`);
+		const record = await within(airspace.resolve(`at://${did}/app.bsky.actor.profile/self`));
 		const bsky = record?.value as { displayName?: string; avatar?: unknown } | undefined;
 		const value = bsky
 			? {
