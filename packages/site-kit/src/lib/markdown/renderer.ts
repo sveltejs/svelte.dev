@@ -141,6 +141,7 @@ function get_twoslash_highlighter(language: 'js' | 'ts', twoslashRoot?: string) 
 			process_type: (type) => type.replace(/import\(".*?"\)\./g, ''),
 			twoslash: {
 				...(twoslashRoot ? { vfsRoot: twoslashRoot } : {}),
+				// @ts-expect-error
 				tsModule: ts,
 				tsLibDirectory: path.dirname(ts.getDefaultLibFilePath({})),
 				compilerOptions: {
