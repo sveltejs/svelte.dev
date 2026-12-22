@@ -409,8 +409,8 @@ importers:
         specifier: 'catalog:'
         version: 3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
       '@sveltejs/sv-utils':
-        specifier: ^1.3.0
-        version: 1.3.0
+        specifier: https://pkg.svelte.dev/@sveltejs/sv-utils/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a
+        version: https://pkg.svelte.dev/@sveltejs/sv-utils/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
         version: 7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
@@ -424,8 +424,8 @@ importers:
         specifier: ^14.6.1
         version: 14.6.1(@testing-library/dom@10.4.1)
       sv:
-        specifier: ^1.11.0
-        version: 1.11.0
+        specifier: https://pkg.svelte.dev/sv/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a
+        version: https://pkg.svelte.dev/sv/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a
       svelte:
         specifier: 'catalog:'
         version: 5.63.0(@typescript-eslint/types@8.58.0)
@@ -2068,6 +2068,10 @@ packages:
   '@sveltejs/sv-utils@1.3.0':
     resolution: {integrity: sha512-SsENw67By1uLCXh8hmuM/0wjzW3GiVlRMtEqAlmWrYyVWV+v3gA30rTzSMyJlgQbSlHBnSRW+Jarjh0PHnMAcA==}
 
+  '@sveltejs/sv-utils@https://pkg.svelte.dev/@sveltejs/sv-utils/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a':
+    resolution: {integrity: sha512-xkK9bbWCJb4jBHp9oUEsOHFnkS7jEu5do2iukAWP8oPcDT/l6p9V533aQqkRj6scwJn/F6UC2MCy6LbaCtPLAw==, tarball: https://pkg.svelte.dev/@sveltejs/sv-utils/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a}
+    version: 1.3.0
+
   '@sveltejs/svelte-json-tree@2.2.1':
     resolution: {integrity: sha512-M8l23/R3y1fI2+RaOzfUzmkysTWWsw/NClUgGpvydl9vXRonPN1/btQQievaNyeWNfUj12tjPfh5yTrXWpaKkg==}
     engines: {pnpm: ^9.0.0}
@@ -3254,6 +3258,13 @@ packages:
   sv@1.11.0:
     resolution: {integrity: sha512-/rh4ODeY00tjECRICFuHXjnfSLnJf6QiQ+OY1ayFtFEvWWvwpM4txzjZwIteU3UC3e9rH6VIQZw+IDIVW0fTKQ==}
     hasBin: true
+
+  sv@https://pkg.svelte.dev/sv/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a:
+    resolution: {integrity: sha512-DpCWNbs/T6Mt/zChvAkchfKl5NX7kJxVGIJRqHI4HOnVP555A9fvkqgEK4RZnGMOjyTmwj/UuZ7DyM9BpKWfLQ==, tarball: https://pkg.svelte.dev/sv/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a}
+    version: 1.12.1
+    hasBin: true
+    bundledDependencies:
+      - '@sveltejs/sv-utils'
 
   svelte-check@4.7.3:
     resolution: {integrity: sha512-DHdTCGX62R0fCxBEaT+USdASAnoaRBaaNczkRJl0K7o3WyoCeVUbVxo6fKqpOll/B+WMWCsiFK0eFrJSNBKZIg==}
@@ -4670,6 +4681,8 @@ snapshots:
 
   '@sveltejs/sv-utils@1.3.0': {}
 
+  '@sveltejs/sv-utils@https://pkg.svelte.dev/@sveltejs/sv-utils/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a': {}
+
   '@sveltejs/svelte-json-tree@2.2.1(svelte@5.63.0(@typescript-eslint/types@8.58.0))':
     dependencies:
       svelte: 5.63.0(@typescript-eslint/types@8.58.0)
@@ -5779,6 +5792,8 @@ snapshots:
   sv@1.11.0:
     dependencies:
       '@sveltejs/sv-utils': 1.3.0
+
+  sv@https://pkg.svelte.dev/sv/c/ef19955ea6fa49af1fd4dc1fe0a4fcd00402b97a: {}
 
   svelte-check@4.7.3(picomatch@4.0.7)(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3):
     dependencies:
