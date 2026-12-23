@@ -11,7 +11,7 @@ export interface Package {
 const versions = new Map<string, Promise<string>>();
 const packages = new Map<string, Promise<Package>>();
 
-const pkg_svelte_dev_regex = /^(pr|commit|branch)-(.+)/;
+const pkg_svelte_dev_regex = /^(pr|commit|branch)-(\S+)$/;
 
 const ref_type: Record<string, string> = {
 	pr: 'pr',
@@ -42,7 +42,8 @@ export async function load_svelte(version: string) {
 
 		const compiler = pkg.contents[entry].text;
 
-		(0, eval)(compiler + `\n//# sourceURL=${entry}@` + version);
+		// encoded: a line break in the version would end the comment, and the rest would run
+		(0, eval)(compiler + `\n//# sourceURL=${entry}@` + encodeURIComponent(version));
 	}
 
 	console.log(`Using Svelte compiler version ${version}`);

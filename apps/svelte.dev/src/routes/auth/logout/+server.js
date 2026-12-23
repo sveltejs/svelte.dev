@@ -1,7 +1,7 @@
 import * as cookie from 'cookie';
 import * as session from '#lib/db/session.js';
 
-export async function GET({ request, url }) {
+export async function POST({ request, url }) {
 	const cookies = cookie.parse(request.headers.get('cookie') || '');
 	if (cookies.sid) {
 		await session.destroy(cookies.sid);

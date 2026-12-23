@@ -257,7 +257,7 @@
 
 <!-- markdown output -->
 <div class="tab-content" class:visible={is_markdown}>
-	<iframe title="Markdown" srcdoc={markdown}></iframe>
+	<iframe title="Markdown" sandbox="allow-popups" srcdoc={markdown}></iframe>
 </div>
 
 <style>

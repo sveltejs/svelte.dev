@@ -129,6 +129,14 @@
 		iframe!.replaceWith(iframe!);
 	}
 
+	// `sandbox` only takes effect when the iframe loads again
+	let was_relaxed = untrack(() => relaxed);
+	$effect(() => {
+		if (relaxed === was_relaxed) return;
+		was_relaxed = relaxed;
+		reload();
+	});
+
 	async function apply_bundle(bundle: BundleResult | null) {
 		if (!bundle) return;
 
