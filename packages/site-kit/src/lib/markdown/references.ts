@@ -1,5 +1,5 @@
 import { parse } from 'svelte/compiler';
-import ts from 'typescript';
+import ts from 'typescript6';
 import { decode_html_entities, escape_html } from './utils.ts';
 
 /** A module-wide destination, or documentation URLs for individual exports. */

@@ -15,5 +15,11 @@
 		"skipLibCheck": true, // TODO remove once vite-plugin-svelte exposes PluginOptions
 		"rewriteRelativeImportExtensions": true
 	},
-	"include": ["./src/**/*.js", "./src/**/*.ts", "./src/**/*.svelte"]
+	"include": ["./src/**/*.js", "./src/**/*.ts", "./src/**/*.svelte"],
+	"contentMappers": [
+		{
+			"package": "@sveltejs/ts-content-mapper",
+			"include": ["src/**/*"]
+		}
+	]
 }

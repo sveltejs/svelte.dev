@@ -30,7 +30,14 @@ export const render_content = (
 		const injected = [];
 
 		if (/(svelte)/.test(source) || filename.includes('typescript')) {
-			injected.push(`// @filename: ambient.d.ts`, `/// <reference types="svelte" />`);
+			injected.push(
+				`// @filename: ambient-svelte.d.ts`,
+				`/// <reference types="svelte" />`,
+				`declare module '*.svelte' {
+					const component: import('svelte').Component<any>;
+					export default component;
+				}`
+			);
 		}
 
 		if (filename.includes('svelte-compiler')) {

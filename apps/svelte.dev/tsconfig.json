@@ -1,5 +1,10 @@
 {
 	"extends": "$app/tsconfig",
 	"include": ["src", "scripts", "*.ts"],
-	"exclude": ["scripts/create-tutorial-zip/common", "src/lib/tutorial/adapters/common/unzip.cjs"]
+	"exclude": ["scripts/create-tutorial-zip/common", "src/lib/tutorial/adapters/common/unzip.cjs"],
+	"contentMappers": [
+		{
+			"package": "@sveltejs/ts-content-mapper"
+		}
+	]
 }

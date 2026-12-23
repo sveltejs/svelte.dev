@@ -1,3 +1,4 @@
+import type { PageServerLoadEvent } from './$types';
 import { remove_section } from '#lib/server/content.ts';
 import { error, redirect } from '@sveltejs/kit';
 
@@ -19,7 +20,7 @@ import { error, redirect } from '@sveltejs/kit';
 // }
 export const prerender = false;
 
-export async function load({ params, fetch }) {
+export async function load({ params, fetch }: PageServerLoadEvent) {
 	const codes: Record<string, Record<string, string[]>> = await fetch('/e/tmp/codes.json').then(
 		(r) => r.json()
 	);

@@ -1,8 +1,9 @@
+import type { LayoutServerLoadEvent } from './$types';
 import { create_summary, docs } from '#lib/server/content.ts';
 import { redirect } from '@sveltejs/kit';
 import { error } from '@sveltejs/kit';
 
-export async function load({ params }) {
+export async function load({ params }: LayoutServerLoadEvent) {
 	const document = docs.topics[`docs/${params.topic}`];
 
 	if (!document) {

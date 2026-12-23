@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import ts from 'typescript';
+import ts from 'typescript6';
 import { afterAll, describe, expect, test } from 'vitest';
 import { preprocess } from '@sveltejs/site-kit/markdown/preprocess';
 import { get_types, read_types } from './types';
