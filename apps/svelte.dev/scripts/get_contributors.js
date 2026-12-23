@@ -51,7 +51,15 @@ await update_supporters('contributors', async () => {
 
 	/** @type {Record<string, string>} */
 	const headers = {};
-	if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+	const { GITHUB_TOKEN, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET } = process.env;
+
+	// GitHub CI automatically generates GITHUB_TOKEN
+	if (GITHUB_TOKEN) {
+		headers.authorization = `Bearer ${GITHUB_TOKEN}`;
+	} else if (GITHUB_CLIENT_ID && GITHUB_CLIENT_SECRET) {
+		headers.authorization = `Basic ${btoa(`${GITHUB_CLIENT_ID}:${GITHUB_CLIENT_SECRET}`)}`;
+	}
+	// if both are unavailable, fallback to GitHub's 60req/hour for anonymous users
 
 	const contributor_lists = await Promise.all(
 		repositories.map(async (repository) => {
