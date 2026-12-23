@@ -3,37 +3,86 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { routes } from '@vercel/config/v1';
-import { create_llms_canonical } from './vercel.ts';
+import { create_docs_headers } from './vercel.ts';
 
 afterEach(() => {
 	vi.unstubAllEnvs();
 	vi.resetModules();
 });
 
-test('generates canonical headers for per-document llms routes', () => {
+test('generates link headers for doc pages and per-document markdown routes', () => {
 	const directory = mkdtempSync(join(tmpdir(), 'svelte-dev-vercel-'));
 	mkdirSync(join(directory, 'svelte', '01-introduction'), { recursive: true });
 	mkdirSync(join(directory, 'kit', '20-core-concepts'), { recursive: true });
 	mkdirSync(join(directory, 'kit', '20-core-concepts', '.generated'), { recursive: true });
+	mkdirSync(join(directory, 'svelte', '02-runes'), { recursive: true });
+	mkdirSync(join(directory, 'svelte', '99-legacy'), { recursive: true });
 	writeFileSync(join(directory, 'svelte', '01-introduction', '02-getting-started.md'), '');
 	writeFileSync(join(directory, 'kit', '20-core-concepts', '60-remote-functions.md'), '');
 	writeFileSync(join(directory, 'svelte', '01-introduction', 'index.md'), '');
 	writeFileSync(join(directory, 'kit', '20-core-concepts', '.generated', 'reference.md'), '');
+	writeFileSync(join(directory, 'svelte', '02-runes', '08-$host.md'), '');
+	writeFileSync(join(directory, 'svelte', '99-legacy', '21-legacy-$$slots.md'), '');
 
-	expect(create_llms_canonical(directory)).toEqual([
-		routes.header('/docs/kit/remote-functions/llms.txt', [
+	const headers = create_docs_headers(directory);
+
+	expect(headers).toEqual([
+		routes.header('/docs/kit/remote-functions', [
+			{
+				key: 'Link',
+				value:
+					'<https://svelte.dev/docs/kit/remote-functions.md>; rel="alternate"; type="text/markdown"'
+			}
+		]),
+		routes.header('/docs/kit/remote-functions.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/kit/remote-functions>; rel="canonical"'
 			}
 		]),
-		routes.header('/docs/svelte/getting-started/llms.txt', [
+		routes.header('/docs/svelte/$host', [
+			{
+				key: 'Link',
+				value: '<https://svelte.dev/docs/svelte/%24host.md>; rel="alternate"; type="text/markdown"'
+			}
+		]),
+		routes.header('/docs/svelte/$host.md', [
+			{
+				key: 'Link',
+				value: '<https://svelte.dev/docs/svelte/%24host>; rel="canonical"'
+			}
+		]),
+		routes.header('/docs/svelte/getting-started', [
+			{
+				key: 'Link',
+				value:
+					'<https://svelte.dev/docs/svelte/getting-started.md>; rel="alternate"; type="text/markdown"'
+			}
+		]),
+		routes.header('/docs/svelte/getting-started.md', [
 			{
 				key: 'Link',
 				value: '<https://svelte.dev/docs/svelte/getting-started>; rel="canonical"'
 			}
+		]),
+		routes.header('/docs/svelte/legacy-$$slots', [
+			{
+				key: 'Link',
+				value:
+					'<https://svelte.dev/docs/svelte/legacy-%24%24slots.md>; rel="alternate"; type="text/markdown"'
+			}
+		]),
+		routes.header('/docs/svelte/legacy-$$slots.md', [
+			{
+				key: 'Link',
+				value: '<https://svelte.dev/docs/svelte/legacy-%24%24slots>; rel="canonical"'
+			}
 		])
 	]);
+
+	for (const rule of headers) {
+		expect(rule.headers.every(({ value }) => !value.includes('$'))).toBe(true);
+	}
 });
 
 test('preserves existing Vercel configuration and generates unique rules within the limit', async () => {
@@ -45,18 +94,30 @@ test('preserves existing Vercel configuration and generates unique rules within 
 		routes.rewrite(
 			'/opencode/schema.json',
 			'https://raw.githubusercontent.com/sveltejs/ai-tools/refs/heads/main/packages/opencode/schema.json'
+		),
+		routes.rewrite(
+			'/pi/schema.json',
+			'https://raw.githubusercontent.com/sveltejs/ai-tools/refs/heads/main/packages/pi/schema.json'
 		)
+	]);
+
+	expect(config.redirects).toEqual([
+		{ source: '/docs/:topic/:page.md/', destination: '/docs/:topic/:page.md', permanent: true }
 	]);
 
 	expect(config.git).toEqual({ deploymentEnabled: { next: false } });
 
-	const canonical_headers = config.headers!.slice(2);
-	expect(canonical_headers.length).toBeGreaterThan(0);
+	const doc_headers = config.headers!.slice(2);
+	expect(doc_headers.length).toBeGreaterThan(0);
 	expect(config.headers!.length).toBeLessThanOrEqual(2048);
-	expect(new Set(canonical_headers.map((header) => header.source)).size).toBe(
-		canonical_headers.length
+	expect(new Set(doc_headers.map((header) => header.source)).size).toBe(doc_headers.length);
+	expect(doc_headers.some((header) => header.source === '/docs/svelte/llms.txt')).toBe(false);
+	expect(doc_headers.some((header) => header.source === '/docs/svelte.md')).toBe(false);
+	expect(doc_headers.some((header) => header.source === '/docs/svelte')).toBe(false);
+	expect(doc_headers.some((header) => header.source === '/docs/svelte/getting-started')).toBe(true);
+	expect(doc_headers.some((header) => header.source === '/docs/svelte/getting-started.md')).toBe(
+		true
 	);
-	expect(canonical_headers.some((header) => header.source === '/docs/svelte/llms.txt')).toBe(false);
 });
 
 test.each(['main', 'feature'])(

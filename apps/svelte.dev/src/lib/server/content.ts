@@ -34,7 +34,22 @@ const registry_docs = import.meta.glob<string>(
 	}
 );
 
-export const index = await create_index(documents, assets, read);
+/** Relative to the repository root, so that errors name files as they appear in a PR */
+const content_dir = 'apps/svelte.dev/content';
+
+// a page saved without the `.md` extension would otherwise be silently left off the site
+const stray = Object.keys(
+	import.meta.glob(['./**/*', '!./**/*.md', '!./**/+assets/**'], {
+		query: '?url',
+		base: '../../../content'
+	})
+).map((file) => `${content_dir}/${file.slice(2)}`);
+
+if (stray.length > 0) {
+	throw new Error(`Content files must end in .md: ${stray.join(', ')}`);
+}
+
+export const index = await create_index(documents, assets, read, content_dir);
 
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 
@@ -269,6 +284,7 @@ export interface PackageGithub {
 
 export interface PackageCalculated {
 	description?: string;
+	dist_tag?: string;
 	official?: boolean;
 	outdated?: boolean;
 	svelte: {
@@ -292,6 +308,7 @@ function create_registry() {
 		const json = JSON.parse(frontmatter);
 
 		json.description = PACKAGES_META.calculate_description(json);
+		json.dist_tag = PACKAGES_META.DIST_TAGS[json.name];
 		json.homepage = PACKAGES_META.calculate_homepage(json);
 		json.official = PACKAGES_META.is_official(json.name);
 		json.outdated = PACKAGES_META.is_outdated(json.updated);
