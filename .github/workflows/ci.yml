@@ -51,7 +51,7 @@ jobs:
         with:
           cache: true
       - name: test
-        run: pnpm -r package && pnpm test
+        run: pnpm test
   Lint:
     runs-on: ubuntu-latest
     timeout-minutes: 5
