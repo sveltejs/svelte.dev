@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { get_repl_context } from '../context';
 	import { BROWSER } from 'esm-env';
-	import { untrack } from 'svelte';
+	import { flushSync, untrack } from 'svelte';
 	import Message from '../Message.svelte';
 	import PaneWithPanel from './PaneWithPanel.svelte';
 	import ReplProxy from './ReplProxy.js';
@@ -153,8 +153,11 @@
 	async function apply_bundle(bundle: BundleResult | null) {
 		if (!bundle) return;
 
-		// with shared storage, the old app must save its state before the new one reads it
-		if (relaxed) remove_previous_frame();
+		if (relaxed && frames.length > 1) {
+			// with shared storage, the old app must save its state before the new one reads it,
+			// doing both in the same task stops the result flashing blank in between
+			(proxy!.iframe.contentWindow as any).__before_eval = () => flushSync(remove_previous_frame);
+		}
 
 		try {
 			clear_logs();
@@ -162,6 +165,8 @@
 			if (!bundle.error) {
 				await proxy?.eval(
 					`
+					window.__before_eval?.();
+
 					${injectedJS}
 
 					if (!window.__setup_focus_handling) {
