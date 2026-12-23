@@ -60,7 +60,9 @@
 	// newest first, the old iframe stays until the new one paints, otherwise the result flashes blank
 	let frames = $state.raw([0]);
 
+	const tint_duration = 150;
 	let tinted = $state(false);
+	let reload_timeout: ReturnType<typeof setTimeout>;
 
 	let pending_imports = $state(0);
 	let pending = false;
@@ -132,8 +134,9 @@
 	export function reload() {
 		tinted = true;
 
-		// lets another click recover if the new app hangs
-		if (frames.length > 1) replace_frame();
+		// replacing the iframe any earlier would hide the intro transitions of the app
+		clearTimeout(reload_timeout);
+		reload_timeout = setTimeout(replace_frame, tint_duration);
 	}
 
 	function replace_frame() {
@@ -144,21 +147,17 @@
 	}
 
 	function remove_previous_frame() {
-		const [current] = frames;
+		if (frames.length === 1) return;
 
-		// the first callback runs before the new iframe paints
-		requestAnimationFrame(() => {
-			requestAnimationFrame(() => {
-				if (frames.length === 1 || frames[0] !== current) return;
-
-				frames = [current];
-				tinted = false;
-			});
-		});
+		frames = [frames[0]];
+		tinted = false;
 	}
 
 	async function apply_bundle(bundle: BundleResult | null) {
 		if (!bundle) return;
+
+		// with shared storage, the old app must save its state before the new one reads it
+		if (relaxed) remove_previous_frame();
 
 		try {
 			clear_logs();
@@ -312,7 +311,14 @@
 		}
 
 		inited = true;
-		remove_previous_frame();
+
+		// the first callback runs before the new iframe paints
+		const [current] = frames;
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				if (frames[0] === current) remove_previous_frame();
+			});
+		});
 	}
 
 	$effect(() => {
@@ -411,12 +417,7 @@
 	{/each}
 
 	{#if tinted}
-		<!-- replacing the iframe any earlier would hide the intro transitions of the app -->
-		<div
-			class="tint"
-			in:fade={{ duration: 150, easing: quintOut }}
-			onintroend={replace_frame}
-		></div>
+		<div class="tint" in:fade={{ duration: tint_duration, easing: quintOut }}></div>
 	{/if}
 
 	<div class="overlay">
@@ -485,7 +486,6 @@
 		inset: 0;
 		background-color: var(--sk-bg-1);
 		opacity: 0.6;
-		pointer-events: none;
 	}
 
 	/* TODO this stuff should live in global styles */
