@@ -111,7 +111,7 @@
 <style>
 	.login {
 		max-width: 40rem;
-		height: 100vh;
+		min-height: 100dvh;
 		margin: 0 auto;
 		padding: 2rem 2rem 4rem 2rem;
 		display: flex;
@@ -119,6 +119,12 @@
 		justify-content: center;
 		gap: 1rem;
 		font: var(--sk-font-ui-medium);
+
+		/* no viewport unit accounts for the on-screen keyboard: stay above it */
+		@media (pointer: coarse) {
+			min-height: 0;
+			padding-top: 6rem;
+		}
 	}
 
 	h1 {
