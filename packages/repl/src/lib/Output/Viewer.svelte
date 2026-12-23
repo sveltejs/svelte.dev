@@ -2,8 +2,6 @@
 	import { get_repl_context } from '../context';
 	import { BROWSER } from 'esm-env';
 	import { untrack } from 'svelte';
-	import { quadOut } from 'svelte/easing';
-	import { fade } from 'svelte/transition';
 	import Message from '../Message.svelte';
 	import PaneWithPanel from './PaneWithPanel.svelte';
 	import ReplProxy from './ReplProxy.js';
@@ -133,8 +131,8 @@
 	export function reload() {
 		tinted = true;
 
-		// replacing the iframe any earlier would hide the intro transitions of the app
-		reload_timeout ??= setTimeout(replace_frame, 75);
+		// without a short delay the tint barely shows before the new result replaces the old one
+		reload_timeout ??= setTimeout(replace_frame, 30);
 	}
 
 	function replace_frame() {
@@ -415,10 +413,7 @@
 		></iframe>
 	{/each}
 
-	{#if tinted}
-		<!-- outlasts the delay so that it is still building when the new result appears -->
-		<div class="tint" transition:fade={{ duration: 125, easing: quadOut }}></div>
-	{/if}
+	<div class={['tint', { visible: tinted }]}></div>
 
 	<div class="overlay">
 		{#if bundle?.error}
@@ -485,7 +480,15 @@
 		position: absolute;
 		inset: 0;
 		background-color: var(--sk-bg-1);
-		opacity: 0.5;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.25s ease-out;
+
+		&.visible {
+			opacity: 0.45;
+			pointer-events: auto;
+			transition-duration: 0.075s;
+		}
 	}
 
 	/* TODO this stuff should live in global styles */
