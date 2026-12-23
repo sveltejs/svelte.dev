@@ -319,7 +319,7 @@
 
 			@media (prefers-reduced-motion: no-preference) {
 				.spinning {
-					animation: spin 0.2s ease-out;
+					animation: spin 0.15s ease-out;
 				}
 			}
 		}

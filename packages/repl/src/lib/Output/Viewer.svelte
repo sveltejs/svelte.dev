@@ -60,9 +60,9 @@
 	// newest first, the old iframe stays until the new one paints, otherwise the result flashes blank
 	let frames = $state.raw([0]);
 
-	const tint_duration = 150;
+	const tint_duration = 100;
 	let tinted = $state(false);
-	let reload_timeout: ReturnType<typeof setTimeout>;
+	let reload_timeout: ReturnType<typeof setTimeout> | undefined;
 
 	let pending_imports = $state(0);
 	let pending = false;
@@ -135,11 +135,11 @@
 		tinted = true;
 
 		// replacing the iframe any earlier would hide the intro transitions of the app
-		clearTimeout(reload_timeout);
-		reload_timeout = setTimeout(replace_frame, tint_duration);
+		reload_timeout ??= setTimeout(replace_frame, tint_duration);
 	}
 
 	function replace_frame() {
+		reload_timeout = undefined;
 		ready = false;
 
 		// resetting srcdoc instead would add a history entry and break the back button
