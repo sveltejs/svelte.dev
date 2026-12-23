@@ -69,6 +69,7 @@
 	let inited = $state(false);
 
 	function connect(iframe: HTMLIFrameElement) {
+		// the old iframe is still running, its logs would show up in the console of the new one
 		proxy?.destroy();
 
 		const current = (proxy = new ReplProxy(iframe, {
@@ -314,7 +315,8 @@
 
 		inited = true;
 
-		// the first callback runs before the new iframe paints
+		// the load event and the first callback both run before the new app paints,
+		// removing the old iframe that early flashes blank on slow devices
 		const [current] = frames;
 		requestAnimationFrame(() => {
 			requestAnimationFrame(() => {
