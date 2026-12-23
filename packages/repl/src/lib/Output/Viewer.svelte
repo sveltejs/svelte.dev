@@ -417,7 +417,7 @@
 
 	{#if tinted}
 		<!-- outlasts the delay so that it is still building when the new result appears -->
-		<div class="tint" in:fade={{ duration: 125, easing: quadOut }}></div>
+		<div class="tint" transition:fade={{ duration: 125, easing: quadOut }}></div>
 	{/if}
 
 	<div class="overlay">
@@ -485,7 +485,7 @@
 		position: absolute;
 		inset: 0;
 		background-color: var(--sk-bg-1);
-		opacity: 0.6;
+		opacity: 0.5;
 	}
 
 	/* TODO this stuff should live in global styles */
