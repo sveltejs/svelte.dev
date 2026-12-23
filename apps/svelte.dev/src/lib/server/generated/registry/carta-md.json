@@ -6,10 +6,10 @@
     "astrobear"
   ],
   "homepage": "https://github.com/BearToCode/carta#readme",
-  "version": "4.11.5",
-  "downloads": 17938,
+  "version": "4.11.6",
+  "downloads": 22102,
   "github_stars": 777,
-  "updated": "2026-10-07T14:54:07.411Z",
+  "updated": "2026-12-11T09:47:02.117Z",
   "svelte_range": "^5.0.0",
   "kit_range": "catalog:",
   "typescript": true,

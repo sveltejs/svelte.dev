@@ -7,10 +7,10 @@
     "webk1d"
   ],
   "homepage": "https://svelteflow.dev",
-  "version": "2.0.3",
-  "downloads": 408833,
+  "version": "2.1.0",
+  "downloads": 491416,
   "github_stars": 35221,
-  "updated": "2026-11-23T13:58:31.177Z",
+  "updated": "2026-12-10T14:23:34.211Z",
   "svelte_range": "^5.25.0",
   "kit_range": "^3.2.0",
   "typescript": true,

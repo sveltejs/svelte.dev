@@ -1,15 +1,15 @@
 {
   "name": "@inlang/paraglide-js",
-  "npm_description": "[![NPM Downloads](https://img.shields.io/npm/dw/%40inlang%2Fparaglide-js?logo=npm&logoColor=red&label=npm%20downloads)](https://www.npmjs.com/package/@inlang/paraglide-js) [![GitHub Issues](https://img.shields.io/github/issues-closed/opral/paraglide-js?lo",
+  "npm_description": "Compiler-first i18n for React, TanStack Start, SvelteKit, Next.js, Astro, and any Vite app. Type-safe message functions, tree-shakable translations, and first-class SSR. Maintained by General Translation.",
   "repo_url": "https://github.com/generaltranslation/paraglide-js",
   "authors": [
     "ernest-general-translation"
   ],
   "homepage": "https://paraglidejs.com",
-  "version": "3.5.0",
-  "downloads": 1350570,
+  "version": "3.5.1",
+  "downloads": 1521776,
   "github_stars": 830,
-  "updated": "2026-12-05T05:39:52.613Z",
+  "updated": "2026-12-09T22:27:41.302Z",
   "typescript": true,
   "runes": false,
   "last_rune_check_version": "2.0.11"

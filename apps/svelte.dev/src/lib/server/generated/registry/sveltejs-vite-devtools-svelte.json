@@ -1,0 +1,17 @@
+{
+  "name": "@sveltejs/vite-devtools-svelte",
+  "npm_description": "Svelte DevTools for Vite: standalone on your dev server or inside the Vite DevTools dock",
+  "repo_url": "https://github.com/sveltejs/vite-devtools-svelte",
+  "authors": [
+    "rich_harris",
+    "svelte-admin",
+    "conduitry"
+  ],
+  "homepage": "https://github.com/sveltejs/vite-devtools-svelte#readme",
+  "version": "0.11.1",
+  "downloads": 46044,
+  "github_stars": 67,
+  "updated": "2026-11-24T10:28:56.756Z",
+  "svelte_range": "^5.46.4",
+  "kit_range": "^3.3.0"
+}

@@ -6,10 +6,10 @@
     "sdorra"
   ],
   "homepage": "https://content-collections.dev",
-  "version": "0.15.5",
-  "downloads": 258061,
+  "version": "0.15.6",
+  "downloads": 273523,
   "github_stars": 1205,
-  "updated": "2026-12-02T21:09:09.276Z",
+  "updated": "2026-12-21T09:05:29.400Z",
   "svelte_range": "^3.0.0 || ^4.0.0 || ^5.0.0",
   "typescript": true,
   "runes": false,

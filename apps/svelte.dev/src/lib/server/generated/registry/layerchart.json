@@ -6,10 +6,10 @@
     "techniq"
   ],
   "homepage": "https://layerchart.com",
-  "version": "2.16.0",
-  "downloads": 387746,
+  "version": "2.17.1",
+  "downloads": 412750,
   "github_stars": 1386,
-  "updated": "2026-12-03T17:11:03.595Z",
+  "updated": "2026-12-22T18:32:58.573Z",
   "svelte_range": "^5.57.0",
   "kit_range": "^3.0.0",
   "typescript": true,

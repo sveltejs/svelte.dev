@@ -8,10 +8,10 @@
     "kevinvandy"
   ],
   "homepage": "https://tanstack.com/table",
-  "version": "9.3.2",
-  "downloads": 194130,
+  "version": "9.3.7",
+  "downloads": 210838,
   "github_stars": 28365,
-  "updated": "2026-11-14T17:39:08.211Z",
+  "updated": "2026-12-22T20:57:34.962Z",
   "svelte_range": "^5.0.0",
   "typescript": true,
   "runes": false,

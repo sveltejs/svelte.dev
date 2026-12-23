@@ -7,10 +7,10 @@
     "burnedchris"
   ],
   "homepage": "https://c15t.com/docs/frameworks/svelte/quickstart",
-  "version": "3.3.0",
-  "downloads": 57516,
+  "version": "3.3.1",
+  "downloads": 81106,
   "github_stars": 2063,
-  "updated": "2026-11-26T13:26:48.004Z",
+  "updated": "2026-12-23T12:52:27.812Z",
   "svelte_range": "^5.20.0",
   "kit_range": "^2.63.0 || ^3.0.0"
 }

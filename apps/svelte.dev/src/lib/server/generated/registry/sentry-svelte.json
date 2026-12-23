@@ -6,10 +6,10 @@
     "sentry-bot"
   ],
   "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/svelte",
-  "version": "11.23.0",
-  "downloads": 570186,
+  "version": "11.29.0",
+  "downloads": 552365,
   "github_stars": 8751,
-  "updated": "2026-12-02T13:59:50.200Z",
+  "updated": "2026-12-21T13:47:19.051Z",
   "svelte_range": "3.x || 4.x || 5.x",
   "typescript": true,
   "runes": false,
