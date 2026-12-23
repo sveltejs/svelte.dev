@@ -44,7 +44,8 @@
 			repl.set({
 				files: recovered.files,
 				tailwind: recovered.tailwind ?? false,
-				customRenderer: recovered.customRenderer
+				customRenderer: recovered.customRenderer,
+				scopedComponentStyles: recovered.scopedComponentStyles
 			});
 		} catch {
 			alert(`Couldn't load the code from the URL. Make sure you copied the link correctly.`);
