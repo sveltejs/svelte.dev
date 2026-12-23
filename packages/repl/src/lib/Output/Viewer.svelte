@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { get_repl_context } from '../context';
 	import { BROWSER } from 'esm-env';
-	import { onMount, untrack } from 'svelte';
+	import { untrack } from 'svelte';
+	import { quintOut } from 'svelte/easing';
+	import { fade } from 'svelte/transition';
 	import Message from '../Message.svelte';
 	import PaneWithPanel from './PaneWithPanel.svelte';
 	import ReplProxy from './ReplProxy.js';
@@ -55,7 +57,11 @@
 	let current_log_group = logs;
 	let last_console_event: Log;
 
-	let iframe = $state.raw<HTMLIFrameElement>();
+	// newest first, the old iframe stays until the new one paints, otherwise the result flashes blank
+	let frames = $state.raw([0]);
+
+	let tinted = $state(false);
+
 	let pending_imports = $state(0);
 	let pending = false;
 
@@ -63,8 +69,10 @@
 	let ready = $state(false);
 	let inited = $state(false);
 
-	onMount(() => {
-		proxy = new ReplProxy(iframe!, {
+	function connect(iframe: HTMLIFrameElement) {
+		proxy?.destroy();
+
+		const current = (proxy = new ReplProxy(iframe, {
 			on_fetch_progress: (progress) => {
 				pending_imports = progress;
 			},
@@ -103,17 +111,17 @@
 						push_logs(log);
 				}
 			}
-		});
+		}));
 
-		iframe!.addEventListener('load', () => {
-			proxy?.handle_links();
+		iframe.addEventListener('load', () => {
+			if (proxy !== current) return;
+
+			current.handle_links();
 			ready = true;
 		});
 
-		return () => {
-			proxy?.destroy();
-		};
-	});
+		return () => current.destroy();
+	}
 
 	$effect(() => {
 		if (ready) {
@@ -122,11 +130,31 @@
 	});
 
 	export function reload() {
+		tinted = true;
+
+		// lets another click recover if the new app hangs
+		if (frames.length > 1) replace_frame();
+	}
+
+	function replace_frame() {
 		ready = false;
 
-		// re-inserting the iframe stops any timers the app left running. Resetting
-		// `srcdoc` would too, but adds a history entry that breaks the back button
-		iframe!.replaceWith(iframe!);
+		// resetting srcdoc instead would add a history entry and break the back button
+		frames = [frames[0] + 1, frames.at(-1)!];
+	}
+
+	function remove_previous_frame() {
+		const [current] = frames;
+
+		// the first callback runs before the new iframe paints
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				if (frames.length === 1 || frames[0] !== current) return;
+
+				frames = [current];
+				tinted = false;
+			});
+		});
 	}
 
 	async function apply_bundle(bundle: BundleResult | null) {
@@ -284,6 +312,7 @@
 		}
 
 		inited = true;
+		remove_previous_frame();
 	}
 
 	$effect(() => {
@@ -362,22 +391,33 @@
 </script>
 
 {#snippet main()}
-	<iframe
-		title="Result"
-		class:inited
-		bind:this={iframe}
-		sandbox={[
-			'allow-scripts',
-			'allow-popups',
-			'allow-forms',
-			'allow-pointer-lock',
-			'allow-modals',
-			can_escape ? 'allow-popups-to-escape-sandbox' : '',
-			relaxed ? 'allow-same-origin' : ''
-		].join(' ')}
-		class={error || pending || pending_imports ? 'greyed-out' : ''}
-		srcdoc={BROWSER ? srcdoc : ''}
-	></iframe>
+	{#each frames as key (key)}
+		<iframe
+			title="Result"
+			class:inited
+			{@attach (node) => untrack(() => connect(node))}
+			sandbox={[
+				'allow-scripts',
+				'allow-popups',
+				'allow-forms',
+				'allow-pointer-lock',
+				'allow-modals',
+				can_escape ? 'allow-popups-to-escape-sandbox' : '',
+				relaxed ? 'allow-same-origin' : ''
+			].join(' ')}
+			class={error || pending || pending_imports ? 'greyed-out' : ''}
+			srcdoc={BROWSER ? srcdoc : ''}
+		></iframe>
+	{/each}
+
+	{#if tinted}
+		<!-- replacing the iframe any earlier would hide the intro transitions of the app -->
+		<div
+			class="tint"
+			in:fade={{ duration: 150, easing: quintOut }}
+			onintroend={replace_frame}
+		></div>
+	{/if}
 
 	<div class="overlay">
 		{#if bundle?.error}
@@ -428,6 +468,7 @@
 	}
 
 	iframe {
+		position: absolute;
 		width: 100%;
 		height: 100%;
 		border: none;
@@ -437,6 +478,14 @@
 	.greyed-out {
 		filter: grayscale(50%) blur(1px);
 		opacity: 0.25;
+	}
+
+	.tint {
+		position: absolute;
+		inset: 0;
+		background-color: var(--sk-bg-1);
+		opacity: 0.6;
+		pointer-events: none;
 	}
 
 	/* TODO this stuff should live in global styles */
