@@ -102,7 +102,11 @@ const FEATURED: {
 			{ name: '@sveltejs/adapter-static', description: 'Builds your static site' },
 			{ name: '@sveltejs/adapter-bun', description: 'Builds a standalone Bun server' },
 			{ name: '@deno/svelte-adapter', description: 'Builds your app for Deno Deploy' },
-			{ name: 'amplify-adapter', description: 'Builds your app for AWS Amplify' },
+			{ name: 'amplify-adapter', description: 'Builds your app for AWS Amplify Hosting' },
+			{
+				name: '@aws-amplifygen3/adapter-sveltekit',
+				description: 'Builds your app for AWS Amplify (official AWS adapter)'
+			},
 			{ name: 'svelte-kit-sst', description: 'Builds your app for AWS Lambda and AWS Lambda@Edge' }
 		]
 	},
@@ -425,6 +429,11 @@ const FEATURED: {
 	}
 ];
 
+/** npm dist-tag that `sync-packages` reads instead of `latest` */
+const DIST_TAGS: Record<string, string> = {
+	'svelte-kit-sst': 'two'
+};
+
 const OFFICIAL = [
 	/^@sveltejs\//,
 	'prettier-plugin-svelte',
@@ -736,6 +745,7 @@ function calculate_homepage(pkg: PackageKey & PackageNpm): string {
 
 export const PACKAGES_META = {
 	FEATURED,
+	DIST_TAGS,
 
 	calculate_description,
 	calculate_homepage,

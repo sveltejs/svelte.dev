@@ -37,23 +37,40 @@ on:
 permissions:
   contents: write
 
-env:
-  BRANCH: preview-${{ inputs.upstream }}-${{ inputs.pr }}
-
 jobs:
   Sync:
     name: Sync
     runs-on: ubuntu-latest
 
     concurrency:
-      group: preview-${{ inputs.upstream }}-${{ inputs.pr }} # can't reference env here
+      group: preview-${{ inputs.upstream }}-${{ inputs.pr }}
       cancel-in-progress: true
 
+    # Never interpolate ${{ inputs.* }} into `run:` scripts: it is pasted into
+    # the script text before bash parses it. Pass values via env instead.
+    env:
+      UPSTREAM: ${{ inputs.upstream }}
+      DOWNSTREAM: ${{ inputs.downstream }}
+      PR: ${{ inputs.pr }}
+      OWNER: ${{ inputs.owner }}
+      BRANCH_INPUT: ${{ inputs.branch }}
+      SHA_INPUT: ${{ inputs.sha }}
+
     steps:
+      - name: Validate inputs
+        run: |
+          fail() { echo "Invalid $1" >&2; exit 1; }
+          [[ "$UPSTREAM" =~ ^[A-Za-z0-9._-]+$ ]] || fail upstream
+          [[ "$DOWNSTREAM" =~ ^[A-Za-z0-9._-]+$ ]] || fail downstream
+          [[ "$OWNER" =~ ^[A-Za-z0-9._-]+$ ]] || fail owner
+          [[ "$PR" =~ ^[0-9]+$ ]] || fail pr
+          [[ -z "$SHA_INPUT" || "$SHA_INPUT" =~ ^[0-9a-fA-F]{40}$ ]] || fail sha
+          [[ "$BRANCH_INPUT" =~ ^[A-Za-z0-9][A-Za-z0-9._/:-]*$ ]] || fail branch
+
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
           ref: main
+          persist-credentials: false
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
@@ -61,46 +78,52 @@ jobs:
       - name: Create or reset branch from main
         run: |
           git fetch origin
-          git checkout -B ${{ env.BRANCH }} # Force create/reset branch based on current main
+          git checkout -B "preview-$UPSTREAM-$PR" # Force create/reset branch based on current main
 
       - name: Resolve commit SHA
         id: resolve
         run: |
-          sha="${{ inputs.sha }}"
+          sha="$SHA_INPUT"
           if [ -z "$sha" ]; then
-            sha=$(git ls-remote "https://github.com/${{ inputs.owner }}/${{ inputs.downstream }}.git" "refs/heads/${{ inputs.branch }}" | cut -f1)
+            sha=$(git ls-remote "https://github.com/$OWNER/$DOWNSTREAM.git" "refs/heads/$BRANCH_INPUT" | cut -f1)
           fi
-          if [ -z "$sha" ]; then
-            echo "Could not resolve commit SHA for ${{ inputs.owner }}/${{ inputs.downstream }}@${{ inputs.branch }}" >&2
+          if ! [[ "$sha" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "Could not resolve commit SHA for $OWNER/$DOWNSTREAM@$BRANCH_INPUT" >&2
             exit 1
           fi
           echo "ref=c/$sha" >> "$GITHUB_OUTPUT"
 
       - name: Install Svelte upstream
         if: ${{ inputs.upstream == 'svelte' }}
-        run: pnpm add https://pkg.svelte.dev/svelte/${{ steps.resolve.outputs.ref }} --filter "docs-types"
+        env:
+          REF: ${{ steps.resolve.outputs.ref }}
+        run: pnpm add "https://pkg.svelte.dev/svelte/$REF" --filter "docs-types"
 
       - name: Install SvelteKit upstream
         if: ${{ inputs.upstream == 'kit' }}
+        env:
+          REF: ${{ steps.resolve.outputs.ref }}
         run: >-
           pnpm add --filter "docs-types"
-          https://pkg.svelte.dev/@sveltejs/kit/${{ steps.resolve.outputs.ref }}
-          https://pkg.svelte.dev/@sveltejs/adapter-auto/${{ steps.resolve.outputs.ref }}
-          https://pkg.svelte.dev/@sveltejs/adapter-bun/${{ steps.resolve.outputs.ref }}
-          https://pkg.svelte.dev/@sveltejs/adapter-cloudflare/${{ steps.resolve.outputs.ref }}
-          https://pkg.svelte.dev/@sveltejs/adapter-netlify/${{ steps.resolve.outputs.ref }}
-          https://pkg.svelte.dev/@sveltejs/adapter-node/${{ steps.resolve.outputs.ref }}
-          https://pkg.svelte.dev/@sveltejs/adapter-static/${{ steps.resolve.outputs.ref }}
-          https://pkg.svelte.dev/@sveltejs/adapter-vercel/${{ steps.resolve.outputs.ref }}
-          https://pkg.svelte.dev/@sveltejs/enhanced-img/${{ steps.resolve.outputs.ref }}
-          https://pkg.svelte.dev/@sveltejs/package/${{ steps.resolve.outputs.ref }}
+          "https://pkg.svelte.dev/@sveltejs/kit/$REF"
+          "https://pkg.svelte.dev/@sveltejs/adapter-auto/$REF"
+          "https://pkg.svelte.dev/@sveltejs/adapter-bun/$REF"
+          "https://pkg.svelte.dev/@sveltejs/adapter-cloudflare/$REF"
+          "https://pkg.svelte.dev/@sveltejs/adapter-netlify/$REF"
+          "https://pkg.svelte.dev/@sveltejs/adapter-node/$REF"
+          "https://pkg.svelte.dev/@sveltejs/adapter-static/$REF"
+          "https://pkg.svelte.dev/@sveltejs/adapter-vercel/$REF"
+          "https://pkg.svelte.dev/@sveltejs/enhanced-img/$REF"
+          "https://pkg.svelte.dev/@sveltejs/package/$REF"
 
       - name: Install Svelte CLI upstream
         if: ${{ inputs.upstream == 'cli' }}
-        run: pnpm add https://pkg.svelte.dev/sv/${{ steps.resolve.outputs.ref }} https://pkg.svelte.dev/@sveltejs/sv-utils/${{ steps.resolve.outputs.ref }} --filter "docs-types"
+        env:
+          REF: ${{ steps.resolve.outputs.ref }}
+        run: pnpm add "https://pkg.svelte.dev/sv/$REF" "https://pkg.svelte.dev/@sveltejs/sv-utils/$REF" --filter "docs-types"
 
       - name: Sync
-        run: cd apps/svelte.dev && pnpm sync-docs --owner="${{ inputs.owner }}" -p "${{ format('{0}#{1}#{2}', inputs.upstream, inputs.downstream, inputs.branch) }}"
+        run: cd apps/svelte.dev && pnpm sync-docs --owner="$OWNER" -p "$UPSTREAM#$DOWNSTREAM#$BRANCH_INPUT"
 
       - name: Configure Git
         run: |
@@ -110,13 +133,20 @@ jobs:
       - name: Push
         id: push
         continue-on-error: true
-        run: git add -A && git commit -m "sync docs for repo ${{ inputs.upstream }}, pr ${{ inputs.pr }}, commit ${{ inputs.sha }}" && git push -u origin ${{ env.BRANCH }} --force
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add -A
+          git commit -m "sync docs for repo $UPSTREAM, pr $PR, commit $SHA_INPUT"
+          # Token is only exposed to this step, not persisted in .git/config
+          git push -u "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/preview-$UPSTREAM-$PR" --force
 
       - name: Request preview comment
         if: ${{ steps.push.outcome == 'success' }}
         uses: peter-evans/repository-dispatch@ff45666b9427631e3450c54a1bcbee4d9ff4d7c0 # v3
         with:
           event-type: 'request-preview-comment'
+          # Safe: upstream is a choice, pr is digits-only, both checked in "Validate inputs"
           client-payload: |-
             {
               "repo": "${{ inputs.upstream }}",
@@ -128,6 +158,7 @@ jobs:
         uses: peter-evans/repository-dispatch@ff45666b9427631e3450c54a1bcbee4d9ff4d7c0 # v3
         with:
           event-type: 'docs-unaffected'
+          # Safe: all three values are allowlist-validated in "Validate inputs"
           client-payload: |-
             {
               "repo": "${{ inputs.upstream }}",
