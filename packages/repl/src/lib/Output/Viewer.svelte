@@ -2,7 +2,7 @@
 	import { get_repl_context } from '../context';
 	import { BROWSER } from 'esm-env';
 	import { untrack } from 'svelte';
-	import { quintOut } from 'svelte/easing';
+	import { quadOut } from 'svelte/easing';
 	import { fade } from 'svelte/transition';
 	import Message from '../Message.svelte';
 	import PaneWithPanel from './PaneWithPanel.svelte';
@@ -60,7 +60,6 @@
 	// newest first, the old iframe stays until the new one paints, otherwise the result flashes blank
 	let frames = $state.raw([0]);
 
-	const tint_duration = 100;
 	let tinted = $state(false);
 	let reload_timeout: ReturnType<typeof setTimeout> | undefined;
 
@@ -135,7 +134,7 @@
 		tinted = true;
 
 		// replacing the iframe any earlier would hide the intro transitions of the app
-		reload_timeout ??= setTimeout(replace_frame, tint_duration);
+		reload_timeout ??= setTimeout(replace_frame, 75);
 	}
 
 	function replace_frame() {
@@ -417,7 +416,8 @@
 	{/each}
 
 	{#if tinted}
-		<div class="tint" in:fade={{ duration: tint_duration, easing: quintOut }}></div>
+		<!-- outlasts the delay so that it is still building when the new result appears -->
+		<div class="tint" in:fade={{ duration: 125, easing: quadOut }}></div>
 	{/if}
 
 	<div class="overlay">
