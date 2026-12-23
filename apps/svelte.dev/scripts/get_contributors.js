@@ -1,13 +1,7 @@
 // @ts-check
 import { Jimp } from 'jimp';
-import { existsSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { has_supporters, is_blank, write_fallback } from './utils.js';
+import { is_blank, update_supporters } from './utils.js';
 
-const force = process.env.FORCE_UPDATE === 'true';
-const fallback = process.env.ALLOW_FALLBACK === 'true';
 const repositories = ['svelte', 'kit', 'cli', 'vite-plugin-svelte', 'language-tools', 'ai-tools'];
 const automated_accounts = new Set(['copilot', 'claude']);
 
@@ -51,18 +45,7 @@ function select_contributors(contributor_lists, max) {
 	return selected;
 }
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(__dirname, '../src/routes/_home/Supporters/contributors.js');
-const sprite_out = path.resolve(__dirname, '../src/routes/_home/Supporters/contributors.jpg');
-
-// builds regenerate a fallback list, so they never ship without supporters
-if (!force && (fallback ? existsSync(out) : has_supporters(out))) {
-	const relative = path.relative(process.cwd(), out);
-	console.info(`[update/contributors] ${relative} exists. Skipping`);
-	process.exit(0);
-}
-
-try {
+await update_supporters('contributors', async () => {
 	const MAX = 48;
 	const SIZE = 128;
 
@@ -122,26 +105,7 @@ try {
 		sprite.composite(images[i], i * SIZE, 0);
 	}
 
-	// @ts-expect-error
-	await sprite.write(sprite_out, { quality: 80 });
-
 	const str = `[\n\t${authors.map((a) => `'${a.login}'`).join(',\n\t')}\n]`;
 
-	await writeFile(out, `export default ${str};`);
-} catch (err) {
-	if (has_supporters(out)) {
-		// keep the existing files when a forced update fails
-		console.warn(
-			`[update/contributors] Could not load contributors, keeping existing list: ${err}`
-		);
-	} else if (fallback) {
-		// type checking and local dev don't need the real list, so don't let
-		// rate limiting or network failures break them
-		console.warn(
-			`[update/contributors] Could not load contributors, writing an empty list: ${err}`
-		);
-		await write_fallback(out, sprite_out);
-	} else {
-		throw err;
-	}
-}
+	return { sprite, list: `export default ${str};` };
+});
