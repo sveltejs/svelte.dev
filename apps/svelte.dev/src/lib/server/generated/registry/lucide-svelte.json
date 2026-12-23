@@ -6,10 +6,10 @@
     "ericfennis"
   ],
   "homepage": "https://lucide.dev",
-  "version": "1.88.0",
-  "downloads": 1670080,
+  "version": "1.96.0",
+  "downloads": 1845982,
   "github_stars": 26306,
-  "updated": "2026-12-05T06:15:32.194Z",
+  "updated": "2026-12-23T06:16:26.258Z",
   "svelte_range": "^5",
   "typescript": true,
   "runes": false,

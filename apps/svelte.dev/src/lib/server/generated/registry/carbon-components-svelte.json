@@ -6,10 +6,10 @@
     "metonym"
   ],
   "homepage": "https://svelte.carbondesignsystem.com/",
-  "version": "0.114.11",
-  "downloads": 51801,
+  "version": "0.114.14",
+  "downloads": 31606,
   "github_stars": 2925,
-  "updated": "2026-12-04T16:42:01.042Z",
+  "updated": "2026-12-21T23:36:08.465Z",
   "typescript": true,
   "runes": false,
   "last_rune_check_version": "0.88.4"

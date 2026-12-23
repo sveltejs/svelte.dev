@@ -7,10 +7,10 @@
     "nattuadnan"
   ],
   "homepage": "https://docs.lottiefiles.com/en/runtimes/distributions/svelte?utm_source=npm&utm_medium=package",
-  "version": "0.12.2",
-  "downloads": 16953,
+  "version": "0.12.4",
+  "downloads": 19698,
   "github_stars": 974,
-  "updated": "2026-11-12T09:06:57.155Z",
+  "updated": "2026-12-22T14:19:34.959Z",
   "svelte_range": "^5.0.0",
-  "kit_range": "^2.58.0"
+  "kit_range": "^3.1.1"
 }

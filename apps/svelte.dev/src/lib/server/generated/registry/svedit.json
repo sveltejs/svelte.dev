@@ -1,15 +1,15 @@
 {
   "name": "svedit",
-  "npm_description": "Structured, full-canvas editing for Svelte",
+  "npm_description": "Full page editing for Svelte",
   "repo_url": "https://github.com/michael/svedit",
   "authors": [
     "michael"
   ],
   "homepage": "https://svedit.dev",
-  "version": "0.15.6",
-  "downloads": 1092,
+  "version": "0.16.3",
+  "downloads": 1047,
   "github_stars": 684,
-  "updated": "2026-12-04T15:45:17.601Z",
-  "svelte_range": "^5.0.0",
+  "updated": "2026-12-10T17:49:24.482Z",
+  "svelte_range": "^5.58.0",
   "kit_range": "^3.4.1"
 }

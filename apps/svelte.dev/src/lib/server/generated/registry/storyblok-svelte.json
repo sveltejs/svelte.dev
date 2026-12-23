@@ -12,12 +12,12 @@
     "storyblok-dx"
   ],
   "homepage": "https://github.com/storyblok/monoblok/tree/main/packages/svelte#readme",
-  "version": "8.0.0",
-  "downloads": 10207,
+  "version": "8.0.1",
+  "downloads": 9479,
   "github_stars": 68,
-  "updated": "2026-11-27T14:56:28.309Z",
+  "updated": "2026-12-07T13:02:12.916Z",
   "svelte_range": "^5.25.0",
-  "kit_range": "^2.70.0",
+  "kit_range": "^3.5.0",
   "typescript": true,
   "runes": true,
   "last_rune_check_version": "5.0.1"

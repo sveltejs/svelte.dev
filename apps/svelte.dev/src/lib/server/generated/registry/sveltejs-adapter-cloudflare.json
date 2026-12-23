@@ -8,11 +8,11 @@
     "conduitry"
   ],
   "homepage": "https://svelte.dev/docs/kit/adapter-cloudflare",
-  "version": "9.0.1",
-  "downloads": 658617,
+  "version": "10.1.0",
+  "downloads": 623874,
   "github_stars": 20836,
-  "updated": "2026-11-25T20:53:36.324Z",
-  "kit_range": "^3.0.0-next.0",
+  "updated": "2026-12-22T22:23:39.622Z",
+  "kit_range": "^3.4.0",
   "typescript": true,
   "runes": false,
   "last_rune_check_version": "7.0.1"

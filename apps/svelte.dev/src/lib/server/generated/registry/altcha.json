@@ -6,11 +6,11 @@
     "ovx"
   ],
   "homepage": "https://altcha.org",
-  "version": "3.8.0",
-  "downloads": 388690,
-  "github_stars": 2942,
-  "updated": "2026-12-02T06:11:38.442Z",
-  "svelte_range": "^5.57.0",
+  "version": "3.9.1",
+  "downloads": 435350,
+  "github_stars": 2988,
+  "updated": "2026-12-19T23:35:58.229Z",
+  "svelte_range": "^5.60.2",
   "typescript": true,
   "runes": false,
   "last_rune_check_version": "1.4.2"

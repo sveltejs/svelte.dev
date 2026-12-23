@@ -6,10 +6,10 @@
     "bekacru"
   ],
   "homepage": "https://better-auth.com",
-  "version": "1.7.29",
-  "downloads": 20945482,
+  "version": "1.7.31",
+  "downloads": 22230493,
   "github_stars": 31000,
-  "updated": "2026-11-28T16:30:57.817Z",
+  "updated": "2026-12-18T19:08:40.397Z",
   "svelte_range": "^4.0.0 || ^5.0.0",
   "kit_range": "^2.0.0 || ^3.0.0",
   "typescript": true,

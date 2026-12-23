@@ -6,10 +6,10 @@
     "inokawa"
   ],
   "homepage": "https://github.com/inokawa/virtua#readme",
-  "version": "0.56.0",
-  "downloads": 1820431,
+  "version": "0.56.1",
+  "downloads": 1766409,
   "github_stars": 3448,
-  "updated": "2026-11-25T09:48:35.588Z",
+  "updated": "2026-12-18T11:12:14.688Z",
   "svelte_range": ">=5.0",
   "typescript": true,
   "runes": true,

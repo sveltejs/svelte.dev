@@ -6,9 +6,9 @@
     "aws-amplifygen3-engg"
   ],
   "homepage": "https://github.com/aws-amplifygen3/amplifygen3/tree/main/packages/adapters/js/packages/sveltekit",
-  "version": "1.0.0",
-  "downloads": 36774,
+  "version": "1.0.1",
+  "downloads": 36753,
   "github_stars": 48,
-  "updated": "2026-11-24T19:34:46.634Z",
+  "updated": "2026-12-21T23:39:11.194Z",
   "kit_range": "^2.0.0 || ^3.0.0"
 }

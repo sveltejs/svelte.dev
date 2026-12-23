@@ -9,10 +9,10 @@
     "uppydev"
   ],
   "homepage": "https://uppy.io",
-  "version": "6.0.1",
-  "downloads": 5057,
+  "version": "6.1.0",
+  "downloads": 5144,
   "github_stars": 30633,
-  "updated": "2026-10-16T12:12:35.648Z",
+  "updated": "2026-12-15T04:17:45.809Z",
   "svelte_range": "^4.0.0 || ^5.0.0",
   "kit_range": "^2.70.2",
   "typescript": true,

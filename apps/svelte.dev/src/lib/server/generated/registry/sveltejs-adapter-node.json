@@ -8,10 +8,10 @@
     "conduitry"
   ],
   "homepage": "https://svelte.dev/docs/kit/adapter-node",
-  "version": "6.0.6",
-  "downloads": 1741366,
+  "version": "6.0.8",
+  "downloads": 1786228,
   "github_stars": 20836,
-  "updated": "2026-11-25T20:53:15.109Z",
+  "updated": "2026-12-22T00:27:24.106Z",
   "kit_range": "^3.0.0-next.0",
   "typescript": true,
   "runes": false,
