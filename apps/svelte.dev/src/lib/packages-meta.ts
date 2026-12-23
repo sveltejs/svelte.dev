@@ -401,6 +401,7 @@ const FEATURED: {
 		description:
 			'SvelteKit has built-in <a href="/docs/kit/remote-functions#form">forms</a>, but you can also use these packages',
 		packages: [
+			{ name: 'svelte-veerswap-address-validator', description: 'Offline multi-chain crypto address and destination-tag/memo form validator action' },
 			{
 				name: 'sveltekit-superforms',
 				description: 'Server-side and client-side form validation library'
