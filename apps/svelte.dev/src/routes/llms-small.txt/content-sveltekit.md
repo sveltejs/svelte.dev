@@ -423,8 +423,8 @@ Use it with a simple form:
 
 ### Progressive enhancement
 
-- Apply `use:enhance` from `$app/forms` to `<form>` to intercept submissions, prevent full reloads, update `form`, `page.form`, `page.status`, reset the form, refresh all data (`refreshAll`), navigate when `action` targets another page (matching native browser behavior), handle redirects, render errors, and restore focus. Do NOT use `onsubmit` event for progressive enhancement.
-- To customize, provide a callback that runs before submit and returns a handler; use `update({ reset?, refreshAll?, navigate? })` for default logic or `applyAction(result)` to apply form data without full refresh.
+- Apply `{@attach enhance()}` from `$app/forms` to `<form>` to intercept submissions, prevent full reloads, update `form`, `page.form`, `page.status`, reset the form, refresh all data (`refreshAll`), navigate when `action` targets another page (matching native browser behavior), handle redirects, render errors, and restore focus. Do NOT use `onsubmit` event for progressive enhancement.
+- To customize, pass `enhance` a callback that runs before submit and returns a handler; use `update({ reset?, refreshAll?, navigate? })` for default logic or `applyAction(result)` to apply form data without full refresh.
 - You can also write your own `onsubmit` listener using `fetch`, then `deserialize` the response and `applyAction`/`refreshAll`; do NOT use `JSON.parse` for action responses.
 
 ```svelte
@@ -434,7 +434,7 @@ Use it with a simple form:
 	let { form }: PageProps = $props();
 </script>
 
-<form method="POST" use:enhance>
+<form method="POST" {@attach enhance()}>
 	<!-- form content -->
 </form>
 ```
@@ -951,7 +951,7 @@ The following are HTML attributes you can put on any HTML element (or parent ele
   <script>
     import { enhance } from '$app/forms';
   </script>
-  <form method="POST" use:enhance>
+  <form method="POST" {@attach enhance()}>
   ```
 
 ### Imports from `$app/navigation`

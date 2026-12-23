@@ -18,19 +18,19 @@ Import the `enhance` function from `$app/forms`...
 </script>
 ```
 
-...and add the `use:enhance` directive to the `<form>` elements:
+...and [attach](/docs/svelte/@attach) it to the `<form>` elements:
 
 ```svelte
 /// file: src/routes/+page.svelte
-<form method="POST" action="?/create" +++use:enhance+++>
+<form method="POST" action="?/create" +++{@attach enhance()}+++>
 ```
 
 ```svelte
 /// file: src/routes/+page.svelte
-<form method="POST" action="?/delete" +++use:enhance+++>
+<form method="POST" action="?/delete" +++{@attach enhance()}+++>
 ```
 
-And that's all it takes! Now, when JavaScript is enabled, `use:enhance` will emulate the browser-native behaviour except for the full-page reloads. It will:
+And that's all it takes! Now, when JavaScript is enabled, `enhance` will emulate the browser-native behaviour except for the full-page reloads. It will:
 
 - update the `form` prop
 - reset the `<form>` element
