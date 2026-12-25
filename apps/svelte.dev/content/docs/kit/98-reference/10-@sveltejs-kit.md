@@ -485,7 +485,7 @@ read?: (details: { config: Record<string, any>; route: { id: string } }) => bool
 
 </div>
 
-Test support for `read` from `$app/server`.
+Test support for `read` from `$app/server`. Called during dev when a route that isn't prerendered uses `read`.
 
 </div>
 </div>
