@@ -109,6 +109,10 @@ function blockquote(this: marked.Renderer, token: marked.Tokens.Blockquote) {
 const docs_markdown = new marked.Marked({
 	renderer: {
 		blockquote,
+		// docs can mention tags like `<title>`, which would otherwise swallow the rest of the page
+		html({ text }) {
+			return escape_html(text);
+		},
 		code({ text, lang = '' }) {
 			const { source, options } = parse_options(text, lang);
 			const { name, ext } = split_filename(options.file);
