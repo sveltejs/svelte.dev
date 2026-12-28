@@ -91,7 +91,7 @@ _Productivity and Everything Else_
 - [Webdesq Office](https://webdesq.net/) is an open source, privacy friendly office suite that runs entirely in your browser
 - [Sling](https://slingfiles.vercel.app) sends photos, videos and files between your phone and laptop by scanning a QR code
 - [hui](https://github.com/p-arndt/hui) is an open source desktop SSH client with tabs, split panes and a remote file editor, built with Wails
-- [Strata](https://frstudios.co.ke/applications/strata) is a visual architecture studio that maps your Drizzle schemas and Cloudflare resources on an interactive canva
+- [Strata](https://frstudios.co.ke/applications/strata) is a visual architecture studio that maps your Drizzle schemas and Cloudflare resources on an interactive canvas
 - [Pocket Print for Xiaomi](https://khromov.github.io/mi-photo-printer-studio-web/) prints pictures on the Xiaomi 1S Zink printer straight from your browser using Web Serial
 
 ### Learning Resources
@@ -152,6 +152,7 @@ _Data, State and i18n_
 _Custom Renderers and Email_
 
 - [opentui-svelte](https://github.com/paoloricciuti/opentui-svelte) uses the new custom renderer API to build terminal UIs with opentui
+- [svarness](https://svarness.com/) is an open source, extensible AI coding agent for the terminal, built on opentui-svelte
 - [svelte-audio-renderer](https://yuki0418.github.io/svelte-audio-renderer/) lets you use the Web Audio API with element syntax
 - [Mailemon](https://mailemon.senly.dev/docs/) builds HTML emails with Svelte components and plain CSS, with a live preview of how Gmail and Outlook render them
 
