@@ -181,7 +181,6 @@
 			overflow: hidden;
 			margin: calc(0.5 * var(--sk-line-height-body)) 0;
 			/* background: var(--sk-bg-3); */
-			container-type: inline-size;
 
 			@media (min-width: 47.9375em) {
 				margin: var(--sk-line-height-body) 0;
