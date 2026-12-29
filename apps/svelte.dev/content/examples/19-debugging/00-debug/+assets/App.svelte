@@ -8,6 +8,6 @@
 <input bind:value={user.firstname} />
 <input bind:value={user.lastname} />
 
-{@debug user}
+{$inspect(user)}
 
 <h1>Hello {user.firstname}!</h1>
