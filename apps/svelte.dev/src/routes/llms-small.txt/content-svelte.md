@@ -4,9 +4,10 @@ You **MUST** use the Svelte 5 API unless explicitly tasked to write Svelte 4 syn
 
 - to mark something a state you use the `$state` rune, e.g. instead of `let count = 0` you do `let count = $state(0)`
 - to mark something as a derivation you use the `$derived` rune, e.g. instead of `$: double = count * 2` you do `const double = $derived(count * 2)`
-- to create a side effect you use the `$effect` rune, e.g. instead of `$: console.log(double)`you do`$effect(() => console.log(double))`
+- to create a side effect you use the `$effect` rune, e.g. instead of `$: console.log(double)` you do `$effect(() => console.log(double))`
 - to create component props you use the `$props` rune, e.g. instead of `export let foo = true; export let bar;` you do `let { foo = true, bar } = $props();`
-- when listening to dom events do not use colons as part of the event name anymore, e.g. instead of `<button on:click={...} />` you do `<button onclick={...} />`
+- when listening to DOM events do not use colons as part of the event name anymore, e.g. instead of `<button on:click={...} />` you do `<button onclick={...} />`
+- use `{@attach ...}` instead of `use:action`, `{let ...}` / `{const ...}` declaration tags instead of `{@const ...}`, and `class` objects/arrays instead of `class:` directives
 
 ### What are runes?
 
@@ -71,6 +72,14 @@ person = { name: 'Heraclitus', age: 50 }; // Correct way to update
 
 - **ONLY** use this if you are told there's a problem with passing reactive proxies to external APIs.
 
+### $state.eager
+
+- When using `await` expressions, state updates are synchronized so UI waits for async work to finish. Use `$state.eager(value)` sparingly when you need immediate UI feedback in response to user actions (e.g. updating active nav links while loading):
+
+```svelte
+<a href="/about" aria-current={$state.eager(pathname) === '/about' ? 'page' : null}>about</a>
+```
+
 ### Passing state into functions
 
 - Pass-by-Value Semantics: Use getter functions to ensure functions access the current value of reactive state. For example:
@@ -123,25 +132,26 @@ person = { name: 'Heraclitus', age: 50 }; // Correct way to update
 
 #### Overriding derived values
 
-- You can reassign a derived value for features like optimistic UI. It will go back to the `$derived` value once an update in its dependencies happen. For example:
+- You can reassign a derived value for features like optimistic UI. It will go back to the `$derived` value once an update in its dependencies happens. For example:
 
 ```svelte
 <script>
-  let post = $props().post;
+  let { post, like } = $props();
   let likes = $derived(post.likes);
   async function onclick() {
     likes += 1;
-    try { await post.like(); } catch { likes -= 1; }
+    try { await like(); } catch { likes -= 1; }
   }
 </script>
 ```
 
 - Do **NOT** try to override derived state via effects; instead, reassign directly when needed.  
-  _In Svelte 4 you could use `$:` for that, e.g. `$: likes = post.likes; likes = 1`, now use the `$derived` instead, e.g. `let likes = $derived(post.likes); likes = 1;`._
+  _In Svelte 4 you could use `$:` for that, e.g. `$: likes = post.likes; likes = 1`, now use `$derived` instead, e.g. `let likes = $derived(post.likes); likes = 1;`._
+- Unlike `$state`, `$derived` values are not converted to deeply reactive proxies; destructuring a `$derived` (e.g. `let { a, b } = $derived(stuff())`) keeps each destructured variable reactive.
 
 ### $effect
 
-- `$effect` executes functions when reactive state changes. For example:
+- `$effect` executes functions when reactive state changes (browser-only; does not run during SSR). For example:
 
 ```svelte
 <script>
@@ -153,7 +163,7 @@ person = { name: 'Heraclitus', age: 50 }; // Correct way to update
 ```
 
 - Do **NOT** use `$effect` for state synchronization; instead, use it only for side effects like logging or DOM manipulation.  
-  _In Svelte 4, you used reactive statements (`$:`) for similar tasks, .e.g `$: console.log(size)`; now use the `$effect` rune instead, e.g. `$effect(() => console.log(size))` ._
+  _In Svelte 4, you used reactive statements (`$:`) for similar tasks, e.g. `$: console.log(size)`; now use the `$effect` rune instead, e.g. `$effect(() => console.log(size))`._
 
 #### Understanding lifecycle (for $effect)
 
@@ -169,7 +179,7 @@ person = { name: 'Heraclitus', age: 50 }; // Correct way to update
 </script>
 ```
 
-- **Directive:** Do **NOT** ignore cleanup; instead, always return a teardown function when needed.
+- Do **NOT** ignore cleanup; instead, always return a teardown function when needed.
 
 #### $effect.pre
 
@@ -188,18 +198,21 @@ person = { name: 'Heraclitus', age: 50 }; // Correct way to update
 
 #### $effect.tracking
 
-- `$effect.tracking` indicates if code is running inside a reactive context. For example:
+- `$effect.tracking` indicates whether code is running inside a tracking context (such as an effect or template). For example:
 
 ```svelte
 <script>
   $effect(() => {
-    console.log('Inside effect, tracking:', $effect.tracking());
+    console.log('Inside effect, tracking:', $effect.tracking()); // true
   });
 </script>
 ```
 
-- Do **NOT** misuse tracking information outside its intended debugging context; instead, use it to enhance reactive debugging.  
-  _In Svelte 4, no equivalent existed; now this feature offers greater insight into reactivity._
+- Intended for building reactive abstractions like `createSubscriber` (for debugging reactivity, use `$inspect` / `$inspect.trace` instead).
+
+#### $effect.pending
+
+- When using `await` expressions, `$effect.pending()` returns the number of pending promises in the current `<svelte:boundary>` (excluding child boundaries) so you can show loading indicators on subsequent async updates.
 
 #### $effect.root
 
@@ -298,7 +311,7 @@ let { a, b, ...others } = $props();
 
 - **Where you can use await**
   - **Top-level `<script>`**: `await` directly in component script.
-  - **Inside `$derived(...)`**.
+  - **Inside `$derived(...)`**: state read after `await` directly inside the expression is still tracked.
   - **Inside markup**: inline `await` expressions.
 
 ```svelte
@@ -306,58 +319,49 @@ let { a, b, ...others } = $props();
   import { getNumber, isEven, makeDouble } from './number';
 
   let count = $state(0);
-  let double = $derived(await makeDouble(double));
+  let double = $derived(await makeDouble(count));
 </script>
 
-<button onclick={() => count++}>increment<button>
+<button onclick={() => count++}>increment</button>
 
 <p>{await getNumber(count)} * 2 = {double}</p>
-{#if await isEven(id)}
+{#if await isEven(count)}
   <p>even</p>
 {/if}
 ```
 
 - **Enable the feature**
-  - Add `experimental.async: true` to `svelte.config.js`:
+  - Add `compilerOptions.experimental.async: true` in `vite.config.js` (inside `sveltekit(...)` for SvelteKit 3) or `svelte.config.js` (for standalone Svelte):
 
 ```js
-/// file: svelte.config.js
-export default {
-	compilerOptions: {
-		experimental: {
-			async: true
-		}
-	}
-};
+/// file: vite.config.js
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+	plugins: [
+		sveltekit({
+			compilerOptions: {
+				experimental: {
+					async: true
+				}
+			}
+		})
+	]
+});
 ```
 
-- The flag is experimental in 5.36; it will be removed in Svelte 6.
-
-- **Boundary requirement**
-  - You can only use `await` inside a `<svelte:boundary>` that has a `pending` snippet:
-
-```svelte
-<svelte:boundary>
-	<MyApp />
-
-	{#snippet pending()}
-		<p>loading...</p>
-	{/snippet}
-</svelte:boundary>
-```
-
-- Restriction will lift when async SSR is supported.
+- Experimental since 5.36; the flag will be removed in Svelte 6.
 
 #### Behavior
 
-- If an `await` depends on state, Svelte defers UI updates that read that state until the async work finishes.
+- If an `await` depends on state, Svelte defers UI updates that read that state until the async work finishes (synchronized updates). Use `$state.eager(val)` sparingly for immediate feedback.
 - Fast updates can overtake slow ones; results reflect the latest completed work.
 - **Script awaits are normal JS**: sequential unless you parallelize them yourself.
-- **$derived awaits**: first run sequentially, then update independently.
-- Expect an `await_waterfall` warning if you accidentally serialize independent work.
-- Boundary's `pending` snippet shows a loading placeholder while boundary first loads.
-- Use `$effect.pending()` to detect ongoing async work.
-- Errors from `await` bubble to the nearest `<svelte:boundary>` (acts as an error boundary).
+- **`$derived` awaits**: must be pure, expect to be initialized and updated independently, therefore make dependencies explicit by referencing them directly in the `$derived`; expect an `await_waterfall` warning if independent work is serialized.
+- **Loading UI**: Optionally wrap content in `<svelte:boundary>` with a `pending` snippet for initial load; use `$effect.pending()` to detect subsequent async work, and `settled()` from `svelte` to await completion of the current update.
+- **SSR & hydration**: Async SSR is supported via `await render(App)` from `svelte/server` (handled automatically by SvelteKit). Use `hydratable(key, fn)` from `svelte` to serialize server-fetched data and avoid re-running async work during hydration.
+- Errors from `await` bubble to the nearest `<svelte:boundary>`.
 
 ### {#snippet ...}
 
@@ -429,8 +433,8 @@ export default {
 - **Slot-like Behavior:**  
   Snippets declared inside component tags become implicit props (akin to slots) for the component.  
   _Svelte 4 used slots for this, e.g. `<Component><p slot="x" let:y>hi {y}</p></Component>`; now use snippets instead, e.g. `<Component>{#snippet x(y)}<p>hi {y}</p>{/snippet}</Component>`._
-- **Content Fallback:**  
-  Content not wrapped in a snippet declaration becomes the `children` snippet, rendering as fallback content.  
+- **Implicit `children` Snippet:**  
+  Content inside component tags not wrapped in a snippet declaration becomes the `children` snippet prop. Use `{@render children?.()}` when the snippet prop is optional.  
   _Example:_
   ```svelte
   <!-- App.svelte -->
@@ -439,8 +443,9 @@ export default {
   <script>
     let { children } = $props();
   </script>
-  <button>{@render children()}</button>
+  <button>{@render children?.()}</button>
   ```
+- **Exporting Snippets:** Top-level snippets that don't reference non-module `<script>` state can be exported from `<script module>`.
 
 ### Typing snippets
 
@@ -474,36 +479,75 @@ export default {
 
 ### <svelte:boundary>
 
-- Use error boundary tags to prevent rendering errors in a section from crashing the whole app.
+- Use `<svelte:boundary>` to provide initial loading UI for `await` expressions (`pending` snippet) and catch rendering/effect errors (`failed` snippet and/or `onerror` handler) without crashing the whole app.
   _Example:_
 
   ```svelte
   <svelte:boundary onerror={(error, reset) => console.error(error)}>
     <FlakyComponent />
-  </svelte:boundary>
-  ```
-
-- **Failed Snippet for Fallback UI:**  
-  Providing a `failed` snippet renders fallback content when an error occurs and supplies a `reset` function.  
-  _Example:_
-
-  ```svelte
-  <svelte:boundary>
-    <FlakyComponent />
+    {#snippet pending()}
+      <p>loading...</p>
+    {/snippet}
     {#snippet failed(error, reset)}
       <button onclick={reset}>Oops! Try again</button>
     {/snippet}
   </svelte:boundary>
   ```
 
+- Errors in event handlers or `setTimeout` are not caught by boundaries. On the server, `render(...)` supports `transformError` (configured automatically by SvelteKit via `handleError`) to handle errors in boundaries with a `failed` snippet.
+
+### {@attach ...} (Attachments)
+
+- Reactive functions that run in an effect when an element mounts or reactive state read inside them updates, optionally returning a cleanup function. Preferred over legacy `use:action`.
+
+```svelte
+<script>
+  function tooltip(content) {
+    return (element) => {
+      const tip = tippy(element, { content });
+      return () => tip.destroy();
+    };
+  }
+</script>
+<button {@attach enabled && tooltip(content)}>Hover me</button>
+```
+
+- Attachments work on components when props are spread (`<button {...props}>`); use `fromAction` from `svelte/attachments` to convert legacy actions.
+
+### {let ...} / {const ...} (Declaration tags)
+
+- Define local variables (including `$state` and `$derived`) anywhere in markup; preferred over legacy `{@const ...}`:
+
+```svelte
+<script>
+  let { multiplier } = $props();
+</script>
+
+{#each boxes as box}
+  {const area = $derived(box.width * box.height * multiplier)}
+  <p>{area}</p>
+{/each}
+```
+
+- Note that it is NOT reactive by default, you need to wrap initializers with `$derived` or `$state` if you want it to be.
+
+### Context (`createContext`)
+
+- Prefer `createContext<T>()` from `svelte` (returns `[get, set, has]`) over `setContext`/`getContext` for type-safe component-tree state without keys or SSR cross-request leaks:
+
+```ts
+import { createContext } from 'svelte';
+export const [getUser, setUser] = createContext<User>();
+```
+
 ### class
 
-- Svelte 5 allows objects for conditional class assignment using truthy keys. It closely follows the `clsx` syntax  
+- Svelte 5 allows objects and arrays for conditional class assignment following `clsx` syntax (type props with `ClassValue` from `svelte/elements`). Prefer the `class` attribute over the `class:` directive.  
   _Example:_
 
 ```svelte
 <script>
-  let { cool } = $props();
+  let { cool, class: className } = $props();
 </script>
-<div class={{ cool, lame: !cool }}>Content</div>
+<div class={[{ cool, lame: !cool }, className]}>Content</div>
 ```

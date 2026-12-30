@@ -99,8 +99,8 @@ Creates a `Readable` store that allows reading by subscription.
 
 ```dts
 function readable<T>(
-	value?: T | undefined,
-	start?: StartStopNotifier<T> | undefined
+	value?: T,
+	start?: StartStopNotifier<T>
 ): Readable<T>;
 ```
 
@@ -123,6 +123,23 @@ function readonly<T>(store: Readable<T>): Readable<T>;
 
 
 ## toStore
+
+Create a store from a function that returns state, and (to make a writable store), an
+optional second function that sets state.
+
+```ts
+import { toStore } from 'svelte/store';
+
+let count = $state(0);
+
+const store = toStore(() => count, (v) => (count = v));
+```
+
+The store updates when state that `get` reads changes. If `get` returns a `$state` object
+without reading its properties, such as `() => state`, then changing a property with
+`state.nested = value` does not update the store, because `get` still returns the same object.
+To update the store when a nested property changes, read that property in `get`, for example
+with `toStore(() => $state.snapshot(state))`.
 
 <div class="ts-block">
 
@@ -153,8 +170,8 @@ Create a `Writable` store that allows both updating and reading by subscription.
 
 ```dts
 function writable<T>(
-	value?: T | undefined,
-	start?: StartStopNotifier<T> | undefined
+	value?: T,
+	start?: StartStopNotifier<T>
 ): Writable<T>;
 ```
 

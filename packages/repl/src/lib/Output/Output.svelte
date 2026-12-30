@@ -34,6 +34,9 @@
 		workspace
 	}: Props = $props();
 
+	let viewer: Viewer;
+	let spinning = $state(false);
+
 	let view: 'result' | 'js' | 'css' | 'ast' = $state('result');
 
 	const js: File = {
@@ -189,6 +192,18 @@
 			<button aria-current="true">Markdown</button>
 		{:else}
 			<button aria-current={view === 'result'} onclick={() => (view = 'result')}>Result</button>
+			<button
+				class={['reload', { active: view === 'result' }]}
+				aria-label="Reload result"
+				title="Reload result"
+				onclick={() => {
+					view = 'result';
+					viewer.reload();
+					spinning = true;
+				}}
+			>
+				<span class={['icon', { spinning }]} onanimationend={() => (spinning = false)}></span>
+			</button>
 			<button aria-current={view === 'js'} onclick={() => (view = 'js')}>JS output</button>
 			<button aria-current={view === 'css'} onclick={() => (view = 'css')}>CSS output</button>
 			<button aria-current={view === 'ast'} onclick={() => (view = 'ast')}>AST output</button>
@@ -199,6 +214,7 @@
 <!-- component viewer -->
 <div class="tab-content" class:visible={!is_markdown && view === 'result'}>
 	<Viewer
+		bind:this={viewer}
 		bind:error={runtimeError}
 		{status}
 		{relaxed}
@@ -275,12 +291,43 @@
 		padding: 0 1rem;
 		border-radius: 0;
 
-		&[aria-current='true'] {
+		&[aria-current='true'],
+		&.active {
 			border-bottom-color: var(--sk-fg-accent);
 		}
 
 		&:focus-visible {
 			outline-offset: -2px;
+		}
+
+		&.reload {
+			width: 2.6rem;
+			height: 100%;
+			margin-left: -1rem;
+			vertical-align: bottom;
+
+			.icon {
+				background: currentColor;
+				mask: url(icons/refresh) 50% 50% no-repeat;
+				mask-size: 1.6rem;
+
+				/* otherwise the icon is invisible in high contrast mode */
+				@media (forced-colors: active) {
+					background: ButtonText;
+				}
+			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				.spinning {
+					animation: spin 0.2s ease-out;
+				}
+			}
+		}
+	}
+
+	@keyframes spin {
+		to {
+			transform: rotate(360deg);
 		}
 	}
 
