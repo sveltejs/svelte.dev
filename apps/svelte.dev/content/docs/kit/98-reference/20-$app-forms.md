@@ -65,7 +65,11 @@ function deserialize<
 
 ## enhance
 
-This action enhances a `<form>` element that otherwise would work without JavaScript.
+Enhances a `<form>` element that otherwise would work without JavaScript.
+
+```svelte
+<form method="POST" {@attach enhance()}>
+```
 
 The `submit` function is called upon submission with the given FormData and the `action` that should be triggered.
 If `cancel` is called, the form will not be submitted.
@@ -93,8 +97,21 @@ function enhance<
 	Success extends Record<string, unknown> | undefined,
 	Failure extends Record<string, unknown> | undefined
 >(
+	submit?: SubmitFunction<Success, Failure> | undefined
+): Attachment<HTMLFormElement>;
+```
+
+</div>
+
+<div class="ts-block">
+
+```dts
+function enhance<
+	Success extends Record<string, unknown> | undefined,
+	Failure extends Record<string, unknown> | undefined
+>(
 	form_element: HTMLFormElement,
-	submit?: SubmitFunction<Success, Failure>
+	submit?: SubmitFunction<Success, Failure> | undefined
 ): {
 	destroy(): void;
 };
@@ -108,11 +125,11 @@ function enhance<
 
 When calling a form action via fetch, the response will be one of these shapes.
 ```svelte
-<form method="post" use:enhance={() => {
+<form method="post" {@attach enhance(() => {
 	return ({ result }) => {
 		// result is of type ActionResult
 	};
-}}
+})}>
 ```
 
 Success and failure results carry the root-relative `pathname + search` of the action URL, with

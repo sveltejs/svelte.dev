@@ -30,7 +30,7 @@
 		theme: 'light' | 'dark';
 		/** The current bundler. Takes precedence over REPL context, if set */
 		bundler?: Bundler;
-		/** Called everytime a log is pushed. If this is set, the built-in console coming with the Viewer isn't shown */
+		/** Called every time a log is pushed. If this is set, the built-in console coming with the Viewer isn't shown */
 		onLog?: ((logs: Log[]) => void) | undefined;
 	}
 
@@ -120,6 +120,14 @@
 			proxy?.iframe_command('set_theme', { theme });
 		}
 	});
+
+	export function reload() {
+		ready = false;
+
+		// re-inserting the iframe stops any timers the app left running. Resetting
+		// `srcdoc` would too, but adds a history entry that breaks the back button
+		iframe!.replaceWith(iframe!);
+	}
 
 	async function apply_bundle(bundle: BundleResult | null) {
 		if (!bundle) return;

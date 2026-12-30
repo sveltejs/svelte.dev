@@ -7,7 +7,8 @@ const aliases: Record<string, string> = {
 	'kit/env-dynamic-private': 'kit/env-private',
 	'kit/env-static-public': 'kit/env-public',
 	'kit/env-dynamic-public': 'kit/env-public',
-	'kit/invalidate-all': 'kit/refresh-all'
+	'kit/invalidate-all': 'kit/refresh-all',
+	'kit/customizing-use-enhance': 'kit/customizing-enhance'
 };
 
 export async function load({ url, params }) {

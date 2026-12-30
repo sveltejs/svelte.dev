@@ -13,19 +13,26 @@ on:
         required: true
         type: string
 
-env:
-  BRANCH: preview-${{ inputs.repo }}-${{ inputs.pr }}
-
 permissions:
   contents: write
 
 jobs:
   Sync:
     runs-on: ubuntu-latest
+    env:
+      REPO: ${{ inputs.repo }}
+      PR: ${{ inputs.pr }}
     steps:
+      - name: Validate inputs
+        run: |
+          [[ "$REPO" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid repo" >&2; exit 1; }
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "Invalid pr" >&2; exit 1; }
+
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Delete branch
-        run: git push origin :${{ env.BRANCH }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ":refs/heads/preview-$REPO-$PR"

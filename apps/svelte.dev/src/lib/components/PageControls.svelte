@@ -23,8 +23,8 @@
 		<Icon name="edit" /> Edit this page on GitHub
 	</a>
 	{#if llms}
-		<a href={page.url.pathname.replace(/\/$/, '') + '/llms.txt'}>
-			<Icon name="contents" /> llms.txt
+		<a href={page.url.pathname.replace(/\/$/, '') + '.md'}>
+			<Icon name="contents" /> View as Markdown
 		</a>
 	{/if}
 </p>

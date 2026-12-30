@@ -18,14 +18,14 @@
 	<form
 		method="POST"
 		action="?/create"
-		use:enhance={() => {
+		{@attach enhance(() => {
 			creating = true;
 
 			return async ({ update }) => {
 				await update();
 				creating = false;
 			};
-		}}
+		})}
 	>
 		<label>
 			add a todo:
@@ -45,13 +45,13 @@
 				<form
 					method="POST"
 					action="?/delete"
-					use:enhance={() => {
+					{@attach enhance(() => {
 						deleting = [...deleting, todo.id];
 						return async ({ update }) => {
 							await update();
 							deleting = deleting.filter((id) => id !== todo.id);
 						};
-					}}
+					})}
 				>
 					<input type="hidden" name="id" value={todo.id} />
 					<span>{todo.description}</span>

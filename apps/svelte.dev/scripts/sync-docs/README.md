@@ -97,7 +97,30 @@ Then, go to `https://github.com/<ORG>/<REPO>/settings/secrets/actions`, click 'N
 
 ## Previews
 
-Preview deployments will be created for pull requests to external repos that result in documentation changes. In the external repo, add a `.github/workflows/docs-preview-create-request.yml` workflow...
+On Svelte and SvelteKit pull requests, **Documentation: no changes** means the bot didn’t detect a change to the docs. It doesn’t mean the bot compared two rendered sites. Before starting the [preview workflow](../../../../.github/workflows/docs-preview-create.yml), it checks the PR’s changed paths, including both sides of renames, for:
+
+- anything under `documentation/docs/`, regardless of file extension
+- files under `packages/*/messages/`, `packages/*/types/` or `packages/*/src/types/`
+- declarations matching `packages/*/*.d.ts`
+
+If the bot can’t check the full diff, it requests a preview rather than risk skipping one. The workflow can also report no changes after syncing.
+
+**Expected a preview?** Mention the changed file in a PR comment and explain which docs page it affects. That gives maintainers an example to use when updating the rules.
+
+### Maintaining preview detection
+
+When changing [how docs are generated](./index.ts), check two independent rules:
+
+1. **Should a preview run?** Update `docsInput` in the docs bot if a new file or directory can affect the output. For example, if the generator starts reading types directly from source instead of bundled declarations, include those source paths. Test a PR that changes only the new input.
+2. **Which pages should the summary link to?** Update `docsPage` in the PR summary bot when routes, filenames or generated pages change. For example, switching from `.md` to `.svx` under `documentation/docs/` would already trigger a build, but the page matcher would need to recognize `.svx`. New SvelteKit warning pages would need a mapping from message files to their public URLs.
+
+If a page can’t be identified, the summary can still link to the preview root. A missing build trigger, on the other hand, prevents a preview entirely.
+
+### Legacy workflow setup
+
+Svelte and SvelteKit use GitHub Apps instead of the following per-repository workflows.
+
+In the external repo, add a `.github/workflows/docs-preview-create-request.yml` workflow...
 
 ```yml
 # https://github.com/sveltejs/svelte.dev/blob/main/apps/svelte.dev/scripts/sync-docs/README.md
@@ -162,4 +185,4 @@ jobs:
 
 These use the same `SYNC_REQUEST_TOKEN` as above.
 
-Inside _this_ repo, the [`docs-preview-create.yml`](../../../../.github/workflows/docs-preview-create.yml) workflow creates a comment on the PR once the branch has been created, inferring the eventual Vercel preview deployment URL. It uses this repo's `COMMENTER_TOKEN` secret, which is a [personal access token](https://github.com/settings/personal-access-tokens/new) with write permissions on issues and pull requests.
+The current [`docs-preview-create.yml`](../../../../.github/workflows/docs-preview-create.yml) workflow sends `request-preview-comment` or `docs-unaffected` events to the docs bot. The workflow itself doesn’t post PR comments.

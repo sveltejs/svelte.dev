@@ -1,26 +1,14 @@
 // @ts-check
 import { Jimp } from 'jimp';
-import { stat, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { is_blank } from './utils.js';
+import { is_blank, update_supporters } from './utils.js';
 
-const force = process.env.FORCE_UPDATE === 'true';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(__dirname, '../src/routes/_home/Supporters/donors.js');
-
-try {
-	if (!force && (await stat(out))) {
-		const relative = path.relative(process.cwd(), out);
-		console.info(`[update/donors] ${relative} exists. Skipping`);
-		process.exit(0);
-	}
-} catch {
+await update_supporters('donors', async () => {
 	const MAX = 48;
 	const SIZE = 128;
 
 	const res = await fetch('https://opencollective.com/svelte/members/all.json');
+	if (!res.ok) throw new Error(`Could not load donors: ${res.status}`);
+
 	const donors = await res.json();
 
 	if (!Array.isArray(donors)) throw new Error('Expected an array');
@@ -61,13 +49,7 @@ try {
 		sprite.composite(included[i].image, i * SIZE, 0);
 	}
 
-	await sprite.write(
-		// @ts-expect-error
-		fileURLToPath(new URL(`../src/routes/_home/Supporters/donors.jpg`, import.meta.url)),
-		{ quality: 80 }
-	);
-
 	const str = `[\n\t${included.map((a) => `${JSON.stringify(a.backer.name)}`).join(',\n\t')}\n]`;
 
-	writeFile(out, `export default ${str};`);
-}
+	return { sprite, list: `export default ${str};` };
+});
