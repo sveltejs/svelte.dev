@@ -1,9 +1,10 @@
+import type { RequestEvent } from './$types';
 import * as cookie from 'cookie';
 import * as session from '#lib/db/session.js';
 import { oauth, storage_key } from '../_config.js';
 import { GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET } from '$app/env/private';
 
-export async function GET({ url }) {
+export async function GET({ url }: RequestEvent): Promise<Response> {
 	// Trade "code" for "access_token"
 	const code = url.searchParams.get('code') || undefined;
 	const params = new URLSearchParams({

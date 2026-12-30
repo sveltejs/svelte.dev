@@ -1,5 +1,8 @@
 import { browser } from '$app/env';
 
+/**
+ * @param {import('./$types').PageLoadEvent} arg0
+ */
 export function load({ data, url }) {
 	// initialize vim with the search param
 	const vim_search_params = url.searchParams.get('vim');

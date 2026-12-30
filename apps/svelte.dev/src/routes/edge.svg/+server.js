@@ -120,6 +120,9 @@ function render(lat, lon, city, country) {
 	`;
 }
 
+/**
+ * @type {import('./$types').RequestHandler}
+ */
 export function GET({ request, url }) {
 	const h = request.headers;
 

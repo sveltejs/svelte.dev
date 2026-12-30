@@ -1,10 +1,11 @@
+import type { EntryGenerator, RequestEvent } from './$types';
 import { error } from '@sveltejs/kit';
 import { docs } from '#lib/server/content.ts';
 import { remove_llm_ignore_blocks, remove_playground_links } from '#lib/server/llms.ts';
 
 export const prerender = true;
 
-export function entries() {
+export function entries(): ReturnType<EntryGenerator> {
 	return Object.keys(docs.pages).map((doc) => {
 		const full = doc.slice(5); // removes 'docs/' prefix
 		const [topic, ...path] = full.split('/');
@@ -15,7 +16,7 @@ export function entries() {
 	});
 }
 
-export function GET({ params }) {
+export function GET({ params }: RequestEvent): Response | Promise<Response> {
 	const page = docs.pages[`docs/${params.topic}/${params.path}`];
 
 	if (!page) {

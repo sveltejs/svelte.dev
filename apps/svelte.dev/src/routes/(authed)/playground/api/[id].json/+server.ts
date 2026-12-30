@@ -1,3 +1,4 @@
+import type { EntryGenerator, RequestEvent } from './$types';
 import { dev } from '$app/env';
 import { client } from '#lib/db/client.js';
 import * as gist from '#lib/db/gist.js';
@@ -9,7 +10,7 @@ export const prerender = 'auto';
 
 const UUID_REGEX = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/;
 
-export async function GET({ fetch, params }) {
+export async function GET({ fetch, params }: RequestEvent): Promise<Response> {
 	const examples: Examples = await fetch('/playground/api/examples/all.json').then((r) => r.json());
 	const example = examples
 		.flatMap((section) => section.examples)
@@ -67,7 +68,7 @@ export async function GET({ fetch, params }) {
 	});
 }
 
-export async function entries() {
+export async function entries(): Promise<Awaited<ReturnType<EntryGenerator>>> {
 	return examples
 		.flatMap((section) => section.children)
 		.map((example) => ({ id: example.slug.split('/').pop()! }));

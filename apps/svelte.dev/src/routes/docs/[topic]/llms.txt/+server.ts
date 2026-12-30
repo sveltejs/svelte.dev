@@ -1,3 +1,4 @@
+import type { EntryGenerator, RequestEvent } from './$types';
 import { error } from '@sveltejs/kit';
 import {
 	generate_llm_content,
@@ -9,13 +10,13 @@ import { topics } from '#lib/topics.ts';
 
 export const prerender = true;
 
-export function entries() {
+export function entries(): ReturnType<EntryGenerator> {
 	return topics.map((topic) => {
 		return { topic: topic.slug };
 	});
 }
 
-export function GET({ params }) {
+export function GET({ params }: RequestEvent): Response | Promise<Response> {
 	const topic = topics.find((s) => s.slug === params.topic);
 
 	if (!topic) {

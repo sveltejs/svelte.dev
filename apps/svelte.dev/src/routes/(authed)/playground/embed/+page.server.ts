@@ -1,6 +1,7 @@
+import type { PageServerLoadEvent } from './$types';
 import { redirect } from '@sveltejs/kit';
 
-export function load({ url }) {
+export function load({ url }: PageServerLoadEvent) {
 	if (url.searchParams.has('example')) {
 		redirect(307, construct_embed_url(url.searchParams, 'example'));
 	} else if (url.searchParams.has('gist')) {

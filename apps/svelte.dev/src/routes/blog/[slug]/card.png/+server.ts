@@ -1,3 +1,4 @@
+import type { EntryGenerator, RequestEvent } from './$types';
 import { render } from 'svelte/server';
 import { Resvg } from '@resvg/resvg-js';
 import { error } from '@sveltejs/kit';
@@ -17,7 +18,7 @@ export const config: ServerlessConfig = {
 	}
 };
 
-export function entries() {
+export function entries(): ReturnType<EntryGenerator> {
 	return blog_posts.map((post) => ({
 		slug: post.slug.slice(5) // remove 'blog/' prefix
 	}));
@@ -56,7 +57,7 @@ const width = 1200;
 const dm_serif_display = await read(DMSerifDisplay).arrayBuffer();
 const fira_sans = await read(FiraSans).arrayBuffer();
 
-export async function GET({ params }) {
+export async function GET({ params }: RequestEvent): Promise<Response> {
 	const post = blog_posts.find((post) => post.slug === `blog/${params.slug}`);
 
 	if (!post) error(404);
