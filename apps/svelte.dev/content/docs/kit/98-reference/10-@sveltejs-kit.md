@@ -908,6 +908,26 @@ Generate a fallback page for a static webserver to use when no route is matched.
 <div class="ts-block-property">
 
 ```dts
+generateErrorPage: (dest: string) => Promise<void>;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- <span class="tag since">available since</span> v3.8.0
+
+</div>
+
+Generate a static page for a webserver to use when nothing matches the requested URL, by rendering the root `+error.svelte` with a 404 status.
+Unlike the page created by `generateFallback`, it contains the rendered HTML and the data of the root layout.
+
+</div>
+</div>
+
+<div class="ts-block-property">
+
+```dts
 generateEnvModule: () => void;
 ```
 
@@ -1059,6 +1079,27 @@ writePrerendered: (dest: string) => string[];
 </div>
 
 Write prerendered files to `dest`.
+
+</div>
+</div>
+
+<div class="ts-block-property">
+
+```dts
+movePrerendered: (dest: string) => void;
+```
+
+<div class="ts-block-property-details">
+
+<div class="ts-block-property-bullets">
+
+- `dest` the destination folder
+- <span class="tag since">available since</span> v3.8.0
+
+</div>
+
+Move prerendered files to `dest`. This is much faster than `writePrerendered` if there are many pages, but they are no longer in SvelteKit's
+output directory afterwards. The adapter must therefore handle `vite preview` itself if the app is meant to be previewed.
 
 </div>
 </div>
