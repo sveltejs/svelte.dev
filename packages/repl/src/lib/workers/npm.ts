@@ -62,28 +62,22 @@ export async function load_svelte(version: string) {
 		// do nothing
 	}
 
-	let can_use_custom_renderer = false;
-
-	try {
-		// use `compile` rather than `compileModule`, since the option only affects components
-		svelte.compile('', {
-			generate: 'client',
-			experimental: {
-				// @ts-ignore not available in older versions
-				customRenderer: true
-			}
-		});
-
-		can_use_custom_renderer = true;
-	} catch (e) {
-		// do nothing
+	// Probe component-only options independently, since compiler versions may support just one.
+	function supports_component_option(option: string) {
+		try {
+			svelte.compile('', { generate: 'client', experimental: { [option]: true } });
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	return {
 		svelte,
 		version,
 		can_use_experimental_async,
-		can_use_custom_renderer
+		can_use_custom_renderer: supports_component_option('customRenderer'),
+		can_use_scoped_component_styles: supports_component_option('scopedComponentStyles')
 	};
 }
 

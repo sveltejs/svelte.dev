@@ -59,12 +59,15 @@ self.addEventListener('message', async (event: MessageEvent<BundleMessageData>) 
 					svelte,
 					version: svelte_version,
 					can_use_experimental_async,
-					can_use_custom_renderer
+					can_use_custom_renderer,
+					can_use_scoped_component_styles
 				} = await get_svelte(event.data.options.svelte_version);
 
 				const options = {
 					...event.data.options,
-					customRenderer: can_use_custom_renderer && !!event.data.options.customRenderer
+					customRenderer: can_use_custom_renderer && !!event.data.options.customRenderer,
+					scopedComponentStyles:
+						can_use_scoped_component_styles && !!event.data.options.scopedComponentStyles
 				};
 
 				current_id = uid;
@@ -107,15 +110,23 @@ function get_svelte(svelte_version: string) {
 	self.postMessage({ type: 'status', message: `fetching svelte@${svelte_version}` });
 	ready_version = svelte_version;
 	ready = load_svelte(svelte_version || 'latest');
-	ready.then(({ version, can_use_experimental_async, can_use_custom_renderer }) => {
-		ready_version = version;
-		self.postMessage({
-			type: 'version',
+	ready.then(
+		({
 			version,
-			supports_async: can_use_experimental_async,
-			supports_custom_renderer: can_use_custom_renderer
-		});
-	});
+			can_use_experimental_async,
+			can_use_custom_renderer,
+			can_use_scoped_component_styles
+		}) => {
+			ready_version = version;
+			self.postMessage({
+				type: 'version',
+				version,
+				supports_async: can_use_experimental_async,
+				supports_custom_renderer: can_use_custom_renderer,
+				supports_scoped_component_styles: can_use_scoped_component_styles
+			});
+		}
+	);
 	return ready;
 }
 
@@ -350,6 +361,13 @@ async function get_bundle(
 				if (options.customRenderer) {
 					// only set when enabled, since the mere presence of the option changes the output
 					compilerOptions.experimental = { ...compilerOptions.experimental, customRenderer: true };
+				}
+
+				if (options.scopedComponentStyles) {
+					compilerOptions.experimental = {
+						...compilerOptions.experimental,
+						scopedComponentStyles: true
+					};
 				}
 
 				if (compilerOptions.fragments == null) {

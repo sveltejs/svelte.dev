@@ -20,7 +20,8 @@ export default class Bundler {
 		onversion?: (
 			version: string,
 			supports_async: boolean,
-			supports_custom_renderer: boolean
+			supports_custom_renderer: boolean,
+			supports_scoped_component_styles: boolean
 		) => void;
 		onerror?: (message: string) => void;
 	}) {
@@ -38,7 +39,8 @@ export default class Bundler {
 				onversion?.(
 					event.data.version,
 					event.data.supports_async,
-					event.data.supports_custom_renderer
+					event.data.supports_custom_renderer,
+					event.data.supports_scoped_component_styles
 				);
 				return;
 			}
