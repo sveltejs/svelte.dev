@@ -148,7 +148,8 @@
 		if (frames.length === 1) return;
 
 		frames = [frames[0]];
-		tinted = false;
+		// if another reload is queued, clicks would reach the app it is about to discard
+		tinted = reload_timeout !== undefined;
 	}
 
 	async function apply_bundle(bundle: BundleResult | null) {
@@ -318,11 +319,13 @@
 		// the load event and the first callback both run before the new app paints,
 		// removing the old iframe that early flashes blank on slow devices
 		const [current] = frames;
-		requestAnimationFrame(() => {
-			requestAnimationFrame(() => {
-				if (frames[0] === current) remove_previous_frame();
-			});
-		});
+		const swap = () => {
+			if (frames[0] === current) remove_previous_frame();
+		};
+		requestAnimationFrame(() => requestAnimationFrame(swap));
+
+		// browsers pause animation frames in offscreen embeds, which would keep both apps running
+		setTimeout(swap, 500);
 	}
 
 	$effect(() => {
@@ -472,6 +475,8 @@
 
 	iframe {
 		position: absolute;
+		/* otherwise the new app shows through the old one if its page has no background */
+		background-color: var(--sk-bg-1, white);
 		width: 100%;
 		height: 100%;
 		border: none;
