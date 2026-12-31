@@ -4,8 +4,6 @@ title: {#await ...}
 tags: template-await
 ---
 
-> [!NOTE] When `experimental.async` is enabled, `{#await ...}` blocks are deprecated. Use [`await` expressions](await-expressions) instead.
-
 ```svelte
 <!--- copy: false  --->
 {#await expression}...{:then name}...{:catch name}...{/await}

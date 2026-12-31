@@ -30,7 +30,13 @@ Animates a `blur` filter alongside an element's opacity.
 ```dts
 function blur(
 	node: Element,
-	{ delay, duration, easing, amount, opacity }?: BlurParams
+	{
+		delay,
+		duration,
+		easing,
+		amount,
+		opacity
+	}?: BlurParams | undefined
 ): TransitionConfig;
 ```
 
@@ -85,7 +91,12 @@ function draw(
 	node: SVGElement & {
 		getTotalLength(): number;
 	},
-	{ delay, speed, duration, easing }?: DrawParams
+	{
+		delay,
+		speed,
+		duration,
+		easing
+	}?: DrawParams | undefined
 ): TransitionConfig;
 ```
 
@@ -102,7 +113,7 @@ Animates the opacity of an element from 0 to the current opacity for `in` transi
 ```dts
 function fade(
 	node: Element,
-	{ delay, duration, easing }?: FadeParams
+	{ delay, duration, easing }?: FadeParams | undefined
 ): TransitionConfig;
 ```
 
@@ -119,7 +130,14 @@ Animates the x and y positions and the opacity of an element. `in` transitions a
 ```dts
 function fly(
 	node: Element,
-	{ delay, duration, easing, x, y, opacity }?: FlyParams
+	{
+		delay,
+		duration,
+		easing,
+		x,
+		y,
+		opacity
+	}?: FlyParams | undefined
 ): TransitionConfig;
 ```
 
@@ -136,7 +154,13 @@ Animates the opacity and scale of an element. `in` transitions animate from the 
 ```dts
 function scale(
 	node: Element,
-	{ delay, duration, easing, start, opacity }?: ScaleParams
+	{
+		delay,
+		duration,
+		easing,
+		start,
+		opacity
+	}?: ScaleParams | undefined
 ): TransitionConfig;
 ```
 
@@ -153,7 +177,12 @@ Slides an element in and out.
 ```dts
 function slide(
 	node: Element,
-	{ delay, duration, easing, axis }?: SlideParams
+	{
+		delay,
+		duration,
+		easing,
+		axis
+	}?: SlideParams | undefined
 ): TransitionConfig;
 ```
 

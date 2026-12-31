@@ -10,20 +10,14 @@ title: 'Runtime errors'
 ### async_derived_orphan
 
 ```
-Can only create a `$derived(...)` with an `await` expression during component initialization or in a declaration tag
+Cannot create a `$derived(...)` with an `await` expression outside of an effect tree
 ```
 
-In Svelte there are two types of reaction — [`$derived`](/docs/svelte/$derived) and [`$effect`](/docs/svelte/$effect). Deriveds can normally be created anywhere, because they run _lazily_ and can be [garbage collected](https://developer.mozilla.org/en-US/docs/Glossary/Garbage_collection) if nothing references them. Effects, by contrast, keep running eagerly whenever their dependencies change, until they are destroyed.
+In Svelte there are two types of reaction — [`$derived`](/docs/svelte/$derived) and [`$effect`](/docs/svelte/$effect). Deriveds can be created anywhere, because they run _lazily_ and can be [garbage collected](https://developer.mozilla.org/en-US/docs/Glossary/Garbage_collection) if nothing references them. Effects, by contrast, keep running eagerly whenever their dependencies change, until they are destroyed.
 
 Because of this, effects can only be created inside other effects (or [effect roots](/docs/svelte/$effect#$effect.root), such as the one that is created when you first mount a component) so that Svelte knows when to destroy them.
 
-Some sleight of hand occurs when a derived contains an `await` expression: Since waiting until we read `$derived(await getPromise())` to call `getPromise` would be too late, we use an effect to instead call it proactively, notifying Svelte when the value is available. But since we're using an effect, this can only happen during component initialization or in a [declaration tag](/docs/svelte/declaration-tags).
-
-### bind_device_pixel_content_box_unsupported
-
-```
-`bind:devicePixelContentBoxSize` is not supported by this browser. Use `bind:contentBoxSize` if CSS pixel sizes are sufficient
-```
+Some sleight of hand occurs when a derived contains an `await` expression: Since waiting until we read `{await getPromise()}` to call `getPromise` would be too late, we use an effect to instead call it proactively, notifying Svelte when the value is available. But since we're using an effect, we can only create asynchronous deriveds inside another effect.
 
 ### bind_invalid_checkbox_value
 
@@ -54,18 +48,10 @@ See the [migration guide](/docs/svelte/v5-migration-guide#Components-are-no-long
 ### component_api_invalid_new
 
 ```
-Attempted to instantiate %component% with `new %name%`, which is no longer valid in Svelte 5. Use `mount` or `hydrate` (imported from `svelte`) instead.
+Attempted to instantiate %component% with `new %name%`, which is no longer valid in Svelte 5. If this component is not under your control, set the `compatibility.componentApi` compiler option to `4` to keep it working.
 ```
 
 See the [migration guide](/docs/svelte/v5-migration-guide#Components-are-no-longer-classes) for more information.
-
-### custom_renderer_unsupported_operation
-
-```
-`%operation%` is not supported when rendering with a custom renderer
-```
-
-Some of Svelte's internals only work with the DOM, and are never expected to run while a custom renderer is active — for example, `{@html ...}` and hydration are not available with custom renderers. Reaching one of these code paths indicates a bug in Svelte rather than in your app or renderer, so please [open an issue](https://github.com/sveltejs/svelte/issues) with a reproduction.
 
 ### derived_references_self
 
@@ -110,8 +96,6 @@ Effect cannot be created inside a `$derived` value that was not itself created i
 ```
 
 Effects can only be created while a parent effect is running. This means that they cannot, for example, be created inside an event handler or after an `await` expression (unless the `await` occurs directly inside a component's `<script>` tag, and not inside an async function).
-
-Code at the top level of a `.svelte.js` module or a `<script module>` block runs once, when the module is first imported, rather than while a component is being initialised, so `$effect`, `$effect.pre` and `$inspect` can't be used there either. Move the code into a function and call that from the top level of a component's `<script>` instead.
 
 In very rare cases, it is appropriate to use [`$effect.root`]($effect#$effect.root) so that you can create effects outside the normal component lifecycle.
 
@@ -184,16 +168,8 @@ Cannot commit a fork that was already discarded
 ### fork_timing
 
 ```
-Cannot create or commit a fork inside an effect or when state changes are pending
+Cannot create a fork inside an effect or when state changes are pending
 ```
-
-### get_abort_signal_after_await
-
-```
-`getAbortSignal()` cannot be called after an `await`
-```
-
-Abort signals must be associated with their deriveds/effects as soon as they run — if it happens after an `await`, it's too late. Create the abort signal first, before awaiting anything.
 
 ### get_abort_signal_outside_reaction
 
@@ -226,20 +202,10 @@ This can happen if you render a hydratable on the client that was not rendered o
 Failed to hydrate the application
 ```
 
-### invalid_bundler_config
+### invalid_snippet
 
 ```
-Svelte's DOM operations have not been initialized. This can happen if a bundler incorrectly removes side-effect-only imports. Check the `sideEffects` setting in your package.json
-```
-
-Svelte relies on side-effect-only imports to initialize its DOM operations and enable runtime features. If a library bundles Svelte into its distribution and marks those files as side-effect-free (for example, with `"sideEffects": false` or `"sideEffects": ["**/*.css"]`), the consuming app's bundler may remove these imports.
-
-If you maintain the library, prefer leaving `svelte` external rather than bundling it. If you are using a library that bundles Svelte, ask its maintainers to correct its packaging configuration.
-
-### invalid_snippet_in_custom_renderer
-
-```
-`createRawSnippet` cannot be used with a custom renderer
+Could not `{@render}` snippet due to the expression being `null` or `undefined`. Consider using optional chaining `{@render snippet?.()}`
 ```
 
 ### lifecycle_legacy_only
@@ -260,22 +226,10 @@ Cannot do `bind:%key%={undefined}` when `%key%` has a fallback value
 Rest element properties of `$props()` such as `%property%` are readonly
 ```
 
-### renderer_cannot_cross
-
-```
-Cannot render content belonging to %guest% inside %host%. A custom renderer must define `embed` or `host` to be combined with another renderer
-```
-
 ### rune_outside_svelte
 
 ```
 The `%rune%` rune is only available inside `.svelte` and `.svelte.js/ts` files
-```
-
-### snippet_renderer_mismatch
-
-```
-A snippet created in a component that was compiled without `experimental.customRenderer` cannot be rendered by a custom renderer
 ```
 
 ### state_descriptors_fixed
@@ -448,14 +402,6 @@ Certain functions such as `hydratable` cannot be invoked outside of a `render(..
 
 <!-- This file is generated by scripts/process-messages/index.js. Do not edit! -->
 
-### custom_renderer_unavailable_on_server
-
-```
-You need to specify a custom condition to use a custom renderer in a non-browser environment such as Node. Add the `svelte-custom-renderer` resolve condition (eg. run Node with `--conditions=svelte-custom-renderer`).
-
-If you're using a bundler, add `svelte-custom-renderer` to its list of resolve conditions instead.
-```
-
 ### experimental_async_required
 
 ```
@@ -492,22 +438,10 @@ This error would be thrown in a setup like this:
 
 Here, `List.svelte` is using `{@render children(item)` which means it expects `Parent.svelte` to use snippets. Instead, `Parent.svelte` uses the deprecated `let:` directive. This combination of APIs is incompatible, hence the error.
 
-### invalid_snippet
-
-```
-Could not `{@render}` a non-snippet value
-```
-
 ### invalid_snippet_arguments
 
 ```
 A snippet function was passed invalid arguments. Snippets should only be instantiated via `{@render ...}`
-```
-
-### invalid_snippet_nullish
-
-```
-Could not `{@render}` snippet due to the expression being `null` or `undefined`. Consider using optional chaining `{@render snippet?.()}`
 ```
 
 ### invariant_violation
