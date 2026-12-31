@@ -5,7 +5,15 @@ author: Dani Sandoval
 authorURL: https://dreamindani.com
 ---
 
-Happy New Year, y'all! December was all about cleaning house. Svelte 5.62 deprecates a bunch of legacy syntax (actions, `class:` directives and legacy mode, to name a few) and the CLI got new `sv migrate` tasks to help you move off of them. TypeScript 7 support also landed across SvelteKit, `svelte-check`, the VS Code extension and `@sveltejs/package`.
+Happy New Year, y'all! TypeScript 7 support landed across SvelteKit, `svelte-check`, the VS Code extension and `@sveltejs/package`. December was also about cleaning house: Svelte 5.62 deprecates a bunch of legacy syntax (actions, `class:` directives and legacy mode, to name a few), and the CLI got new migrations to help you move your project forward:
+
+```sh
+npx sv migrate typescript-7
+npx sv migrate class
+npx sv migrate const
+```
+
+Library authors, take note: `sv add` now lets you pick community add-ons from a searchable list, so it's a great time to [create an add-on](https://svelte.dev/docs/cli/community) for your library.
 
 Lots to showcase too... so let's dive in!
 
@@ -32,9 +40,8 @@ For all the bug fixes and performance improvements that went into these releases
 
 ## What's new in SvelteKit
 
-- Netlify: the new `nodeVersion` option lets you pick the Node.js runtime version for your functions (**adapter-netlify@7.1.0**, [Docs](https://svelte.dev/docs/kit/adapter-netlify#Options-nodeVersion), [#17272](https://github.com/sveltejs/kit/pull/17272))
-- `@sveltejs/adapter-server/runtime` now exports `trailingSlashLocation` for adapter authors (**adapter-server@0.2.0**, [#17861](https://github.com/sveltejs/kit/pull/17861))
 - SvelteKit now supports TypeScript 7.1+ and `tsrs` for generating types and validating `tsconfig.json` (**3.5.0**, [#17728](https://github.com/sveltejs/kit/pull/17728))
+- Netlify: the new `nodeVersion` option lets you pick the Node.js runtime version for your functions (**adapter-netlify@7.1.0**, [Docs](https://svelte.dev/docs/kit/adapter-netlify#Options-nodeVersion), [#17272](https://github.com/sveltejs/kit/pull/17272))
 - Cloudflare: `vite preview` now runs in workerd using the Cloudflare Vite plugin (**adapter-cloudflare@9.1.0**, [Docs](https://svelte.dev/docs/kit/adapter-cloudflare#Runtime-APIs-Testing-locally), [#17521](https://github.com/sveltejs/kit/pull/17521))
 - Adapters can use the new `builder.root` (the Vite `root`) to resolve their output (**3.6.0**, [#17996](https://github.com/sveltejs/kit/pull/17996))
 - `enhance` from `$app/forms` can now be used as an attachment: `<form method="POST" {@attach enhance()}>` (**3.7.0**, [Docs](https://svelte.dev/docs/kit/form-actions#Progressive-enhancement-enhance), [#18090](https://github.com/sveltejs/kit/pull/18090))
@@ -53,13 +60,13 @@ Looking for more details on the many bug fixes and performance optimizations fro
 - The `sv add` prompt now lets you pick community add-ons from a searchable list (**sv@1.8.0**, [#1503](https://github.com/sveltejs/cli/pull/1503))
 - Add-on authors get `pm.allowBuilds` and `pm.version` in `sv-utils` (replacing the `pnpm` namespace), and `json` transforms now allow comments (**sv-utils@1.2.0**, **sv-utils@1.3.0**, [#1488](https://github.com/sveltejs/cli/pull/1488), [#1381](https://github.com/sveltejs/cli/pull/1381))
 - `sv migrate const` turns `{@const x = y}` into `{const x = $derived(y)}` (**sv@1.9.0**, [Docs](https://svelte.dev/docs/cli/sv-migrate#Task-based-migrations-const), [#1528](https://github.com/sveltejs/cli/pull/1528))
-- The `sveltekit-adapter` add-on now uses `adapter-cloudflare` v10, and the `cfTarget` option has been removed (**sv@1.10.0**, [#1533](https://github.com/sveltejs/cli/pull/1533))
-- `sv migrate typescript-7` adds the explicit annotations TypeScript 7 needs to your SvelteKit `.ts`/`.js` files (**sv@1.11.0**, [Docs](https://svelte.dev/docs/cli/sv-migrate#Task-based-migrations-typescript-7), [#1532](https://github.com/sveltejs/cli/pull/1532))
 - `sv migrate class` replaces `class:` directives with a single `class` attribute (**sv@1.12.0**, [Docs](https://svelte.dev/docs/cli/sv-migrate#Task-based-migrations-class), [#1575](https://github.com/sveltejs/cli/pull/1575))
+- `sv migrate typescript-7` adds the explicit annotations TypeScript 7 needs to your SvelteKit `.ts`/`.js` files (**sv@1.11.0**, [Docs](https://svelte.dev/docs/cli/sv-migrate#Task-based-migrations-typescript-7), [#1532](https://github.com/sveltejs/cli/pull/1532))
+- The `sveltekit-adapter` add-on now uses `adapter-cloudflare` v10, and the `cfTarget` option has been removed (**sv@1.10.0**, [#1533](https://github.com/sveltejs/cli/pull/1533))
 - `svelte-check` has experimental TypeScript 7.1 support, and picks up `tsrs` automatically when there's no TypeScript 5 or 6 in your project (**svelte-check@4.8.0**, [#3219](https://github.com/sveltejs/language-tools/pull/3219), [#3214](https://github.com/sveltejs/language-tools/pull/3214))
 - The Svelte VS Code extension adds experimental TypeScript 7.1 support and understands SvelteKit's `QUERY` handler in `+server` files (**extensions@110.4.0**, [#3239](https://github.com/sveltejs/language-tools/pull/3239))
 - breaking: `svelte` is now a peer dependency of `svelte-language-server` (**svelte-language-server@0.19.0**, [#3234](https://github.com/sveltejs/language-tools/pull/3234))
-- The new `compiler` option in `vite-plugin-svelte` lets you use a different module in place of `svelte/compiler` (**vite-plugin-svelte@7.4.0**, [#1476](https://github.com/sveltejs/vite-plugin-svelte/pull/1476))
+- The new `compiler` option in `vite-plugin-svelte` lets you use a different module in place of `svelte/compiler`, such as [a compiler written in Rust](https://baseballyama.github.io/rsvelte/guide#compiler) (**vite-plugin-svelte@7.4.0**, [#1476](https://github.com/sveltejs/vite-plugin-svelte/pull/1476))
 
 All the CLI and Language Tools updates can be found in the [Svelte CLI](https://github.com/sveltejs/cli/releases), [language-tools](https://github.com/sveltejs/language-tools/releases) and [vite-plugin-svelte](https://github.com/sveltejs/vite-plugin-svelte/releases) releases.
 
@@ -79,7 +86,7 @@ _Games, Music and Entertainment_
 _Science and History_
 
 - [Orion's Belt](https://orions-belt.vercel.app/) is a scroll-driven 3D story about the three stars of Orion's Belt and their companions
-- [Étymobio](https://etymobio.forge.apps.education.fr), [Insectes](https://insectes.forge.apps.education.fr) and [Fleurs](https://fleurs.forge.apps.education.fr) bring the roots of biology words and the natural history plates of Merian and Redouté to the web, written in Python with Svelthon (in French)
+- [Étymobio](https://etymobio.forge.apps.education.fr), [Insectes](https://insectes.forge.apps.education.fr) and [Fleurs](https://fleurs.forge.apps.education.fr) bring the roots of biology words and the natural history plates of Merian and Redouté to the web, written in Python with [Svelthon](https://github.com/svelthon/svelthon) (in French)
 - [The Browser Iceberg](https://browsers.gamrevinu.com/) lays out 100 web browsers as an iceberg, and each one opens full screen the way it looked in its year
 
 _Productivity and Everything Else_
@@ -90,7 +97,7 @@ _Productivity and Everything Else_
 - [Slow Reader](https://slowreader.app/) is a local-first reader for Bluesky, Mastodon, RSS and Telegram feeds that coaches you away from doomscrolling
 - [Webdesq Office](https://webdesq.net/) is an open source, privacy friendly office suite that runs entirely in your browser
 - [Sling](https://slingfiles.vercel.app) sends photos, videos and files between your phone and laptop by scanning a QR code
-- [hui](https://github.com/p-arndt/hui) is an open source desktop SSH client with tabs, split panes and a remote file editor, built with Wails
+- [hui](https://p-arndt.github.io/hui/) is an open source desktop SSH client with tabs, split panes and a remote file editor, built with Wails
 - [Strata](https://frstudios.co.ke/applications/strata) is a visual architecture studio that maps your Drizzle schemas and Cloudflare resources on an interactive canvas
 - [Pocket Print for Xiaomi](https://khromov.github.io/mi-photo-printer-studio-web/) prints pictures on the Xiaomi 1S Zink printer straight from your browser using Web Serial
 
@@ -125,14 +132,14 @@ _UI Components and Design Systems_
 - [threeui-svelte](https://threeui-svelte.vercel.app) ports the open source part of the ThreeUI component library
 - [@crqch/liquid-glass-svelte](https://glass.crqch.dev) ports the Liquid Glass UI, with WebGL2 refraction, spring physics and CSS fallbacks
 - [svelte-liquid-glass](https://svelte-liquid-glass.erayackgoz.workers.dev/) is a zero-dependency Liquid Glass attachment
-- [Svelte Sortable List v3](https://github.com/rodrigodagostino/svelte-sortable-list) (last featured in September 2025) adds drag and drop between multiple lists
+- [Svelte Sortable List v3](https://svelte-sortable-list.netlify.app) (last featured in September 2025) adds drag and drop between multiple lists
 
 _Animation, Interaction and Sound_
 
 - [Awesome Reveal for Svelte](https://awesome-reveal.dev/blog/svelte-1-0/) fades, slides and staggers elements into view, hidden in the server HTML so nothing flashes before hydration
 - [Glowing Ice](https://glowing-ice.github.io/) provides rule-driven page transitions for SvelteKit apps
-- [Frame-Portal](https://github.com/gaminghackintosh/frame-portal) lets you drag and drop Svelte components between iframes
-- [flappy-board](https://github.com/galtzo-floss/flappy-board) renders split-flap boards, including as animated SVGs for READMEs
+- [Frame-Portal](https://frame-portal.js.org) lets you drag and drop Svelte components between iframes
+- [flappy-board](https://galtzo-floss.github.io/flappy-board/) renders split-flap boards, including as animated SVGs for READMEs
 - [cuelume-svelte](https://github.com/andriytyurnikov/cuelume-svelte) wraps the Cuelume UI sound palette for Svelte apps
 - [vlist](https://vlist.io) is a zero-dependency virtual list with plugins for sortable lists, carousels, grids and tables
 
@@ -144,8 +151,8 @@ _Charts, Sheets and Canvases_
 
 _Data, State and i18n_
 
-- [sveltekit-i18n 3.6](https://github.com/sveltekit-i18n/lib) has been rewritten for Svelte 5 with typed keys, pluggable message formats and build-time or runtime loading
-- [@svelte-drama/swr](https://www.npmjs.com/package/@svelte-drama/swr) implements stale-while-revalidate data fetching on top of async Svelte, with an IndexedDB cache shared across tabs
+- [sveltekit-i18n 3.6](https://sveltekit-i18n.github.io) has been rewritten for Svelte 5 with typed keys, pluggable message formats and build-time or runtime loading
+- [@svelte-drama/swr](https://svelte-drama.dev/docs/getting-started) implements stale-while-revalidate data fetching on top of async Svelte, with an IndexedDB cache shared across tabs
 - [payload-live-preview 3.0](https://www.npmjs.com/package/payload-live-preview) shows editors' changes from Payload CMS on the real SvelteKit page as they work
 - [web3state-svelte](https://github.com/MagosCryptos/web3state-svelte) provides live chain state and transactions for Svelte
 
