@@ -141,24 +141,33 @@
 		ready = false;
 
 		// resetting srcdoc instead would add a history entry and break the back button
-		frames = [frames[0] + 1, frames.at(-1)!];
+		const current = frames[0] + 1;
+		frames = [current, frames.at(-1)!];
+
+		// the new app never paints if it is offscreen or fails to start,
+		// the old one would keep running and the tint would keep blocking clicks
+		setTimeout(() => remove_previous_frame(current), 1000);
 	}
 
-	function remove_previous_frame() {
-		if (frames.length === 1) return;
+	function remove_previous_frame(current: number) {
+		if (frames.length === 1 || frames[0] !== current) return;
 
-		frames = [frames[0]];
+		frames = [current];
 		// if another reload is queued, clicks would reach the app it is about to discard
 		tinted = reload_timeout !== undefined;
 	}
 
 	async function apply_bundle(bundle: BundleResult | null) {
-		if (!bundle) return;
+		// a queued reload runs the latest bundle, running it here too would repeat its side effects
+		if (!bundle || reload_timeout !== undefined) return;
+
+		const [current] = frames;
 
 		if (relaxed && frames.length > 1) {
 			// with shared storage, the old app must save its state before the new one reads it,
 			// doing both in the same task stops the result flashing blank in between
-			(proxy!.iframe.contentWindow as any).__before_eval = () => flushSync(remove_previous_frame);
+			(proxy!.iframe.contentWindow as any).__before_eval = () =>
+				flushSync(() => remove_previous_frame(current));
 		}
 
 		try {
@@ -318,14 +327,7 @@
 
 		// the load event and the first callback both run before the new app paints,
 		// removing the old iframe that early flashes blank on slow devices
-		const [current] = frames;
-		const swap = () => {
-			if (frames[0] === current) remove_previous_frame();
-		};
-		requestAnimationFrame(() => requestAnimationFrame(swap));
-
-		// browsers pause animation frames in offscreen embeds, which would keep both apps running
-		setTimeout(swap, 500);
+		requestAnimationFrame(() => requestAnimationFrame(() => remove_previous_frame(current)));
 	}
 
 	$effect(() => {
