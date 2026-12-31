@@ -394,8 +394,8 @@ importers:
         specifier: ^10.0.0
         version: 10.0.0(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))
       '@sveltejs/adapter-bun':
-        specifier: ^1.0.3
-        version: 1.0.3(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
+        specifier: ^1.1.0
+        version: 1.1.0(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
       '@sveltejs/adapter-netlify':
         specifier: ^7.1.1
         version: 7.1.1(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))
@@ -2005,8 +2005,8 @@ packages:
     peerDependencies:
       '@sveltejs/kit': ^3.4.0
 
-  '@sveltejs/adapter-bun@1.0.3':
-    resolution: {integrity: sha512-jnrqedr/fC/iO1O0fxZ1s5akbHO1Vv88kiFqam0sZwu+LQjAVSF+q509SpLADyr4SEegi7D2/bEvfJeinlLFSg==}
+  '@sveltejs/adapter-bun@1.1.0':
+    resolution: {integrity: sha512-m0fUTJ2bKcuOKV4B1qs7qgDJAfUogPWL1DEBuwIvL4sGIgs2+ZjpfPphxWk7wYbn1mhAIFBuhzOa39zDyHXV3A==}
     engines: {bun: '>=1.4.0'}
     peerDependencies:
       '@sveltejs/kit': ^3.0.0-next.0
@@ -2016,8 +2016,8 @@ packages:
     peerDependencies:
       '@sveltejs/kit': ^3.0.0-next.0
 
-  '@sveltejs/adapter-server@0.2.0':
-    resolution: {integrity: sha512-ybwc7XrrTL5adVYQPoK5y/xiR3MNeRq5koAWfW+yPyi5fPzCFJ/kNDWWgp6JBACB8MV2ET6DhB97q7MMlEL+2A==}
+  '@sveltejs/adapter-server@0.3.0':
+    resolution: {integrity: sha512-ZHaUxVdZ7IR7I+FS0EpRH7KpADrYshA2pMc4lY4RVs+oR0HYFw+RTZf8n4qmIx8L+RIRAjGRRT+38ddNmzdYqA==}
     peerDependencies:
       vite: ^8.0.12
 
@@ -2426,8 +2426,8 @@ packages:
   buffer@6.0.3:
     resolution: {integrity: sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==}
 
-  bun-types@1.4.4:
-    resolution: {integrity: sha512-yjrJh5oGX7mMPKGd19YXyIjmEuj4G4zNC30bs7PM9Az7NQ3ndF3j6hbeRdvJTRQEhJ/FYQwW0a2moweEi2hMxQ==}
+  bun-types@1.5.0:
+    resolution: {integrity: sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w==}
 
   camelize@1.0.1:
     resolution: {integrity: sha512-dU+Tx2fsypxTgtLoE36npi3UqcjSSMNYfkqgmoEhtZrraP5VWq0K7FkWVTYa8eMPtnU/G2txVsfdCJTn9uzpuQ==}
@@ -4566,11 +4566,11 @@ snapshots:
     dependencies:
       '@sveltejs/kit': 3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
 
-  '@sveltejs/adapter-bun@1.0.3(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))':
+  '@sveltejs/adapter-bun@1.1.0(@sveltejs/kit@3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))':
     dependencies:
-      '@sveltejs/adapter-server': 0.2.0(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
+      '@sveltejs/adapter-server': 0.3.0(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
       '@sveltejs/kit': 3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
-      bun-types: 1.4.4
+      bun-types: 1.5.0
     transitivePeerDependencies:
       - vite
 
@@ -4580,7 +4580,7 @@ snapshots:
       '@sveltejs/kit': 3.4.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.63.0(@typescript-eslint/types@8.58.0))(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)))(svelte@5.63.0(@typescript-eslint/types@8.58.0))(typescript@6.0.3)(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))
       rolldown: 1.3.2
 
-  '@sveltejs/adapter-server@0.2.0(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))':
+  '@sveltejs/adapter-server@0.3.0(vite@8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0))':
     dependencies:
       vite: 8.3.8(@types/node@22.19.20)(esbuild@0.28.2)(tsx@4.21.0)
 
@@ -5011,7 +5011,7 @@ snapshots:
       base64-js: 1.5.1
       ieee754: 1.2.1
 
-  bun-types@1.4.4:
+  bun-types@1.5.0:
     dependencies:
       '@types/node': 22.19.20
       undici-types: 8.12.4
