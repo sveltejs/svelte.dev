@@ -22,8 +22,7 @@ export default defineConfig({
 	plugins: [
 		sveltekit({
 			adapter: adapter({
-				// default options are shown. On some platforms
-				// these options are set automatically — see below
+				// default options are shown
 				pages: 'build',
 				assets: 'build',
 				fallback: undefined,
@@ -48,30 +47,6 @@ export const prerender = true;
 > [!NOTE] You must ensure SvelteKit's [`trailingSlash`](page-options#trailingSlash) option is set appropriately for your environment. If your host does not render `/a.html` upon receiving a request for `/a` then you will need to set `trailingSlash: 'always'` in your root layout to create `/a/index.html` instead.
 
 > [!NOTE] You must ensure SvelteKit's [`ssr`](page-options#ssr) option isn't set to `false`. Otherwise, prerendering will save an empty 'shell' page instead of the fully rendered content.
-
-## Zero-config support
-
-Some platforms have zero-config support (more to come in future):
-
-- [Vercel](https://vercel.com)
-
-On these platforms, you should omit the adapter options so that `adapter-static` can provide the optimal configuration:
-
-```js
-// @errors: 2307
-/// file: vite.config.js
-import adapter from '@sveltejs/adapter-static';
-import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-	plugins: [
-		sveltekit({
-			adapter: adapter(---{...}---)
-		})
-	]
-});
-```
 
 ## Options
 
