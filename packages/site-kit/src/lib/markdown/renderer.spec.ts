@@ -80,6 +80,16 @@ describe('render_content_markdown', () => {
 		expect(line.match(/class="highlight add"/g)).toHaveLength(1);
 		expect(line.match(/<span/g)?.length).toBe(line.match(/<\/span>/g)?.length);
 	});
+
+	test('escapes HTML tags in twoslash popovers', async () => {
+		const html = await render_content_markdown(
+			'<test>',
+			['```ts', "document.title = 'hello';", '```'].join('\n')
+		);
+
+		expect(html).toContain('the value of the &lt;title&gt;');
+		expect(html).not.toContain('<title>');
+	});
 });
 
 const references = {
