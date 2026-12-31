@@ -14,6 +14,7 @@ import type {
 	WhileStatement
 } from 'estree';
 import { walk, type Context } from 'zimmerframe';
+import { VIRTUAL } from '../../constants';
 
 const TIMEOUT = 100;
 
@@ -80,11 +81,11 @@ function loop_protect<Statement extends DoWhileStatement | ForStatement | WhileS
 	context.next();
 }
 
-const plugin: Plugin = {
+const plugin = {
 	name: 'loop-protect',
-	transform: (code, id) => {
-		// only applies to local files, not imports
-		if (!id.startsWith('./')) return;
+	transform: (code: string, id: string) => {
+		// only applies to local files, not dependencies
+		if (!id.startsWith(`${VIRTUAL}/`)) return;
 
 		// only applies to JS and Svelte files
 		if (!id.endsWith('.js') && !id.endsWith('.svelte')) return;
@@ -110,4 +111,4 @@ const plugin: Plugin = {
 	}
 };
 
-export default plugin;
+export default plugin satisfies Plugin;
