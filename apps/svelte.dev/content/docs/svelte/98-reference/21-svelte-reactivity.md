@@ -52,7 +52,7 @@ class MediaQuery extends ReactiveValue<boolean> {/*…*/}
 <div class="ts-block-property" id="MediaQuery-constructor"><a href="#MediaQuery-constructor" class="permalink" aria-label="Permalink to constructor"></a>
 
 ```dts
-constructor(query: string, fallback?: boolean | undefined);
+constructor(query: string, fallback?: boolean);
 ```
 
 <div class="ts-block-property-details">
@@ -189,7 +189,7 @@ getOrInsert(key: K, value: V): V;
 <div class="ts-block-property" id="SvelteMap-getOrInsertComputed"><a href="#SvelteMap-getOrInsertComputed" class="permalink" aria-label="Permalink to getOrInsertComputed"></a>
 
 ```dts
-getOrInsertComputed(key: K, callbackFn: (key: K) => V): V;
+getOrInsertComputed(key: K, callback: (key: K) => V): V;
 ```
 
 <div class="ts-block-property-details"></div>

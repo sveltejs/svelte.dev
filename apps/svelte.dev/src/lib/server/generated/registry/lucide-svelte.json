@@ -1,15 +1,17 @@
 {
-	"name": "@lucide/svelte",
-	"npm_description": "A Lucide icon library package for Svelte applications.",
-	"repo_url": "https://github.com/lucide-icons/lucide",
-	"authors": ["ericfennis"],
-	"homepage": "https://lucide.dev",
-	"version": "1.65.0",
-	"downloads": 1336829,
-	"github_stars": 25410,
-	"updated": "2026-10-30T06:12:06.968Z",
-	"svelte_range": "^5",
-	"typescript": true,
-	"runes": false,
-	"last_rune_check_version": "0.488.0"
+  "name": "@lucide/svelte",
+  "npm_description": "A Lucide icon library package for Svelte applications.",
+  "repo_url": "https://github.com/lucide-icons/lucide",
+  "authors": [
+    "ericfennis"
+  ],
+  "homepage": "https://lucide.dev",
+  "version": "1.96.0",
+  "downloads": 1845982,
+  "github_stars": 26306,
+  "updated": "2026-12-23T06:16:26.258Z",
+  "svelte_range": "^5",
+  "typescript": true,
+  "runes": false,
+  "last_rune_check_version": "0.488.0"
 }

@@ -24,6 +24,7 @@ import {
 	hydratable,
 	hydrate,
 	mount,
+	onAnimationFrame,
 	onDestroy,
 	onMount,
 	setContext,
@@ -36,10 +37,13 @@ import {
 
 ## SvelteComponent
 
-This was the base class for Svelte components in Svelte 4. Svelte 5+ components
-are completely different under the hood. For typing, use `Component` instead.
-To instantiate components, use `mount` instead.
+<blockquote class="tag deprecated note">
+
+This was the base class for Svelte components in Svelte 4. Use `Component` for typing
+and `mount` or `hydrate` to instantiate components.
 See [migration guide](/docs/svelte/v5-migration-guide#Components-are-no-longer-classes) for more info.
+
+</blockquote>
 
 <div class="ts-block">
 
@@ -312,6 +316,7 @@ function createRawSnippet<Params extends unknown[]>(
 
 Synchronously flush any pending updates.
 Returns void if no callback is provided, otherwise returns the result of calling the callback.
+During guarded runtime phases, the callback runs without draining pending work.
 
 <div class="ts-block">
 
@@ -455,37 +460,33 @@ function hydratable<T>(key: string, fn: () => T): T;
 
 ## hydrate
 
-Hydrates a component on the given target and returns the exports and potentially the props (if compiled with `accessors: true`) of the component
+Hydrates a component on the given target and returns the exports and potentially the props (if compiled with `accessors: true`) of the component.
+Transitions will not play during hydration unless the `intro` option is set to `true`.
 
 <div class="ts-block">
 
 ```dts
 function hydrate<
 	Props extends Record<string, any>,
-	Exports extends Record<string, any>
+	Exports extends Record<string, any>,
+	Renderer = undefined
 >(
 	component:
 		| ComponentType<SvelteComponent<Props>>
 		| Component<Props, Exports, any>,
-	options: {} extends Props
-		? {
-				target: Document | Element | ShadowRoot;
-				props?: Props;
-				events?: Record<string, (e: any) => any>;
-				context?: Map<any, any>;
-				intro?: boolean;
-				recover?: boolean;
-				transformError?: (error: unknown) => unknown;
-			}
-		: {
-				target: Document | Element | ShadowRoot;
-				props: Props;
-				events?: Record<string, (e: any) => any>;
-				context?: Map<any, any>;
-				intro?: boolean;
-				recover?: boolean;
-				transformError?: (error: unknown) => unknown;
-			}
+	options: Pick<
+		MountOptions,
+		'target' | 'events' | 'context' | 'transformError'
+	> & {
+		intro?: boolean;
+		recover?: boolean;
+	} & ({} extends Props
+			? {
+					props?: Props;
+				}
+			: {
+					props: Props;
+				})
 ): Exports;
 ```
 
@@ -503,13 +504,32 @@ Transitions will play during the initial render unless the `intro` option is set
 ```dts
 function mount<
 	Props extends Record<string, any>,
-	Exports extends Record<string, any>
+	Exports extends Record<string, any>,
+	Renderer = undefined
 >(
 	component:
 		| ComponentType<SvelteComponent<Props>>
 		| Component<Props, Exports, any>,
-	options: MountOptions<Props>
+	options: MountOptions<Props, Renderer>
 ): Exports;
+```
+
+</div>
+
+
+
+## onAnimationFrame
+
+`onAnimationFrame` calls `fn` with the timestamp of each animation frame until the enclosing effect
+re-runs or is destroyed. It must be called inside an effect (e.g. during component initialisation).
+
+The callback does not run during [server-side rendering](/docs/svelte/svelte-server#render)
+or in environments without `requestAnimationFrame` and `cancelAnimationFrame`.
+
+<div class="ts-block">
+
+```dts
+function onAnimationFrame(fn: (t: number) => void): void;
 ```
 
 </div>
@@ -549,9 +569,7 @@ it will be called when the component is unmounted.
 ```dts
 function onMount<T>(
 	fn: () =>
-		| NotFunction<T>
-		| Promise<NotFunction<T>>
-		| (() => any)
+		NotFunction<T> | Promise<NotFunction<T>> | (() => any)
 ): void;
 ```
 
@@ -638,11 +656,9 @@ unmount(app, { outro: true });
 ```dts
 function unmount(
 	component: Record<string, any>,
-	options?:
-		| {
-				outro?: boolean;
-		  }
-		| undefined
+	options?: {
+		outro?: boolean;
+	}
 ): Promise<void>;
 ```
 
@@ -678,22 +694,26 @@ function untrack<T>(fn: () => T): T;
 
 Can be used to create strongly typed Svelte components.
 
-#### Example:
+### Example:
 
-You have component library on npm called `component-library`, from which
+You have a component library on npm called `component-library`, from which
 you export a component called `MyComponent`. For Svelte+TypeScript users,
 you want to provide typings. Therefore you create a `index.d.ts`:
+
 ```ts
 import type { Component } from 'svelte';
 export declare const MyComponent: Component<{ foo: string }> {}
 ```
+
 Typing this makes it possible for IDEs like VS Code with the Svelte extension
 to provide intellisense and to use the component like this in a Svelte file
 with TypeScript:
+
 ```svelte
 <script lang="ts">
 	import { MyComponent } from "component-library";
 </script>
+
 <MyComponent foo={'bar'} />
 ```
 
@@ -703,7 +723,8 @@ with TypeScript:
 interface Component<
 	Props extends Record<string, any> = {},
 	Exports extends Record<string, any> = {},
-	Bindings extends keyof Props | '' = string
+	// Deliberately not keyof Props because it could produce giant unions and then TS throws, see https://github.com/sveltejs/language-tools/pull/3267 for more info
+	Bindings extends PropertyKey = string
 > {/*…*/}
 ```
 
@@ -979,6 +1000,12 @@ type ComponentType<
 
 ## EventDispatcher
 
+<blockquote class="tag deprecated note">
+
+Use callback props or `$host()` instead.
+
+</blockquote>
+
 <div class="ts-block">
 
 ```dts
@@ -1047,22 +1074,24 @@ Discard the fork
 
 ## MountOptions
 
-Defines the options accepted by the `mount()` function.
-
 <div class="ts-block">
 
 ```dts
 type MountOptions<
-	Props extends Record<string, any> = Record<string, any>
-> = {
-	/**
-	 * Target element where the component will be mounted.
-	 */
-	target: Document | Element | ShadowRoot;
-	/**
-	 * Optional node inside `target`. When specified, it is used to render the component immediately before it.
-	 */
-	anchor?: Node;
+	Props extends Record<string, any> = Record<string, any>,
+	Renderer = undefined
+> = (Renderer extends undefined
+	? MountDOMOptions
+	: Renderer extends MountRenderer
+		? {
+				/** Custom renderer to use instead of the DOM. */
+				renderer: Renderer;
+				/** Target node where the component will be mounted. */
+				target: MountRendererTarget<Renderer>;
+				/** Optional node inside `target`. When specified, it is used to render the component immediately before it. */
+				anchor?: MountRendererAnchor<Renderer>;
+			}
+		: MountDOMOptions) & {
 	/**
 	 * Allows the specification of events.
 	 * @deprecated Use callback props instead.
@@ -1085,18 +1114,18 @@ type MountOptions<
 		error: unknown
 	) => unknown | Promise<unknown>;
 } & ({} extends Props
-	? {
-			/**
-			 * Component properties.
-			 */
-			props?: Props;
-		}
-	: {
-			/**
-			 * Component properties.
-			 */
-			props: Props;
-		});
+		? {
+				/**
+				 * Component properties.
+				 */
+				props?: Props;
+			}
+		: {
+				/**
+				 * Component properties.
+				 */
+				props: Props;
+			});
 ```
 
 </div>

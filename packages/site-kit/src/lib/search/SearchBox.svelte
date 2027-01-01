@@ -289,7 +289,7 @@ It appears when the user clicks on the `Search` component or presses the corresp
 		position: fixed;
 		display: flex;
 		justify-content: center;
-		align-items: center;
+		align-items: flex-start;
 		pointer-events: none;
 		left: 0;
 		top: 0;
@@ -303,11 +303,12 @@ It appears when the user clicks on the `Search` component or presses the corresp
 		--background: var(--sk-bg-2);
 		/* background: var(--background); */
 		position: relative;
-		height: calc(100% - 2rem);
+		/* fit the contents, or the shadow is drawn around empty space below short results */
+		margin-top: max(1rem, calc(50vh - 32rem));
 		width: calc(100vw - 2rem);
 		max-width: 64rem;
-		max-height: 64rem;
-		filter: drop-shadow(2px 4px 16px rgba(0, 0, 0, 0.2));
+		max-height: min(calc(100% - 2rem), 64rem);
+		box-shadow: 2px 4px 16px rgba(0, 0, 0, 0.2);
 		border-radius: var(--sk-border-radius);
 		display: flex;
 		flex-direction: column;
@@ -375,7 +376,8 @@ It appears when the user clicks on the `Search` component or presses the corresp
 	}
 
 	button[aria-label='Close'] {
-		height: 100%;
+		/* match the input height, a percentage does not resolve here */
+		height: 6rem;
 		aspect-ratio: 1;
 		background: none;
 

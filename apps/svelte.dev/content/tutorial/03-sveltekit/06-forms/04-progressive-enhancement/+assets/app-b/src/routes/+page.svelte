@@ -12,7 +12,7 @@
 		<p class="error">{form.error}</p>
 	{/if}
 
-	<form method="POST" action="?/create" use:enhance>
+	<form method="POST" action="?/create" {@attach enhance()}>
 		<label>
 			add a todo:
 			<input
@@ -27,7 +27,7 @@
 	<ul class="todos">
 		{#each data.todos as todo (todo.id)}
 			<li in:fly={{ y: 20 }} out:slide>
-				<form method="POST" action="?/delete" use:enhance>
+				<form method="POST" action="?/delete" {@attach enhance()}>
 					<input type="hidden" name="id" value={todo.id} />
 					<span>{todo.description}</span>
 					<button aria-label="Mark as complete"></button>

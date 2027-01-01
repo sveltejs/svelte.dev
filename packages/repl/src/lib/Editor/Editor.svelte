@@ -72,7 +72,7 @@
 		workspace.disable_tab_indent();
 
 		// Heuristic: user did refocus themselves if iframe_took_focus
-		// doesn't happen in the next few miliseconds. Needed
+		// doesn't happen in the next few milliseconds. Needed
 		// because else navigations inside the iframe refocus the editor.
 		remove_focus_timeout = setTimeout(() => {
 			preserve_editor_focus = false;

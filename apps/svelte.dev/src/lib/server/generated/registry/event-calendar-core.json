@@ -1,15 +1,17 @@
 {
-	"name": "@event-calendar/core",
-	"npm_description": "Full-sized drag & drop event calendar with resource & timeline views",
-	"repo_url": "https://github.com/vkurko/calendar",
-	"authors": ["vkurko"],
-	"homepage": "https://vkurko.github.io/calendar/",
-	"version": "5.18.1",
-	"downloads": 82215,
-	"github_stars": 2296,
-	"updated": "2026-10-25T15:05:03.875Z",
-	"svelte_range": "^5.57.2",
-	"typescript": false,
-	"runes": false,
-	"last_rune_check_version": "3.12.0"
+  "name": "@event-calendar/core",
+  "npm_description": "Full-sized drag & drop event calendar with resource & timeline views",
+  "repo_url": "https://github.com/vkurko/calendar",
+  "authors": [
+    "vkurko"
+  ],
+  "homepage": "https://vkurko.github.io/calendar/",
+  "version": "5.24.2",
+  "downloads": 113130,
+  "github_stars": 2311,
+  "updated": "2026-12-18T07:11:47.085Z",
+  "svelte_range": "^5.61.1",
+  "typescript": false,
+  "runes": false,
+  "last_rune_check_version": "3.12.0"
 }

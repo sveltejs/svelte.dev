@@ -19,10 +19,12 @@
 		minute: 'numeric'
 	});
 
+	const npm_href = $derived(
+		`https://npmjs.org/package/${pkg.name}${pkg.dist_tag ? `/v/${pkg.version}` : ''}`
+	);
+
 	const href = $derived(
-		pkg.homepage?.replace('https://svelte.dev', '') ||
-			pkg.repo_url ||
-			`https://npmjs.org/package/${pkg.name}`
+		pkg.homepage?.replace('https://svelte.dev', '') || pkg.repo_url || npm_href
 	);
 </script>
 
@@ -83,7 +85,7 @@
 		<div class="links">
 			<span>
 				<a
-					href="https://npmjs.org/package/{pkg.name}"
+					href={npm_href}
 					target="_blank"
 					rel="noreferrer"
 					aria-label="View on npm"
