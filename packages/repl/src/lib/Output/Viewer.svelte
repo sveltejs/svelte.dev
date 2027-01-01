@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { get_repl_context } from '../context';
 	import { BROWSER } from 'esm-env';
-	import { onMount, untrack } from 'svelte';
+	import { flushSync, untrack } from 'svelte';
 	import Message from '../Message.svelte';
 	import PaneWithPanel from './PaneWithPanel.svelte';
 	import ReplProxy from './ReplProxy.js';
@@ -55,7 +55,12 @@
 	let current_log_group = logs;
 	let last_console_event: Log;
 
-	let iframe = $state.raw<HTMLIFrameElement>();
+	// newest first, the old iframe stays until the new one paints, otherwise the result flashes blank
+	let frames = $state.raw([0]);
+
+	let tinted = $state(false);
+	let reload_timeout: ReturnType<typeof setTimeout> | undefined;
+
 	let pending_imports = $state(0);
 	let pending = false;
 
@@ -63,8 +68,11 @@
 	let ready = $state(false);
 	let inited = $state(false);
 
-	onMount(() => {
-		proxy = new ReplProxy(iframe!, {
+	function connect(iframe: HTMLIFrameElement) {
+		// the old iframe is still running, its logs would show up in the console of the new one
+		proxy?.destroy();
+
+		const current = (proxy = new ReplProxy(iframe, {
 			on_fetch_progress: (progress) => {
 				pending_imports = progress;
 			},
@@ -103,17 +111,17 @@
 						push_logs(log);
 				}
 			}
-		});
+		}));
 
-		iframe!.addEventListener('load', () => {
-			proxy?.handle_links();
+		iframe.addEventListener('load', () => {
+			if (proxy !== current) return;
+
+			current.handle_links();
 			ready = true;
 		});
 
-		return () => {
-			proxy?.destroy();
-		};
-	});
+		return () => current.destroy();
+	}
 
 	$effect(() => {
 		if (ready) {
@@ -122,15 +130,45 @@
 	});
 
 	export function reload() {
+		tinted = true;
+
+		// without a short delay the tint barely shows before the new result replaces the old one
+		reload_timeout ??= setTimeout(replace_frame, 30);
+	}
+
+	function replace_frame() {
+		reload_timeout = undefined;
 		ready = false;
 
-		// re-inserting the iframe stops any timers the app left running. Resetting
-		// `srcdoc` would too, but adds a history entry that breaks the back button
-		iframe!.replaceWith(iframe!);
+		// resetting srcdoc instead would add a history entry and break the back button
+		const current = frames[0] + 1;
+		frames = [current, frames.at(-1)!];
+
+		// the new app never paints if it is offscreen or fails to start,
+		// the old one would keep running and the tint would keep blocking clicks
+		setTimeout(() => remove_previous_frame(current), 1000);
+	}
+
+	function remove_previous_frame(current: number) {
+		if (frames.length === 1 || frames[0] !== current) return;
+
+		frames = [current];
+		// if another reload is queued, clicks would reach the app it is about to discard
+		tinted = reload_timeout !== undefined;
 	}
 
 	async function apply_bundle(bundle: BundleResult | null) {
-		if (!bundle) return;
+		// a queued reload runs the latest bundle, running it here too would repeat its side effects
+		if (!bundle || reload_timeout !== undefined) return;
+
+		const [current] = frames;
+
+		if (relaxed && frames.length > 1) {
+			// with shared storage, the old app must save its state before the new one reads it,
+			// doing both in the same task stops the result flashing blank in between
+			(proxy!.iframe.contentWindow as any).__before_eval = () =>
+				flushSync(() => remove_previous_frame(current));
+		}
 
 		try {
 			clear_logs();
@@ -138,6 +176,8 @@
 			if (!bundle.error) {
 				await proxy?.eval(
 					`
+					window.__before_eval?.();
+
 					${injectedJS}
 
 					if (!window.__setup_focus_handling) {
@@ -284,6 +324,10 @@
 		}
 
 		inited = true;
+
+		// the load event and the first callback both run before the new app paints,
+		// removing the old iframe that early flashes blank on slow devices
+		requestAnimationFrame(() => requestAnimationFrame(() => remove_previous_frame(current)));
 	}
 
 	$effect(() => {
@@ -362,22 +406,26 @@
 </script>
 
 {#snippet main()}
-	<iframe
-		title="Result"
-		class:inited
-		bind:this={iframe}
-		sandbox={[
-			'allow-scripts',
-			'allow-popups',
-			'allow-forms',
-			'allow-pointer-lock',
-			'allow-modals',
-			can_escape ? 'allow-popups-to-escape-sandbox' : '',
-			relaxed ? 'allow-same-origin' : ''
-		].join(' ')}
-		class={error || pending || pending_imports ? 'greyed-out' : ''}
-		srcdoc={BROWSER ? srcdoc : ''}
-	></iframe>
+	{#each frames as key (key)}
+		<iframe
+			title="Result"
+			class:inited
+			{@attach (node) => untrack(() => connect(node))}
+			sandbox={[
+				'allow-scripts',
+				'allow-popups',
+				'allow-forms',
+				'allow-pointer-lock',
+				'allow-modals',
+				can_escape ? 'allow-popups-to-escape-sandbox' : '',
+				relaxed ? 'allow-same-origin' : ''
+			].join(' ')}
+			class={error || pending || pending_imports ? 'greyed-out' : ''}
+			srcdoc={BROWSER ? srcdoc : ''}
+		></iframe>
+	{/each}
+
+	<div class={['tint', { visible: tinted }]}></div>
 
 	<div class="overlay">
 		{#if bundle?.error}
@@ -428,6 +476,9 @@
 	}
 
 	iframe {
+		position: absolute;
+		/* otherwise the new app shows through the old one if its page has no background */
+		background-color: var(--sk-bg-1, white);
 		width: 100%;
 		height: 100%;
 		border: none;
@@ -437,6 +488,21 @@
 	.greyed-out {
 		filter: grayscale(50%) blur(1px);
 		opacity: 0.25;
+	}
+
+	.tint {
+		position: absolute;
+		inset: 0;
+		background-color: var(--sk-bg-1);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.25s ease-out;
+
+		&.visible {
+			opacity: 0.45;
+			pointer-events: auto;
+			transition-duration: 0.075s;
+		}
 	}
 
 	/* TODO this stuff should live in global styles */
