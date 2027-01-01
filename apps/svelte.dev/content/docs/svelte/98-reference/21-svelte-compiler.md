@@ -1488,6 +1488,20 @@ Try to return an AST even if the input will not successfully compile.
 <div class="ts-block-property">
 
 ```dts
+onRecoverableError?: (error: CompileError) => void;
+```
+
+<div class="ts-block-property-details">
+
+In loose mode, called with the first syntax error the parser recovers from.
+If parsing fails, the error is thrown instead and the callback is not called.
+
+</div>
+</div>
+
+<div class="ts-block-property">
+
+```dts
 modern?: boolean;
 ```
 
